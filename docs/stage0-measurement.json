@@ -1,0 +1,31 @@
+﻿{
+    "when":  "2026-12-17T13:11:40",
+    "exe":  "D:\\AI Work\\WinAtelier\\target\\release\\winatelier.exe",
+    "logical_cpus":  16,
+    "runs":  1,
+    "settle_seconds":  5,
+    "measure_seconds":  300,
+    "avg_idle_cpu_pct":  0.021,
+    "avg_working_set_mb":  60.8,
+    "avg_private_working_set_mb":  18.9,
+    "avg_startup_ready_ms":  146.8,
+    "avg_startup_window_ms":  174.3,
+    "all_exit_clean":  true,
+    "rows":  [
+                 {
+                     "run":  1,
+                     "startup_ready_ms":  146.8,
+                     "startup_window_ms":  174.3,
+                     "working_set_mb":  60.8,
+                     "private_working_set_mb":  18.9,
+                     "private_mb":  128.9,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  510,
+                     "threads":  33,
+                     "idle_cpu_pct":  0.021,
+                     "exit_clean":  true,
+                     "residue":  0
+                 }
+             ]
+}

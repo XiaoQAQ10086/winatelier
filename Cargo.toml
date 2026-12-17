@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wa-core",
+    "crates/wa-feature-api",
+    "crates/wa-compat",
+    "crates/wa-win",
+    "crates/wa-engine",
+    "crates/wa-app",
+    "crates/wa-ui",
+]
+default-members = ["crates/wa-ui"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+strip = true
