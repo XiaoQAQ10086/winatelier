@@ -8,6 +8,8 @@ members = [
     "egui-glow-lean",
     "egui-wgpu-lean",
     "iced-tiny-lean",
+    "slint-lean",
+    "win32-ui-layer",
 ]
 
 [profile.release]

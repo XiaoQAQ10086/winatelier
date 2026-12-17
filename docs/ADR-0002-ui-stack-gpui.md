@@ -1,7 +1,7 @@
 # ADR-0002: UI stack — official GPUI (no GPUI Kit)
 
 - Date: 2026-12-17
-- Status: accepted by owner: “UI 用最新的 GPUI，不用 kit”
+- Status: **superseded by ADR-0003** — accepted by owner (“UI 用最新的 GPUI，不用 kit”), then replaced the same day after the UI bakeoff
 
 ## Decision
 

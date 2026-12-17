@@ -1,156 +1,122 @@
-//! WinAtelier Stage 0 — official GPUI 0.3 window.
+//! WinAtelier Stage 0 — iced 0.14 (tiny-skia lean renderer) window.
 //!
 //! This is a measurement spike, not the final UI. It exists to check the
 //! performance red lines and Chinese text rendering on the baseline machine.
+//! UI stack switched from GPUI to iced by owner decision (2026-12-17).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::time::Instant;
+use iced::widget::{column, container, row, rule, text};
+use iced::{Alignment, Background, Border, Color, Element, Length, Padding, Theme};
 
-use gpui::{
-    App, Bounds, Context, SharedString, TitlebarOptions, Window, WindowBounds, WindowOptions, div,
-    prelude::*, px, rgb, size,
-};
-use gpui_platform::application;
+#[derive(Default)]
+struct WinAtelierStageZero;
 
-struct WinAtelierStageZero {
-    started: Instant,
-    ready_file_written: bool,
-}
+#[derive(Debug, Clone)]
+enum Message {}
 
-impl Render for WinAtelierStageZero {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        if !self.ready_file_written {
-            self.ready_file_written = true;
-            if let Ok(path) = std::env::var("WINATELIER_STAGE0_READY_FILE") {
-                let ms = self.started.elapsed().as_secs_f64() * 1000.0;
-                let _ = std::fs::write(path, format!("{ms:.1}\n"));
-            }
-        }
+const BG: Color = Color::from_rgb(0.043, 0.071, 0.125); // #0b1220
+const PANEL: Color = Color::from_rgb(0.067, 0.110, 0.180); // #111c2e
+const BORDER: Color = Color::from_rgb(0.133, 0.200, 0.302); // #22334d
+const MUTED: Color = Color::from_rgb(0.545, 0.608, 0.706); // #8b9bb4
+const FG: Color = Color::from_rgb(0.902, 0.929, 0.953); // #e6edf3
 
-        div()
-            .flex()
-            .flex_col()
-            .size_full()
-            .bg(rgb(0x0b1220))
-            .text_color(rgb(0xe6edf3))
-            .child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .border_b_1()
-                    .border_color(rgb(0x1f2a3a))
-                    .px_6()
-                    .py_3()
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap_1()
-                            .child(
-                                div()
-                                    .text_xl()
-                                    .font_weight(gpui::FontWeight::BOLD)
-                                    .child("WinAtelier"),
-                            )
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .text_color(rgb(0x8b9bb4))
-                                    .child("Windows 工坊 · Stage 0 · 官方 GPUI 0.3"),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(rgb(0x8b9bb4))
-                            .child("低开销 · 现代 UI · 解耦"),
-                    ),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_6()
-                    .px_6()
-                    .py_4()
-                    .flex_1()
-                    .child(
-                        div()
-                            .text_2xl()
-                            .font_weight(gpui::FontWeight::BOLD)
-                            .child("GPUI 0.3 基础验证窗口"),
-                    )
-                    .child(
-                        div()
-                            .text_lg()
-                            .text_color(rgb(0xc9d1d9))
-                            .child("如果这行中文显示正常，中文渲染基线通过。"),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .flex_row()
-                            .gap_2()
-                            .child(card("空闲 CPU", "< 0.1%"))
-                            .child(card("工作集", "≤ 50 MB"))
-                            .child(card("冷启动", "≤ 1 秒"))
-                            .child(card("退出残留", "0")),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(rgb(0x8b9bb4))
-                            .child("Stage 0 空窗口 —— 不是最终界面。"),
-                    ),
-            )
+fn card_style() -> container::Style {
+    container::Style {
+        background: Some(Background::Color(PANEL)),
+        border: Border {
+            color: BORDER,
+            width: 1.0,
+            radius: 10.0.into(),
+        },
+        ..Default::default()
     }
 }
 
-fn card(label: &'static str, value: &'static str) -> impl IntoElement {
-    div()
-        .flex()
-        .flex_col()
-        .gap_2()
-        .w(px(165.))
-        .p_4()
-        .rounded_lg()
-        .bg(rgb(0x111c2e))
-        .border_1()
-        .border_color(rgb(0x22334d))
-        .child(div().text_sm().text_color(rgb(0x8b9bb4)).child(label))
-        .child(
-            div()
-                .text_xl()
-                .font_weight(gpui::FontWeight::BOLD)
-                .child(value),
-        )
+fn card(label: &'static str, value: &'static str) -> Element<'static, Message> {
+    container(
+        column![
+            text(label).size(14).color(MUTED),
+            text(value).size(24).color(FG),
+        ]
+        .spacing(6),
+    )
+    .padding(Padding::from(16))
+    .width(Length::Fixed(170.0))
+    .style(|_| card_style())
+    .into()
 }
 
-fn main() {
-    let started = Instant::now();
+impl WinAtelierStageZero {
+    fn update(&mut self, _message: Message) {}
 
-    application().run(move |cx: &mut App| {
-        let bounds = Bounds::centered(None, size(px(980.), px(600.)), cx);
-        cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                titlebar: Some(TitlebarOptions {
-                    title: Some(SharedString::from("WinAtelier · Stage 0")),
-                    ..Default::default()
-                }),
-                ..Default::default()
-            },
-            move |_window, cx| {
-                cx.new(|_| WinAtelierStageZero {
-                    started,
-                    ready_file_written: false,
-                })
-            },
+    fn view(&self) -> Element<'_, Message> {
+        let top = row![
+            column![
+                text("WinAtelier").size(30).color(FG),
+                text("Windows 工坊 · Stage 0 · 官方 iced 0.14")
+                    .size(13)
+                    .color(MUTED),
+            ]
+            .spacing(2)
+            .width(Length::Fill),
+            text("低开销 · 现代 UI · 解耦").size(13).color(MUTED),
+        ]
+        .align_y(Alignment::Center);
+
+        let header = container(top)
+            .padding(Padding::from([18, 24]))
+            .width(Length::Fill);
+
+        let body = column![
+            text("iced 0.14 基础验证窗口").size(30).color(FG),
+            text("如果这行中文显示正常，中文渲染基线通过。")
+                .size(18)
+                .color(Color::from_rgb(0.788, 0.820, 0.851)),
+            row![
+                card("空闲 CPU", "< 0.1%"),
+                card("工作集", "≤ 50 MB"),
+                card("冷启动", "≤ 1 秒"),
+                card("退出残留", "0"),
+            ]
+            .width(Length::Fill)
+            .spacing(10),
+            text("Stage 0 空窗口 —— 不是最终界面。")
+                .size(12)
+                .color(MUTED),
+        ]
+        .spacing(20)
+        .padding(24)
+        .width(Length::Fill);
+
+        container(
+            column![
+                header,
+                rule::horizontal(1),
+                container(body).height(Length::Fill),
+            ]
+            .width(Length::Fill)
+            .height(Length::Fill),
         )
-        .detach_and_log_err(cx);
-        cx.activate(true);
-    });
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .style(|_| container::Style {
+            background: Some(Background::Color(BG)),
+            ..Default::default()
+        })
+        .into()
+    }
+}
+
+fn main() -> iced::Result {
+    iced::application(
+        WinAtelierStageZero::default,
+        WinAtelierStageZero::update,
+        WinAtelierStageZero::view,
+    )
+    .title("WinAtelier · Stage 0")
+    .theme(Theme::Dark)
+    .window_size((980.0, 600.0))
+    .exit_on_close_request(true)
+    .run()
 }

@@ -7,8 +7,8 @@ Status: **Stage 0 — foundation / UI spike** (2026-12-17).
 
 - License: MIT OR Apache-2.0
 - Platform: Windows 10 1507–22H2 x64, Windows 11 21H2+ x64
-- UI: GPUI — the official `gpui` 0.3 crate from zed-industries (no GPUI Kit)
-- Docs: [docs/ROADMAP-v1.1.md](docs/ROADMAP-v1.1.md)
+- UI: iced 0.14 + tiny-skia lean renderer (ADR-0003; no GPUI, no GPUI Kit)
+- Docs: [docs/ROADMAP-v1.2.md](docs/ROADMAP-v1.2.md)
 - Stage 0 report: [docs/STAGE0.md](docs/STAGE0.md) · [screenshot](docs/stage0-screenshot.png)
 - UI bakeoff (egui vs iced vs Win32): [docs/UI-BAKEOFF.md](docs/UI-BAKEOFF.md)
 

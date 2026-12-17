@@ -1,67 +1,77 @@
-# UI Bakeoff — egui vs iced vs 纯原生 Win32（2026-12-17）
+# UI Bakeoff v2 — 所有候选 Rust UI 的轻量对比
 
-问题：**egui、iced、纯原生 Rust UI 三种，哪个更低、更合适？**
+日期：2026-12-17（v1 测 egui/iced/GPUI；v2 追加 Slint 与**原生 Win32 自绘 UI 层**）
 
-同口径：同一台机（Ryzen 7 7800X3D / 16 线程 / 15.7 GB，Win11 26H2 26300）· release 构建 ·
-980×600 最小窗口 · 只放一行文字（GPUI 的 58.0 是更早的“空窗口”基线，60.9 是 Stage 0 完整界面，二者都在表里）·
-`tools/measure-stage0.ps1`：每项 3 次（GPUI 原测 5 次），先等 5 s 稳定，再测 5 s；表里用中位值。
-原始数据在 `docs/ui-bakeoff-*.json`。
+同口径：Ryzen 7 7800X3D / 16 线程 / 15.7 GB，Win11 26H2 26300，release，980×600 窗口，一行文字的最小窗口；
+`tools/measure-stage0.ps1`（5 s settle + 5 s measure，3 次中位；GPUI 原测 5 次）。原始 JSON：`docs/ui-bakeoff-*.json`。
 
-## 先看结论
+## 结论
 
-**按“低开销 + 现代 UI + 解耦”三条一起看：推荐 iced 0.14 + tiny-skia 渲染器（精简 features）。**
+| 排名（低开销） | 方案 | WorkingSet64 | 专用工作集 | 线程 | 启动到窗口 | exe | 否决/推荐 |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 1 | **原生 Win32 自绘 UI 层**（纯 windows-sys） | **11.4** | **1.5** | 4 | 18.7 ms | 0.12 MB | 最低，但全部 UI 自己做 → 看 §3 |
+| 2 | **iced 0.14 + tiny-skia lean** | **21.9** | **7.8** | 24 | 28.8 ms | 3.59 MB | **综合最合适 → 主 UI** |
+| 2 | **Slint 1.19.1 lean** | **22.4** | **5.9** | 8 | 31.6 ms | 9.61 MB | 性能并列；许可证冲突 → §2 |
+| 4 | GPUI 0.3 空窗口（旧主 UI，已退役） | 58.0 | 17.3 | 29 | 153 ms | 8.39 MB | 超 50 MB 红线 |
+| 4 | GPUI 0.3 Stage 0 完整界面 | 61.0 | 18.5 | 33 | 150.9 ms | 8.57 MB | 超 50 MB 红线 |
+| 6 | egui 0.38 glow lean（最轻） | 78.8 | 46.4 | 13 | 18.8 ms | 12.65 MB | 不达标，没赢 GPUI |
+| — | egui 0.38 glow 默认 / wgpu lean / wgpu 默认 | 85.6 / 154.1 / 160.5 | 51.0 / 100.0 / 101.9 | 14/29/30 | — | 14.03 MB | 否决 |
+| — | iced 0.14 默认（wgpu） | 134.0 | 92.6 | 37 | 31.1 ms | 9.87 MB | 否决：必须用 tiny-skia lean |
+| — | 纯 Win32 空窗口（对照） | 10.1 | 1.1 | 4 | 25.0 ms | 0.12 MB | 基线（空窗口） |
 
-- **纯 Win32 原生（windows-sys 直调，无 UI 框架）最低**：10.1 MB / 1.1 MB 专用工作集 / 0.12 MB exe / 4 线程。
-  但“现代 UI 审美”要自己从零写布局、文本、主题、无障碍、DPI、输入法 —— 成本最高，不适合当主 UI。
-- **iced 0.14 + tiny-skia 精简配置，是低开销 UI 框架里的惊喜**：**21.9 MB WorkingSet64、7.8 MB 专用工作集、3.59 MB exe、24 线程、28.8 ms 启动**。
-  不到 50 MB 红线的一半。**中文也能正常渲染（系统字体 fallback，见截图）**。Elm 的 Model/Message/update/view 结构也天然适合解耦。
-  ⚠ 前提是关掉默认 feature，改用 **tiny-skia 软件渲染** 的 lean 配置；iced 默认 wgpu 配置是 134 MB。
-- **egui 0.38.1：比想象中重，没打过 GPUI。** 最轻配置（eframe + glow + 精简 feature）中位 78.8 MB，默认 wgpu 配置 160.5 MB。
-  它开发快（即时模式生态好），但在我们的 50 MB 门槛下不达标。
-- **GPUI 0.3 参照**：空窗口 58.0 MB / 专用工作集 17.3 MB；Stage 0 完整窗口 60.9 / 18.5。它比 egui 轻，但比 iced tiny-skia 重约 2.7 倍。
-- **iced 默认 wgpu 配置 = 134 MB**（和 egui wgpu 差不多）→ 千万不要用默认配置；要用 `default-features=false` + `tiny-skia`。
+**综合「低开销 + 现代 UI + 解耦」：iced 0.14 + tiny-skia lean 仍是推荐主 UI**（同 v1）。
+**Slint 1.19.1 lean 性能几乎完全并列（专用工作集更低 5.9，线程仅 8）但许可证不可接受**：`GPL-3.0-only OR Slint Royalty-free 2.0 OR Slint Software 3.0`，
+与已定的 **MIT OR Apache-2.0** 不兼容 —— 除非你愿意把整个项目改成 GPL-3.0 或买商业许可。要不要为 Slint 改许可证，是你的决定。
+**原生 Win32 自绘层确实最低**：见 §3 的样机和评估。
 
-## 完整数字（3 次中位，单位 MB / ms）
+## 2. Slint 1.19.1 lean 细节
 
-| 方案 | WorkingSet64 | 专用工作集 | 启动到窗口 | 线程 | exe |
-|---|---:|---:|---:|---:|---:|
-| **纯 Win32 原生（windows-sys）** | **10.1** | **1.1** | 25.0 | 4 | 0.12 MB |
-| **iced 0.14 + tiny-skia（lean）** | **21.9** | **7.8** | 28.8 | 24 | 3.59 MB |
-| GPUI 0.3 空窗口（对照） | 58.0 | 17.3 | 153.0 | 29 | 8.39 MB |
-| GPUI 0.3 Stage 0 完整界面（对照） | 61.0 | 18.5 | 150.9 | 33 | 8.57 MB |
-| egui 0.38 + glow（lean，无 system_fonts） | 78.8 | 46.4 | 18.8 | 13 | 12.65 MB |
-| egui 0.38 + glow（默认 feature） | 85.6 | 51.0 | 25.4 | 14 | 14.03 MB |
-| iced 0.14 默认（wgpu + tiny-skia） | 134.0 | 92.6 | 31.1 | 37 | 9.87 MB |
-| egui 0.38 + wgpu（lean） | 154.1 | 100.0 | 26.5 | 29 | 12.65 MB |
-| egui 0.38 + wgpu（默认 feature） | 160.5 | 101.9 | 32.2 | 30 | 14.03 MB |
+- `slint = { version = "1.19.1", default-features = false, features = ["std","backend-winit","renderer-software","software-renderer-systemfonts","compat-1-18"] }`
+- 冷启动 31.6 ms，空闲 CPU 0%，3/3 正常退出、0 残留；中文（系统字体）在截图 `ui-bakeoff-slint-lean.png` 正常显示。
+- 它的声明式 DSL 写 UI 很舒服、主题/控件齐全（自带 Fluent 风格）。
+- **硬伤：许可证**（GPL-3.0-only / Royalty-free 2.0 / 商业）。我们当前 `Cargo.toml` 是 `MIT OR Apache-2.0`。所以不能直接设为依赖。
+- 如果以后接受 GPL-3.0：Slint 是 iced 的强替代（同样轻，线程更少，专用工作集更低）。
+- （本轮 Slint 只测了 1.19.1 lean；默认 features 会更重，未测。）
 
-注：egui 第一轮运行有明显冷启动/首次初始化的高值（如 glow lean 首轮 134 → 后两轮 75.2/78.8）；表里中位是稳态，平均值在 JSON 里。
-iced tiny-skia 三次 22.6 / 21.9 / 21.9（平均 22.1）。加中文文案后 22.3 MB（不变）。
+## 3. 原生 Win32 自绘 UI 层（11.4 MB）— 我做了样机
 
-## 测试现场（可复现）
+文件：`experiments/ui-bakeoff/win32-ui-layer/src/main.rs`（约 250 行，无任何 UI 框架，仅 windows-sys 0.61.2 + GDI + DWM）
+截图：`docs/ui-bakeoff-win32-ui-layer.png`（和 iced Stage 0 同款四卡界面的原生复刻）
+
+| 实测（3 次中位） | 值 |
+|---|---:|
+| WorkingSet64 | **11.4 MB** |
+| 专用工作集 | **1.5 MB** |
+| 线程 | 4 |
+| 启动到窗口 | 18.7 ms |
+| exe | 0.12 MB |
+| 退出残留 | 0（3/3） |
+| 中文渲染 | 正常（Microsoft YaHei UI + GDI ClearType） |
+| 效果 | 深色标题栏（DWM）、圆角窗口、自绘圆角卡片、分隔线 —— 截图看效果 |
+
+**合不合要求？分两面：**
+- **“低开销 + 第一屏能看”：完全合格，而且最低。** 比 iced 再少一半内存（11.4 vs 21.9），线程 4 个、exe 0.12 MB。
+- **长期做一个完整工具箱：不合算。** 这一页所有东西都是我手动算坐标、画矩形、写字体调 DrawText 的：
+  没有布局引擎、没有滚动条、没有列表虚拟化、没有点击/焦点/Tab 键、没有输入框和中文 IME、没有可访问性、没有动画、没有高 DPI 缩放适配。
+  要自己造等于重写一个小 UI 工具包；每个新界面都要手写像素级代码、改样式要重画。
+  它适合：托盘/菜单/启动画面/一两个固定的小弹窗（或顶层骨架）；**不适合当整个工具箱的主 UI 框架**。
+- 如果只想要「能看的第一屏」：原生能做到截图这个程度。如果要「解耦性强 + 长期多模块高速迭代」→ 我判断还是 iced 更合适。
+
+## 4. 被排除、没测的候选（及理由）
+
+- Tauri 2（WebView2）——不是纯 Rust UI，多进程 + WebView2 常驻内存，按经验大；不进低开销候选。
+- Dioxus 0.8-alpha —— alpha；桌面默认 WebView 或新 Blitz 都未到能押注的成熟度。
+- Freya 0.6-alpha（Skia）——alpha。
+- Makepad 1.0 —— GPU-first，新，生态/文档小；这轮没测。
+- Xilem / Floem / Vizia —— pre-alpha 或停更。
+- WinUI 3 via windows-rs —— 不是纯 Rust，API 复杂度高（WinRT）——没有纳入。
+- `winit + wgpu` 自定义 —— 不是 widget toolkit（要自己写 UI 层，等同 §3 那条路）。
+
+## 5. 复现
 
 ```
-experiments/ui-bakeoff/
-  egui-wgpu-baseline/ egui-glow-baseline/ egui-wgpu-lean/ egui-glow-lean/
-  iced-baseline/ iced-tiny-lean/  win32-baseline/
+cd experiments/ui-bakeoff
+cargo build --release --workspace
+powershell -File ../../tools/measure-stage0.ps1 -Exe target\release\slint-lean.exe -Runs 3 -SettleSeconds 5 -MeasureSeconds 5
+powershell -File ../../tools/measure-stage0.ps1 -Exe target\release\win32-ui-layer.exe -Runs 3 -SettleSeconds 5 -MeasureSeconds 5
 ```
-
-- egui: `eframe 0.38.1`（glow 那组开 `glow` feature，lean 只留 `default_fonts`）
-- iced: `iced 0.14.0`，lean 用 `default-features = false, features = ["tiny-skia","crisp","thread-pool"]`
-- 原生: `windows-sys 0.61.2`，`CreateWindowExW` + `RegisterClassExW` + `GetMessageW` 标准消息循环（约 100 行）
-- 截图：`docs/ui-bakeoff-iced-tiny-lean.png`（英文基线）与 `docs/ui-bakeoff-iced-tiny-lean-cjk.png`（中文“中文测试”正常显示）
-
-## 适配性判断
-
-| | 内存低 | 现代 UI 上限 | 开发速度/生态 | 评价 |
-|---|---:|---:|---:|---|
-| 纯 Win32 原生 | ★★★★★ | ★☆（全靠自己画） | ★☆ | 只适合小 popup / 骨架 / 做底层；不做主 UI |
-| iced 0.14 + tiny-skia lean | ★★★★★ | ★★★★ | ★★★★ | **推荐主 UI**。要注意 iced 0.14 最新版是一年前，生态小于 egui；表格虚拟化需自做 |
-| egui 0.38 | ★★★ | ★★★ | ★★★★★ | 快，但 50 MB 预算内不达标；若预算放宽可当备选 |
-| GPUI 0.3 | ★★★ | ★★★★★ | ★★★★ | 已做 Stage 0；但 61 MB > 50，用户现要求更轻 |
-
-## 建议下一步
-
-如果你点头：把主 UI 从 GPUI 0.3 换为 **iced 0.14 + tiny-skia lean**，改 ADR-0002；
-用同一 980×600 的 Stage 0 四卡界面再测一遍（应该仍 ~23 MB，而不是 GPUI 的 61 MB）；
-同时把「iced 0.14 是否仍有人维护、新版计划、表格/虚拟列表工作量」列为 M1 前的风险。

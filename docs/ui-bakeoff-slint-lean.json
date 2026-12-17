@@ -1,0 +1,61 @@
+﻿{
+    "when":  "2026-12-17T14:09:06",
+    "exe":  "D:\\AI Work\\WinAtelier\\experiments\\ui-bakeoff\\target\\release\\slint-lean.exe",
+    "logical_cpus":  16,
+    "runs":  3,
+    "settle_seconds":  5,
+    "measure_seconds":  5,
+    "avg_idle_cpu_pct":  0,
+    "avg_working_set_mb":  22.4,
+    "avg_private_working_set_mb":  5.9,
+    "avg_startup_ready_ms":  0,
+    "avg_startup_window_ms":  31.6,
+    "all_exit_clean":  true,
+    "rows":  [
+                 {
+                     "run":  1,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  55.6,
+                     "working_set_mb":  22.9,
+                     "private_working_set_mb":  5.9,
+                     "private_mb":  7.2,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  227,
+                     "threads":  8,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  2,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  20.8,
+                     "working_set_mb":  22.1,
+                     "private_working_set_mb":  5.9,
+                     "private_mb":  7.2,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  221,
+                     "threads":  8,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  3,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  18.4,
+                     "working_set_mb":  22.1,
+                     "private_working_set_mb":  5.8,
+                     "private_mb":  7.2,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  221,
+                     "threads":  8,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 }
+             ]
+}

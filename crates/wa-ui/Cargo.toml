@@ -10,5 +10,4 @@ name = "winatelier"
 path = "src/main.rs"
 
 [dependencies]
-gpui = "0.3.0"
-gpui_platform = "0.3.0"
+iced = { version = "0.14.0", default-features = false, features = ["tiny-skia", "crisp", "thread-pool"] }
