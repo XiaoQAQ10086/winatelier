@@ -10,6 +10,7 @@ Status: **Stage 0 — foundation / UI spike** (2026-12-17).
 - UI: GPUI — the official `gpui` 0.3 crate from zed-industries (no GPUI Kit)
 - Docs: [docs/ROADMAP-v1.1.md](docs/ROADMAP-v1.1.md)
 - Stage 0 report: [docs/STAGE0.md](docs/STAGE0.md) · [screenshot](docs/stage0-screenshot.png)
+- UI bakeoff (egui vs iced vs Win32): [docs/UI-BAKEOFF.md](docs/UI-BAKEOFF.md)
 
 ## Build (stage 0)
 

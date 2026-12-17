@@ -1,0 +1,61 @@
+﻿{
+    "when":  "2026-12-17T13:39:00",
+    "exe":  "D:\\AI Work\\WinAtelier\\experiments\\ui-bakeoff\\target\\release\\iced-tiny-lean.exe",
+    "logical_cpus":  16,
+    "runs":  3,
+    "settle_seconds":  5,
+    "measure_seconds":  5,
+    "avg_idle_cpu_pct":  0,
+    "avg_working_set_mb":  22.1,
+    "avg_private_working_set_mb":  7.8,
+    "avg_startup_ready_ms":  0,
+    "avg_startup_window_ms":  27.5,
+    "all_exit_clean":  true,
+    "rows":  [
+                 {
+                     "run":  1,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  37.1,
+                     "working_set_mb":  22.6,
+                     "private_working_set_mb":  7.8,
+                     "private_mb":  9.6,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  220,
+                     "threads":  24,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  2,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  28.8,
+                     "working_set_mb":  21.9,
+                     "private_working_set_mb":  7.8,
+                     "private_mb":  9.5,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  214,
+                     "threads":  24,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  3,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  16.7,
+                     "working_set_mb":  21.9,
+                     "private_working_set_mb":  7.8,
+                     "private_mb":  9.5,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  214,
+                     "threads":  24,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 }
+             ]
+}

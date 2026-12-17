@@ -1,0 +1,61 @@
+﻿{
+    "when":  "2026-12-17T13:38:19",
+    "exe":  "D:\\AI Work\\WinAtelier\\experiments\\ui-bakeoff\\target\\release\\egui-wgpu-lean.exe",
+    "logical_cpus":  16,
+    "runs":  3,
+    "settle_seconds":  5,
+    "measure_seconds":  5,
+    "avg_idle_cpu_pct":  0.026,
+    "avg_working_set_mb":  162.5,
+    "avg_private_working_set_mb":  100.8,
+    "avg_startup_ready_ms":  0,
+    "avg_startup_window_ms":  30.6,
+    "all_exit_clean":  true,
+    "rows":  [
+                 {
+                     "run":  1,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  49,
+                     "working_set_mb":  179.3,
+                     "private_working_set_mb":  105.2,
+                     "private_mb":  434.8,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  607,
+                     "threads":  29,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  2,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  26.5,
+                     "working_set_mb":  154,
+                     "private_working_set_mb":  97.3,
+                     "private_mb":  424.8,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  595,
+                     "threads":  29,
+                     "idle_cpu_pct":  0.02,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  3,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  16.4,
+                     "working_set_mb":  154.1,
+                     "private_working_set_mb":  100,
+                     "private_mb":  425.1,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  595,
+                     "threads":  29,
+                     "idle_cpu_pct":  0.059,
+                     "exit_clean":  true,
+                     "residue":  0
+                 }
+             ]
+}

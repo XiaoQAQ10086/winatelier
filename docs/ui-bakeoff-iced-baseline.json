@@ -1,0 +1,61 @@
+﻿{
+    "when":  "2026-12-17T13:32:41",
+    "exe":  "D:\\AI Work\\WinAtelier\\experiments\\ui-bakeoff\\target\\release\\iced-baseline.exe",
+    "logical_cpus":  16,
+    "runs":  3,
+    "settle_seconds":  5,
+    "measure_seconds":  5,
+    "avg_idle_cpu_pct":  0.006,
+    "avg_working_set_mb":  143.2,
+    "avg_private_working_set_mb":  94.8,
+    "avg_startup_ready_ms":  0,
+    "avg_startup_window_ms":  34.4,
+    "all_exit_clean":  true,
+    "rows":  [
+                 {
+                     "run":  1,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  42.1,
+                     "working_set_mb":  163.2,
+                     "private_working_set_mb":  100.8,
+                     "private_mb":  210.3,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  482,
+                     "threads":  37,
+                     "idle_cpu_pct":  0.019,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  2,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  29.9,
+                     "working_set_mb":  132.5,
+                     "private_working_set_mb":  91,
+                     "private_mb":  197.8,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  470,
+                     "threads":  37,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  3,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  31.1,
+                     "working_set_mb":  134,
+                     "private_working_set_mb":  92.6,
+                     "private_mb":  200.4,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  470,
+                     "threads":  37,
+                     "idle_cpu_pct":  0,
+                     "exit_clean":  true,
+                     "residue":  0
+                 }
+             ]
+}

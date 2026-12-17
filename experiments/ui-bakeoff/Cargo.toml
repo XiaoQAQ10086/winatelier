@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "egui-wgpu-baseline",
+    "egui-glow-baseline",
+    "iced-baseline",
+    "win32-baseline",
+    "egui-glow-lean",
+    "egui-wgpu-lean",
+    "iced-tiny-lean",
+]
+
+[profile.release]
+opt-level = 3
