@@ -32,9 +32,16 @@ impl PriorityClass {
     }
 
     pub fn from_win32_value(value: u32) -> Option<Self> {
-        [Self::Idle, Self::BelowNormal, Self::Normal, Self::AboveNormal, Self::High, Self::Realtime]
-            .into_iter()
-            .find(|class| class.win32_value() == value)
+        [
+            Self::Idle,
+            Self::BelowNormal,
+            Self::Normal,
+            Self::AboveNormal,
+            Self::High,
+            Self::Realtime,
+        ]
+        .into_iter()
+        .find(|class| class.win32_value() == value)
     }
 
     pub const fn label(self) -> &'static str {
@@ -63,7 +70,10 @@ mod tests {
             PriorityClass::High,
             PriorityClass::Realtime,
         ] {
-            assert_eq!(PriorityClass::from_win32_value(class.win32_value()), Some(class));
+            assert_eq!(
+                PriorityClass::from_win32_value(class.win32_value()),
+                Some(class)
+            );
             assert!(!class.label().is_empty());
         }
     }

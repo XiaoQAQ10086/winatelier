@@ -120,13 +120,13 @@ fn card(label: &'static str, value: &'static str) -> impl IntoElement {
         .bg(rgb(0x111c2e))
         .border_1()
         .border_color(rgb(0x22334d))
+        .child(div().text_sm().text_color(rgb(0x8b9bb4)).child(label))
         .child(
             div()
-                .text_sm()
-                .text_color(rgb(0x8b9bb4))
-                .child(label),
+                .text_xl()
+                .font_weight(gpui::FontWeight::BOLD)
+                .child(value),
         )
-        .child(div().text_xl().font_weight(gpui::FontWeight::BOLD).child(value))
 }
 
 fn main() {
