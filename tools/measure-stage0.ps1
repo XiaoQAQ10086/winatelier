@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 $Exe = [IO.Path]::GetFullPath($Exe)
 if (-not (Test-Path -LiteralPath $Exe)) { throw "exe not found: $Exe" }
 $logicalCpus = [Environment]::ProcessorCount
+$procName = [IO.Path]::GetFileNameWithoutExtension($Exe)
 $rows = @()
 
 function Wait-File([string]$path, [int]$timeoutMs) {
@@ -67,7 +68,7 @@ for ($run = 1; $run -le $Runs; $run++) {
     # Task Manager's default "Memory" column = private working set (the app's own pages).
     $privateWsMb = $null
     try {
-        $c = Get-Counter -Counter '\Process(winatelier)\Working Set - Private' -ErrorAction Stop
+        $c = Get-Counter -Counter ('\Process({0})\Working Set - Private' -f $procName) -ErrorAction Stop
         $privateWsMb = [math]::Round([double]$c.CounterSamples[0].CookedValue / 1MB, 1)
     } catch { }
 
@@ -82,7 +83,7 @@ for ($run = 1; $run -le $Runs; $run++) {
     $p.CloseMainWindow() | Out-Null
     if (-not $p.WaitForExit(5000)) { try { $p.Kill() } catch {} ; $exitOk = $false } else { $exitOk = $true }
     Start-Sleep -Milliseconds 300
-    $residue = @(Get-Process -Name 'winatelier' -ErrorAction SilentlyContinue).Count
+    $residue = @(Get-Process -Name $procName -ErrorAction SilentlyContinue).Count
 
     $row = [pscustomobject]@{
         run = $run

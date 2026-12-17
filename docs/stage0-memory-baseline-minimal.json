@@ -1,0 +1,61 @@
+﻿{
+    "when":  "2026-12-17T13:23:49",
+    "exe":  "D:\\AI Work\\WinAtelier\\target\\release\\examples\\minimal.exe",
+    "logical_cpus":  16,
+    "runs":  3,
+    "settle_seconds":  5,
+    "measure_seconds":  5,
+    "avg_idle_cpu_pct":  0.111,
+    "avg_working_set_mb":  58,
+    "avg_private_working_set_mb":  17.3,
+    "avg_startup_ready_ms":  0,
+    "avg_startup_window_ms":  155.5,
+    "all_exit_clean":  true,
+    "rows":  [
+                 {
+                     "run":  1,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  163.6,
+                     "working_set_mb":  57.9,
+                     "private_working_set_mb":  17.2,
+                     "private_mb":  123.3,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  494,
+                     "threads":  29,
+                     "idle_cpu_pct":  0.02,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  2,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  150,
+                     "working_set_mb":  58.1,
+                     "private_working_set_mb":  17.4,
+                     "private_mb":  123.4,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  497,
+                     "threads":  30,
+                     "idle_cpu_pct":  0.293,
+                     "exit_clean":  true,
+                     "residue":  0
+                 },
+                 {
+                     "run":  3,
+                     "startup_ready_ms":  null,
+                     "startup_window_ms":  153,
+                     "working_set_mb":  58,
+                     "private_working_set_mb":  17.2,
+                     "private_mb":  123.3,
+                     "children":  0,
+                     "child_working_set_mb":  0,
+                     "handles":  491,
+                     "threads":  28,
+                     "idle_cpu_pct":  0.019,
+                     "exit_clean":  true,
+                     "residue":  0
+                 }
+             ]
+}

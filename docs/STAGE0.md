@@ -60,6 +60,8 @@
 但按我们之前「数字只能下调」的约定，这个口径要你确认。若坚持「WorkingSet64 ≤50 MB」的字面红线：GPUI 0.3 基线 61 MB 不达标 →
 ①继续优化试一下（关默认 feature / 减少缓存），②还不行就按约定回来商量换 egui 0.36，或 ③你同意把「总」改按专用工作集。
 
+更细的归属对照：[STAGE0-memory-analysis.md](STAGE0-memory-analysis.md)（空 GPUI 窗口 58.0 MB ≈ 全部超线的 95%；我们的界面内容只加 2.9 MB）。
+
 ## 6. 文件 / 复现
 
 - 测：`powershell -File tools/measure-stage0.ps1 -Runs 5 -SettleSeconds 5 -MeasureSeconds 5`
