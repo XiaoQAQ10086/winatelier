@@ -2,7 +2,15 @@
 /experiments/ui-bakeoff/target/
 /data/
 /dist/
+/.work/
+/vendor/
+/docs/data/
+**/__pycache__/
+*.pyc
 *.log
+*.exe
+*.zip
+*.miora
 .DS_Store
 .idea/
 .vscode/

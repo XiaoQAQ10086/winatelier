@@ -1,0 +1,12 @@
+pub mod backup;
+pub mod defender;
+pub mod detail;
+pub mod hardware;
+pub mod logs;
+pub mod power;
+pub mod processes;
+pub mod rules;
+pub mod rules_meta;
+pub mod settings;
+pub mod tweaks;
+pub mod webview2;

@@ -31,6 +31,8 @@ for ($run = 1; $run -le $Runs; $run++) {
     $psi.WorkingDirectory = Split-Path -Parent $Exe
     $psi.UseShellExecute = $false
     $psi.EnvironmentVariables['WINATELIER_STAGE0_READY_FILE'] = $ready
+    # Measurement needs "close window" to really exit (no tray icon in the way).
+    $psi.EnvironmentVariables['WINATELIER_EXIT_ON_CLOSE'] = '1'
 
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $p = [Diagnostics.Process]::Start($psi)
@@ -80,7 +82,8 @@ for ($run = 1; $run -le $Runs; $run++) {
         if ($cp) { $childWs += $cp.WorkingSet64 }
     }
 
-    $p.CloseMainWindow() | Out-Null
+    $windowBeforeClose = $p.MainWindowHandle
+    $closeOk = $p.CloseMainWindow()
     if (-not $p.WaitForExit(5000)) { try { $p.Kill() } catch {} ; $exitOk = $false } else { $exitOk = $true }
     Start-Sleep -Milliseconds 300
     $residue = @(Get-Process -Name $procName -ErrorAction SilentlyContinue).Count
@@ -97,6 +100,8 @@ for ($run = 1; $run -le $Runs; $run++) {
         handles = $handlesBefore
         threads = $threadsBefore
         idle_cpu_pct = [math]::Round($cpuPct, 3)
+        window_before_close = $windowBeforeClose
+        close_main_window_returned = $closeOk
         exit_clean = $exitOk -and ($residue -eq 0)
         residue = $residue
     }

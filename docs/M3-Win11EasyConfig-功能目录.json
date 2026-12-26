@@ -1,0 +1,969 @@
+{
+  "sample": {
+    "name": "Windows11轻松设置.exe",
+    "version": "1.1.4.0 / 产品展示 v1.14",
+    "sha256": "9b88470d1541d3df3f1bfb84d6a51083cb59b3f2a6fd288cff801089c7c4ebe8"
+  },
+  "storeApps": [
+    {
+      "labelNum": 35,
+      "name": "照片",
+      "storeId": "9WZDNCRFJBH4",
+      "packagePrefix": "Microsoft.Windows.Photos_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 36,
+      "name": "计算器",
+      "storeId": "9WZDNCRFHVN5",
+      "packagePrefix": "Microsoft.WindowsCalculator_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 37,
+      "name": "时钟",
+      "storeId": "9WZDNCRFJ3PR",
+      "packagePrefix": "Microsoft.WindowsAlarms_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 42,
+      "name": "录音机",
+      "storeId": "9WZDNCRFHWKN",
+      "packagePrefix": "Microsoft.WindowsSoundRecorder_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 39,
+      "name": "记事本",
+      "storeId": "9MSMLRH6LZF3",
+      "packagePrefix": "Microsoft.WindowsNotepad_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 40,
+      "name": "画图",
+      "storeId": "9PCFS5B6T72H",
+      "packagePrefix": "Microsoft.Paint_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 47,
+      "name": "天气",
+      "storeId": "9WZDNCRFJ3Q2",
+      "packagePrefix": "Microsoft.BingWeather_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 41,
+      "name": "截图工具",
+      "storeId": "9MZ95KL8MR0L",
+      "packagePrefix": "Microsoft.ScreenSketch_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 52,
+      "name": "相机",
+      "storeId": "9WZDNCRFJBBG",
+      "packagePrefix": "Microsoft.WindowsCamera_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 51,
+      "name": "Cortana",
+      "storeId": "9NFFX4SZZ23L",
+      "packagePrefix": "Microsoft.549981C3F5F10_",
+      "autoDeal": true,
+      "description": "Cortana（中文名：微软小娜）是微软发布的全球第一款个人智能助理，\r\n能够了解用户的喜好和习惯，帮助用户进行日程安排、问题回答等。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 44,
+      "name": "终端",
+      "storeId": "9N0DX20HK701",
+      "packagePrefix": "Microsoft.WindowsTerminal_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 45,
+      "name": "媒体播放器",
+      "storeId": "9WZDNCRFJ3PT",
+      "packagePrefix": "Microsoft.ZuneMusic_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 46,
+      "name": "电影和电视",
+      "storeId": "9WZDNCRFJ3P2",
+      "packagePrefix": "Microsoft.ZuneVideo_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 48,
+      "name": "资讯",
+      "storeId": "9WZDNCRFHVFW",
+      "packagePrefix": "Microsoft.BingNews_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 38,
+      "name": "DV+HDR扩展",
+      "storeId": "9PLTG1LWPHLF",
+      "packagePrefix": "DolbyLaboratories.DolbyVisionAccess_",
+      "autoDeal": true,
+      "description": "Dolby Vision Extensions\r\n看HDR和杜比视界视频必备",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 43,
+      "name": "AV1视频扩展",
+      "storeId": "9MVZQVXJBQ9V",
+      "packagePrefix": "Microsoft.AV1VideoExtension_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 57,
+      "name": "VP9视频扩展",
+      "storeId": "9N4D0MSMP0PT",
+      "packagePrefix": "Microsoft.VP9VideoExtensions_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 56,
+      "name": "Webp图像扩展",
+      "storeId": "9PG2DK419DRG",
+      "packagePrefix": "Microsoft.WebpImageExtension_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 53,
+      "name": "HEIF图像扩展",
+      "storeId": "9PMMSR1CGPWG",
+      "packagePrefix": "Microsoft.HEIFImageExtension_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 54,
+      "name": "原始图像扩展",
+      "storeId": "9NCTDW2W1BH8",
+      "packagePrefix": "Microsoft.RawImageExtension_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 55,
+      "name": "Web媒体扩展",
+      "storeId": "9N5TDP8VCMHS",
+      "packagePrefix": "Microsoft.WebMediaExtensions_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 63,
+      "name": "邮件和日历",
+      "storeId": "9WZDNCRFHVQM",
+      "packagePrefix": "microsoft.windowscommunicationsapps_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 60,
+      "name": "Xbox",
+      "storeId": "9MV0B5HZVK9Z",
+      "packagePrefix": "Microsoft.GamingApp_",
+      "autoDeal": true,
+      "description": "全新 Xbox 应用程式，游玩您喜爱的游戏。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 67,
+      "name": "Xbox身份验证",
+      "storeId": "9WZDNCRD1HKW",
+      "packagePrefix": "Microsoft.XboxIdentityProvider_",
+      "autoDeal": true,
+      "description": "Xbox Identity Provider\r\n一个允许 PC 游戏连接到 Xbox Live 的系统应用。\r\n若不玩Xbox游戏则可将其卸载。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 66,
+      "name": "游戏服务",
+      "storeId": "9MWPM2CQNLHN",
+      "packagePrefix": "Microsoft.GamingServices_",
+      "autoDeal": true,
+      "description": "Gaming Services\r\n运行Xbox游戏必备。\r\n如果不玩Xbox游戏则可卸载。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 65,
+      "name": "Xbox主机小帮手",
+      "storeId": "9WZDNCRFJBD8",
+      "packagePrefix": "Microsoft.XboxApp_",
+      "autoDeal": true,
+      "description": "Xbox Console Companion\r\n把 Xbox One 和 Windows 设备中您的好友、游戏和成就整合在一起。最佳多人游戏变得更棒了。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 61,
+      "name": "Xbox游戏工具栏",
+      "storeId": "9NZKPSTSNW4P",
+      "packagePrefix": "Microsoft.XboxGamingOverlay_",
+      "autoDeal": true,
+      "description": "内置于 Windows 的可自定义游戏覆盖工具。\r\nXbox Game Bar 适用于大多数电脑游戏，使您能够即时访问小组件，以便进行屏幕捕获和共享、\r\n使用 LFG 查找新团队成员，以及跨 Xbox 主机、移动设备和电脑与 Xbox 好友聊天 - 所有这些\r\n操作都不需要退出您的游戏。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 83,
+      "name": "Xbox工具栏插件",
+      "storeId": "9NBLGGH537C2",
+      "packagePrefix": "Microsoft.XboxGameOverlay_",
+      "autoDeal": true,
+      "description": "Xbox Game Bar Plugin\r\nXbox游戏工具栏插件。\r\n如果不使用Xbox可以将其卸载。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 50,
+      "name": "小组件",
+      "storeId": "9MSSGKG348SP",
+      "packagePrefix": "MicrosoftWindows.Client.WebExperience_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 77,
+      "name": "地图",
+      "storeId": "9WZDNCRDTBVB",
+      "packagePrefix": "Microsoft.WindowsMaps_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 62,
+      "name": "Clipchamp",
+      "storeId": "9P1J8S7CCWWT",
+      "packagePrefix": "Clipchamp.Clipchamp_",
+      "autoDeal": true,
+      "description": "Clipchamp是微软自家的视频创建、剪辑软件，一款轻松的视频编辑器。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 59,
+      "name": "使用技巧",
+      "storeId": "9WZDNCRDTBJJ",
+      "packagePrefix": "Microsoft.Getstarted_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 68,
+      "name": "便笺",
+      "storeId": "9NBLGGH4QGHW",
+      "packagePrefix": "Microsoft.MicrosoftStickyNotes_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 84,
+      "name": "Xbox TCUI",
+      "storeId": "9NKNC0LD5NN6",
+      "packagePrefix": "Microsoft.Xbox.TCUI_",
+      "autoDeal": true,
+      "description": "Xbox TCUI\r\n预定义的 UI 和 API 集，可供游戏和应用程序开发人员用于轻松采用 Xbox Live 云功能，\r\n如查看用户档案，从 Xbox Live 好友列表中选取用户，或者查看连接的存储同步的状态。\r\n\r\n如果不使用Xbox可将其卸载。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 85,
+      "name": "Xbox游戏语音窗口",
+      "storeId": "",
+      "packagePrefix": "Microsoft.XboxSpeechToTextOverlay_",
+      "autoDeal": false,
+      "description": "Xbox Game Speech Window\r\n用于游戏中语音聊天。\r\n如果你不使用Xbox可以将其卸载。",
+      "handler": "button99_Click: 直接下载 Xbox Speech ToText MSIX"
+    },
+    {
+      "labelNum": 70,
+      "name": "画图 3D",
+      "storeId": "9NBLGGH5FV99",
+      "packagePrefix": "Microsoft.MSPaint_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 71,
+      "name": "待办ToDo",
+      "storeId": "9NBLGGH5R558",
+      "packagePrefix": "Microsoft.Todos_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 72,
+      "name": "3D 查看器",
+      "storeId": "9NBLGGH42THS",
+      "packagePrefix": "Microsoft.Microsoft3DViewer_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 73,
+      "name": "反馈中心",
+      "storeId": "9NBLGGH4R32N",
+      "packagePrefix": "Microsoft.WindowsFeedbackHub_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 74,
+      "name": "获取帮助",
+      "storeId": "9PKDZBMV1H3T",
+      "packagePrefix": "Microsoft.GetHelp_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 75,
+      "name": "扫描",
+      "storeId": "9WZDNCRFJ3PV",
+      "packagePrefix": "Microsoft.WindowsScan_",
+      "autoDeal": true,
+      "description": "如果你有扫描仪，此应用将便于你扫描文档和图片，并将它们保存到你选择的任意位置。\r\n无论是通过平板扫描照片，还是使用文档送纸器扫描多张页面，“扫描”应用都是你的完美帮手。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 76,
+      "name": "快速助手",
+      "storeId": "9P7BP5VNWKX5",
+      "packagePrefix": "MicrosoftCorporationII.QuickAssist_",
+      "autoDeal": true,
+      "description": "使用“快速助手”帮助家人和朋友解决电脑问题或从他们那里获取帮助。\r\n使用远程连接在会话期间查看他们的屏幕或请求完全控制、进行批注、\r\n使用激光笔等，以帮助解决电脑问题。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 86,
+      "name": "来自设备制造商的HEVC视频扩展",
+      "storeId": "9N4WGH0Z6VHQ",
+      "packagePrefix": "Microsoft.HEVCVideoExtension_",
+      "autoDeal": false,
+      "description": null,
+      "handler": "button101_Click: 直接下载设备制造商 HEVC AppxBundle；已安装态打开商店详情"
+    },
+    {
+      "labelNum": 78,
+      "name": "Power Automate",
+      "storeId": "9NFTCH6J7FHV",
+      "packagePrefix": "Microsoft.PowerAutomateDesktop_",
+      "autoDeal": true,
+      "description": "Power Automate 允许您通过模仿用户界面操作(例如单击和键盘输入)，在 Windows 桌面上实现 Web 和桌面应用程序自动化。\r\n您还可以将这些操作与对 Excel 等应用程序的预定义支持结合起来，以帮助自动执行重复性任务。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 79,
+      "name": "Solitaire游戏合集",
+      "storeId": "9WZDNCRFHWD2",
+      "packagePrefix": "Microsoft.MicrosoftSolitaireCollection_",
+      "autoDeal": false,
+      "description": "在一个应用中玩最好的 Solitaire 纸牌游戏：Klondike Solitaire、Spider Solitaire、\r\nFreeCell Solitaire、TriPeaks Solitaire 和 Pyramid Solitaire！\r\n规则简单，玩法直白，Microsoft Solitaire Collection 老少通吃。\r\n\r\n用经典游戏放松自己，通过合集、每日挑战、活动和奖励锻炼您的脑力，或者挑战自己。\r\n解锁超过 75 种成就，考验自己的 Solitaire 技能，获得更高的游戏得分。\r\n众多游戏方式供您随意选择！",
+      "handler": "button91_Click: 仅商店详情安装"
+    },
+    {
+      "labelNum": 80,
+      "name": "照片(旧版)",
+      "storeId": "9NV2L4XVMCXM",
+      "packagePrefix": "Microsoft.PhotosLegacy_",
+      "autoDeal": true,
+      "description": null,
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 64,
+      "name": "手机连接",
+      "storeId": "9NMPJ99VJBWV",
+      "packagePrefix": "Microsoft.YourPhone_",
+      "autoDeal": true,
+      "description": "直接从你的电脑即时访问手机上所有你喜欢的内容。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 69,
+      "name": "微软365",
+      "storeId": "9WZDNCRD29V9",
+      "packagePrefix": "Microsoft.MicrosoftOfficeHub_",
+      "autoDeal": true,
+      "description": "Microsoft 365 应用是你最喜爱的生产力应用和内容的主页。\r\n现在，通过新方法帮助你一站式查找、创建、共享和保存内容。\r\n只需使用工作、学校或个人 Microsoft 帐户登录即可立即开始使用免费桌面应用。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 87,
+      "name": "家庭安全",
+      "storeId": "9PDJDJS743XF",
+      "packagePrefix": "MicrosoftCorporationII.MicrosoftFamily_",
+      "autoDeal": true,
+      "description": "Microsoft Family Safety\r\n可帮助你和你的家庭培养健康习惯，并保护你的家人的数字和物理的安全。\r\n让你安心，让你的家庭更加安全，同时让孩子独立学习和成长。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 92,
+      "name": "Microsoft 人脉",
+      "storeId": "9NBLGGH10PG8",
+      "packagePrefix": "Microsoft.People_",
+      "autoDeal": true,
+      "description": "将你与所有好友、家人、同事和熟人的所有联系方式放在一个地方，因此可以更快地保持联系。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 93,
+      "name": "Microsoft Teams",
+      "storeId": "XP8BT8DW290MPQ",
+      "packagePrefix": "MicrosoftTeams_",
+      "autoDeal": false,
+      "description": "Microsoft Teams是一个通信和协作软件，它集成了聊天、视频会议、 文件存储 、Office 365等功能。",
+      "handler": "button93_Click: 仅弹窗说明，不安装"
+    },
+    {
+      "labelNum": 94,
+      "name": "Skype",
+      "storeId": "9WZDNCRFJ364",
+      "packagePrefix": "Microsoft.SkypeApp_",
+      "autoDeal": true,
+      "description": "Skype 让世界保持沟通。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 95,
+      "name": "Outlook",
+      "storeId": "9NRX63209R7B",
+      "packagePrefix": "Microsoft.OutlookForWindows_",
+      "autoDeal": true,
+      "description": "既熟悉又充满现代感的 Outlook，可帮助你书写(使用智能写作助手)，并将电子邮件帐户、日历和联系人全部集合在一起。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 96,
+      "name": "Dev Home (开发人员主页)",
+      "storeId": "9N8MHTPHNGVV",
+      "packagePrefix": "Microsoft.Windows.DevHome_",
+      "autoDeal": true,
+      "description": "开发人员主页是一个控制中心，能够在一个位置跟踪所有工作流和编码任务。\r\n它具有简化的设置工具，使您能够在集中位置安装应用程序和包，\r\n扩展允许您连接到开发人员帐户（例如 GitHub），以及带有各种以开发人员\r\n为中心的小部件的可自定义仪表板，为您提供触手可及的信息。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 58,
+      "name": "Microsoft Store",
+      "storeId": "",
+      "packagePrefix": "Microsoft.WindowsStore_",
+      "autoDeal": false,
+      "description": "微软商店",
+      "handler": "button49_Click: Store 特殊安装分支；卸载 button50_Click"
+    },
+    {
+      "labelNum": 82,
+      "name": "HEVC 视频扩展",
+      "storeId": "9NMZLZ57R3T7",
+      "packagePrefix": "Microsoft.HEVCVideoExtensions_",
+      "autoDeal": false,
+      "description": "付费版的HEVC视频扩展，商店售价7元。\r\n本工具为您免费安装。\r\n可与“来自设备制造商的HEVC视频扩展”共存，\r\n但建议只保留一个。",
+      "handler": "button109_Click: 直接下载 HEVCVideoExtensions.zip；已安装态调用 Store"
+    },
+    {
+      "labelNum": 88,
+      "name": "PowerToys",
+      "storeId": "XP89DCGQ3K6VLD",
+      "packagePrefix": "Microsoft.PowerToys.ImageResizerContextMenu_",
+      "autoDeal": true,
+      "description": "Microsoft PowerToys\r\n微软自家出品的实用小工具合集。功能非常强大。\r\n可帮助高级用户调整和简化其 Windows 体验，从而提高工作效率。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 90,
+      "name": "Bandizip MSE",
+      "storeId": "9P2W3W81SPPB",
+      "packagePrefix": "Bandisoft.com.15700C60EE320_",
+      "autoDeal": true,
+      "description": "Bandizip 是一个强大的多功能压缩文件管理工具，可提供很快的解压缩速度和其他各种实用功能。\r\n微软商店版本免费无广告。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 89,
+      "name": "NanaZip预览版",
+      "storeId": "9NZL0LRP1BNL",
+      "packagePrefix": "40174MouriNaruto.NanaZipPreview_",
+      "autoDeal": true,
+      "description": "NanaZip Preview\r\n免费的压缩解压缩软件。支持ZIP、7Z、RAR等所有常用压缩包格式。\r\n基于最新的7-Zip核心，且支持Win11现代右键菜单。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 49,
+      "name": "测网速Speedtest",
+      "storeId": "9NBLGGH4Z1JC",
+      "packagePrefix": "Ookla.SpeedtestbyOokla_",
+      "autoDeal": true,
+      "description": "Ookla Speedtest\r\n精准的网速测试APP",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    },
+    {
+      "labelNum": 91,
+      "name": "任务栏透明 TranslucentTB",
+      "storeId": "9PF4KZ2VN4W9",
+      "packagePrefix": "28017CharlesMilette.TranslucentTB_",
+      "autoDeal": true,
+      "description": "只需几 MB 内存，几乎不占用 CPU，便可以在 Windows 10/11 上使 Windows 任务栏半透明/透明的轻量小工具。",
+      "handler": "IUButtonClick: InstallApp(Store/WinGet) / UninstallAppAsync"
+    }
+  ],
+  "legacySoftware": [
+    {
+      "id": "winrar",
+      "name": "WinRAR官方简体中文注册版",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WinRAR archiver",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "winrar-x64-sc-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/winrar-x64-sc-SI.zip"
+    },
+    {
+      "id": "notepad3",
+      "name": "NotePad3（替代记事本）",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Notepad3_is1",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "Notepad3_x64_SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/Notepad3_x64_SI.zip"
+    },
+    {
+      "id": "xnviewmp",
+      "name": "XnViewMP看图软件",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\XnView MP (x64)_is1",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "XnViewMP-win-x64-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/XnViewMP-win-x64-SI.zip"
+    },
+    {
+      "id": "potplayer",
+      "name": "PotPlayer媒体播放器",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PotPlayer64",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "PotPlayerSetup64-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/PotPlayerSetup64-SI.zip"
+    },
+    {
+      "id": "7zip",
+      "name": "7-Zip压缩解压缩软件",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\7-Zip",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "7z.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/7z.zip"
+    },
+    {
+      "id": "everything",
+      "name": "Everything极速文件搜索",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Everything",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "everything-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/everything-SI.zip"
+    },
+    {
+      "id": "xshell",
+      "name": "Xshell个人免费版",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\InstallShield_{4E3C6853-2BAC-4D1D-AD22-D820D0426FE0}",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "XshellP_SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/XshellP_SI.zip"
+    },
+    {
+      "id": "xftp",
+      "name": "Xftp个人免费版",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\InstallShield_{E39EDB79-D3A2-462C-B016-69FB50B4061E}",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "XftpP_SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/XftpP_SI.zip"
+    },
+    {
+      "id": "youdaonote",
+      "name": "有道云笔记",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\e0397fb9-ce0d-5ee5-8455-1e3dc75b4034",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "youdaonote-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/youdaonote-SI.zip"
+    },
+    {
+      "id": "unlocker",
+      "name": "IObit Unlocker",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\IObit Unlocker_is1",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "unlocker-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/unlocker-SI.zip"
+    },
+    {
+      "id": "qq",
+      "name": "腾讯QQ（经典版）",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{052CFB79-9D62-42E3-8A15-DE66C2C97C3E}",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "QQ_Setup.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/QQ_Setup.exe"
+    },
+    {
+      "id": "qqnt",
+      "name": "腾讯QQ（全新体验版）",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\QQ",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "qqnt.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/qqnt.zip"
+    },
+    {
+      "id": "wx",
+      "name": "微信电脑版",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Weixin",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "WeChatSetup.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/WeChatSetup.exe"
+    },
+    {
+      "id": "tim",
+      "name": "腾讯TIM（QQ简化版）",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\TIM",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "TimSetup.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/TimSetup.exe"
+    },
+    {
+      "id": "qqmusic",
+      "name": "QQ音乐",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\QQMusic",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "QQMusic_YQQWinPCDL.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/QQMusic_YQQWinPCDL.exe"
+    },
+    {
+      "id": "wpsperson",
+      "name": "WPS Office 个人版\r\n（建议WPS会员用户使用）",
+      "detectRegistry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Kingsoft Office",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "wpsperson.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/wpsperson.zip"
+    },
+    {
+      "id": "wps",
+      "name": "WPS Office 专业增强版\r\n（已激活版）",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Kingsoft Office",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "WPS2019_JM.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/WPS2019_JM.exe"
+    },
+    {
+      "id": "baidupan",
+      "name": "百度网盘",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\百度云管家",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "BaiduNetdisk_Setup.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/BaiduNetdisk_Setup.exe"
+    },
+    {
+      "id": "aliyunpan",
+      "name": "阿里云盘",
+      "detectRegistry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\300f80e0-781e-56db-ae9d-9d0190486ca9",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "aDrive.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/aDrive.exe"
+    },
+    {
+      "id": "quark",
+      "name": "夸克浏览器（夸克网盘）",
+      "detectRegistry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{FB7670C2-7F99-426D-B687-21BB585A5C73}_is1",
+      "fallbackRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{FB7670C2-7F99-426D-B687-21BB585A5C73}_is1",
+      "silentInstallPreference": false,
+      "downloadFile": "QuarkCloudDrive.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/QuarkCloudDrive.exe"
+    },
+    {
+      "id": "weiyun",
+      "name": "腾讯微云网盘",
+      "detectRegistry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WeiyunDisk",
+      "fallbackRegistry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\c5cf1501-68df-5d7e-9349-7223666c05d9",
+      "silentInstallPreference": true,
+      "downloadFile": "WeiyunApp-Setup-X64.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/WeiyunApp-Setup-X64.zip"
+    },
+    {
+      "id": "mcloud",
+      "name": "中国移动云盘",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\中国移动云盘",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "mCloud_Setup.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/mCloud_Setup.zip"
+    },
+    {
+      "id": "123pan",
+      "name": "123云盘",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\123pan",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "123PanSetup.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/123PanSetup.zip"
+    },
+    {
+      "id": "onedrive",
+      "name": "微软OneDrive网盘",
+      "detectRegistry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OneDriveSetup.exe",
+      "fallbackRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OneDriveSetup.exe",
+      "silentInstallPreference": true,
+      "downloadFile": "OneDriveSetup.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/OneDriveSetup.exe"
+    },
+    {
+      "id": "raylink",
+      "name": "RayLink远程控制软件",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\RayLink",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "RayLink_Setup.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/RayLink_Setup.exe"
+    },
+    {
+      "id": "git",
+      "name": "Git For Windows",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Git_is1",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "Git-64-bit.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/Git-64-bit.exe"
+    },
+    {
+      "id": "torgit",
+      "name": "TortoiseGit简体中文版",
+      "detectRegistry": "Installer\\UpgradeCodes\\11E0D64FA17F0A84A8B7DF68965B80C0",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "TortoiseGit-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/TortoiseGit-SI.zip"
+    },
+    {
+      "id": "golanguage",
+      "name": "GO语言",
+      "detectRegistry": "Installer\\UpgradeCodes\\0567AE226CA41004FB924F8B77D51B0C",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "go-SI.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/go-SI.zip"
+    },
+    {
+      "id": "sogouwubi",
+      "name": "搜狗五笔输入法",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Sogou WBInput",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "sogou_wubi.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/sogou_wubi.zip"
+    },
+    {
+      "id": "sogoupinyin",
+      "name": "搜狗拼音输入法",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Sogou Input",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "sogou_pinyin.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/sogou_pinyin.zip"
+    },
+    {
+      "id": "baidupinyin",
+      "name": "百度拼音输入法",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\BaiduPinyin",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "BaiduPinyinSetup.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/BaiduPinyinSetup.zip"
+    },
+    {
+      "id": "wymusic",
+      "name": "网易云音乐",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\网易云音乐",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "NeteaseCloudMusic_Music_official.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/NeteaseCloudMusic_Music_official.zip"
+    },
+    {
+      "id": "kgmusic",
+      "name": "酷狗音乐",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\酷狗音乐",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "kugou.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/kugou.zip"
+    },
+    {
+      "id": "kwmusic",
+      "name": "酷我音乐",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\KwMusic7",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "kwmusic.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/kwmusic.zip"
+    },
+    {
+      "id": "baidumusic",
+      "name": "千千音乐（原百度音乐）",
+      "detectRegistry": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ba146a37-f4c4-53cd-ab56-7c24cc2483f9",
+      "fallbackRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ba146a37-f4c4-53cd-ab56-7c24cc2483f9",
+      "silentInstallPreference": false,
+      "downloadFile": "qianqian_music.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/qianqian_music.zip"
+    },
+    {
+      "id": "bilibili",
+      "name": "哔哩哔哩bilibili",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\BiliBili",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "bili_win-install.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/bili_win-install.zip"
+    },
+    {
+      "id": "txvideo",
+      "name": "腾讯视频",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\qqlive",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "TencentVideo.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/TencentVideo.zip"
+    },
+    {
+      "id": "iqiyi",
+      "name": "爱奇艺",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\PPStream",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "IQIYIsetup.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/IQIYIsetup.zip"
+    },
+    {
+      "id": "mgtv",
+      "name": "芒果TV",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\MGTVPCC",
+      "fallbackRegistry": null,
+      "silentInstallPreference": true,
+      "downloadFile": "mgtv_setup.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/mgtv_setup.zip"
+    },
+    {
+      "id": "douyin",
+      "name": "抖音",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\douyin",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "douyin-downloader.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/douyin-downloader.zip"
+    },
+    {
+      "id": "vmlite",
+      "name": "VMware Workstation Pro\r\n精简注册版",
+      "detectRegistry": "Installer\\UpgradeCodes\\3F935F414A4C79542AD9C8D157A3CC39",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "VMware-Workstation-Lite.exe",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/VMware-Workstation-Lite.exe"
+    },
+    {
+      "id": "vbox",
+      "name": "VirtualBox 虚拟机",
+      "detectRegistry": "Installer\\UpgradeCodes\\077DAB4C8EFBC2D45A299603827A12B5",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "VirtualBox-Win.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/VirtualBox-Win.zip"
+    },
+    {
+      "id": "steam",
+      "name": "Steam 高质量游戏平台",
+      "detectRegistry": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Steam",
+      "fallbackRegistry": null,
+      "silentInstallPreference": false,
+      "downloadFile": "steam.zip",
+      "downloadUrl": "http://hk.oyk.pub:5244/d/aliyun/steam.zip"
+    }
+  ],
+  "extraDownloadables": [
+    {
+      "feature": "安装系统必备软件 → Visual C++ 运行库",
+      "url": "http://dl.oyk.pub/VisualCppRedist_AIO_x86_x64.exe",
+      "file": "VisualCppRedist_AIO_x86_x64.exe"
+    },
+    {
+      "feature": "WinGet 安装/修复",
+      "url": "http://hk.oyk.pub:5244/d/aliyun/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle",
+      "file": "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle"
+    },
+    {
+      "feature": "aria2 下载器自举",
+      "url": "http://hk.oyk.pub:5244/d/aliyun/aria2-1.36.0-win-64bit-build1.zip",
+      "file": "aria2c.zip"
+    },
+    {
+      "feature": "旧版目录版本检查",
+      "url": "http://hk.oyk.pub:5244/d/aliyun/win11easyconfig_software.xml",
+      "file": "win11easyconfig_software.xml"
+    }
+  ]
+}

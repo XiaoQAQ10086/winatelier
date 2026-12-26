@@ -4,10 +4,18 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
+build = "build.rs"
 
 [[bin]]
 name = "winatelier"
 path = "src/main.rs"
 
 [dependencies]
-iced = { version = "0.14.0", default-features = false, features = ["tiny-skia", "crisp", "thread-pool"] }
+wa-app = { path = "../wa-app" }
+wa-core = { path = "../wa-core" }
+gpui-kit = "1.1.0"
+image = { version = "0.25", default-features = false, features = ["png"] }
+smallvec = "1"
+
+[build-dependencies]
+embed-resource = "3.0"

@@ -1,0 +1,3967 @@
+{
+  "WD_DefenderDisableAll.reg": {
+    "entries": [
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsMitigation",
+        "name": "UserPreference",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationAuditOptions",
+        "value": "hex:00,00,00,00,00,00,20,22,00,00,00,00,00,00,00,20,00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationOptions",
+        "value": "hex:00,22,22,20,22,20,22,22,20,00,00,00,00,20,00,20,00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "KernelSEHOPEnabled",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SCMConfig",
+        "name": "EnableSvchostMitigationPolicy",
+        "value": "hex(b):00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpPlatformKillbitsFromEngine",
+        "value": "hex:00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtectionSource",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpCapability",
+        "value": "hex:00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "RunAsPPL",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableSmartScreen",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "ShellSmartScreenLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LsaConfigFlags",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPL",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPLBoot",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LmCompatibilityLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config",
+        "name": "VulnerableDriverBlocklistEnable",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "EnabledV9",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "PreventOverride",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge",
+        "name": "SmartScreenEnabled",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "name": "SmartScreenEnabled",
+        "value": "\"off\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Browser\\AllowSmartScreen",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableSmartScreenInShell",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableAppInstallControl",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\PreventOverrideForFilesInShell",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "EnableWebContentEvaluation",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "PreventOverride",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControlEnabled",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControl",
+        "value": "\"Anywhere\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "ServiceKeepAlive",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "AllowFastServiceStartup",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableLocalAdminMerge",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "PUAProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableAntiSpyware",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "RandomizeScheduleTaskTimes",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableOnAccessProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideRealtimeScanDirection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIOAVProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableBehaviorMonitoring",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIntrusionPreventionSystem",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableRealtimeMonitoring",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIOAVProtection",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRealtimeMonitoring",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableBehaviorMonitoring",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableOnAccessProtection",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableScanOnRealtimeEnable",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "RealtimeScanDirection",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableInformationProtectionControl",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIntrusionPreventionSystem",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRawWriteNotification",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "IOAVMaxSize",
+        "value": "dword:00000512"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowBehaviorMonitoring",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "DisableBlockAtFirstSeen",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "LocalSettingOverrideSpynetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SpynetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SubmitSamplesConsent",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "SpyNetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "LocalSettingOverrideSpyNetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "HeartbeatTrackingIndex",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "SpyNetReportingLocation",
+        "value": "\"0\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIOAVProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowArchiveScanning",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowCloudProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowEmailScanning",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanOnMappedNetworkDrives",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanRemovableDriveScanning",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIntrusionPreventionSystem",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowOnAccessProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowRealtimeMonitoring",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScanningNetworkFiles",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScriptScanning",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowUserUIAccess",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AvgCPULoadFactor",
+        "name": "value",
+        "value": "dword:00000032"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CheckForSignaturesBeforeRunningScan",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudBlockLevel",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudExtendedTimeout",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DaysToRetainCleanedMalware",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupFullScan",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupQuickScan",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableControlledFolderAccess",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableLowCPUPriority",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableNetworkProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\PUAProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\RealTimeScanDirection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScanParameter",
+        "name": "value",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanDay",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanTime",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SignatureUpdateInterval",
+        "name": "value",
+        "value": "dword:00000018"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SubmitSamplesConsent",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Exclusions",
+        "name": "DisableAutoExclusions",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpEnablePus",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpCloudBlockLevel",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpBafsExtendedTimeout",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "EnableFileHashComputation",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "ThrottleDetectionEventsRate",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableSignatureRetirement",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableProtocolRecognition",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Policy Manager",
+        "name": "DisableScanningNetworkFiles",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "LowCpuPriority",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableRestorePoint",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableArchiveScanning",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableScanningNetworkFiles",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupFullScan",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupQuickScan",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableEmailScanning",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableHeuristics",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableReparsePointScanning",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureDisableNotification",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "RealtimeSignatureDelivery",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ForceUpdateFromMU",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScheduledSignatureUpdateOnBattery",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "UpdateOnStartUp",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureUpdateCatchupInterval",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableUpdateOnStartupWithoutEngine",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ScheduleTime",
+        "value": "dword:00001440"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScanOnUpdate",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\UX Configuration",
+        "name": "SuppressRebootNotification",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Controlled Folder Access",
+        "name": "EnableControlledFolderAccess",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Network Protection",
+        "name": "EnableNetworkProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "ServiceKeepAlive",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "AllowFastServiceStartup",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiSpyware",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiVirus",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableEnhancedNotifications",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableGenericRePorts",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingLevel",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingComponents",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy",
+        "name": "VerifiedAndReputablePolicyState",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableEnhancedNotifications",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableNotifications",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\HideWindowsSecurityNotificationAreaControl",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirstRunDisabled",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "AntiVirusOverride",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirewallOverride",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableEnhancedNotifications",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableNotifications",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance",
+        "name": "Enabled",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderCleanup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderVerification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-1",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-2",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-3",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "WindowsDefender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+        "name": "SettingsPageVisibility",
+        "value": "\"hide:windowsdefender;\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdFilter",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdBoot",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Sense",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wscsvc",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      }
+    ],
+    "deleted_keys": [],
+    "comments": [
+      "; ============================================================",
+      "; Disable Windows Defender - complete set of registry values,",
+      "; copied in full from DefenderRemover (MIT/GPL), Remove_Defender folder.",
+      "; Only WRITE entries are included: no key is ever deleted, so the",
+      "; service keys stay intact and every change can be reverted.",
+      "; Each key appears exactly once; duplicate values are merged.",
+      "; ============================================================"
+    ],
+    "other": [],
+    "encoding": "UTF-16LE-BOM",
+    "keys": [
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsMitigation",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SCMConfig",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config",
+      "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+      "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Browser\\AllowSmartScreen",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableSmartScreenInShell",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableAppInstallControl",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\PreventOverrideForFilesInShell",
+      "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowBehaviorMonitoring",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Policies\\Microsoft\\Windows Defender",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIOAVProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowArchiveScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowCloudProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowEmailScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanOnMappedNetworkDrives",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanRemovableDriveScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIntrusionPreventionSystem",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowOnAccessProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowRealtimeMonitoring",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScanningNetworkFiles",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScriptScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowUserUIAccess",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AvgCPULoadFactor",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CheckForSignaturesBeforeRunningScan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudBlockLevel",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudExtendedTimeout",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DaysToRetainCleanedMalware",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupFullScan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupQuickScan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableControlledFolderAccess",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableLowCPUPriority",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableNetworkProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\PUAProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\RealTimeScanDirection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScanParameter",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanDay",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanTime",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SignatureUpdateInterval",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SubmitSamplesConsent",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Exclusions",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Policy Manager",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\UX Configuration",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Controlled Folder Access",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Network Protection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableEnhancedNotifications",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableNotifications",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\HideWindowsSecurityNotificationAreaControl",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+      "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+      "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdFilter",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdBoot",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Sense",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wscsvc"
+    ],
+    "delete_values": [
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "ShellSmartScreenLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LmCompatibilityLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderCleanup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderVerification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-1",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-2",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-3",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "WindowsDefender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      }
+    ],
+    "write_values": [
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsMitigation",
+        "name": "UserPreference",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationAuditOptions",
+        "value": "hex:00,00,00,00,00,00,20,22,00,00,00,00,00,00,00,20,00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationOptions",
+        "value": "hex:00,22,22,20,22,20,22,22,20,00,00,00,00,20,00,20,00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "KernelSEHOPEnabled",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SCMConfig",
+        "name": "EnableSvchostMitigationPolicy",
+        "value": "hex(b):00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpPlatformKillbitsFromEngine",
+        "value": "hex:00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtectionSource",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpCapability",
+        "value": "hex:00,00,00,00,00,00,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "RunAsPPL",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableSmartScreen",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LsaConfigFlags",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPL",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPLBoot",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config",
+        "name": "VulnerableDriverBlocklistEnable",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "EnabledV9",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "PreventOverride",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge",
+        "name": "SmartScreenEnabled",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "name": "SmartScreenEnabled",
+        "value": "\"off\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Browser\\AllowSmartScreen",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableSmartScreenInShell",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableAppInstallControl",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\PreventOverrideForFilesInShell",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "EnableWebContentEvaluation",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "PreventOverride",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControlEnabled",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControl",
+        "value": "\"Anywhere\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "ServiceKeepAlive",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "AllowFastServiceStartup",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableLocalAdminMerge",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "PUAProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableAntiSpyware",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "RandomizeScheduleTaskTimes",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableOnAccessProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideRealtimeScanDirection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIOAVProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableBehaviorMonitoring",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIntrusionPreventionSystem",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableRealtimeMonitoring",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIOAVProtection",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRealtimeMonitoring",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableBehaviorMonitoring",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableOnAccessProtection",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableScanOnRealtimeEnable",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "RealtimeScanDirection",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableInformationProtectionControl",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIntrusionPreventionSystem",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRawWriteNotification",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "IOAVMaxSize",
+        "value": "dword:00000512"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowBehaviorMonitoring",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "DisableBlockAtFirstSeen",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "LocalSettingOverrideSpynetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SpynetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SubmitSamplesConsent",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "SpyNetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "LocalSettingOverrideSpyNetReporting",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "HeartbeatTrackingIndex",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "SpyNetReportingLocation",
+        "value": "\"0\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIOAVProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowArchiveScanning",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowCloudProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowEmailScanning",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanOnMappedNetworkDrives",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanRemovableDriveScanning",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIntrusionPreventionSystem",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowOnAccessProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowRealtimeMonitoring",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScanningNetworkFiles",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScriptScanning",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowUserUIAccess",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AvgCPULoadFactor",
+        "name": "value",
+        "value": "dword:00000032"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CheckForSignaturesBeforeRunningScan",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudBlockLevel",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudExtendedTimeout",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DaysToRetainCleanedMalware",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupFullScan",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupQuickScan",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableControlledFolderAccess",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableLowCPUPriority",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableNetworkProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\PUAProtection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\RealTimeScanDirection",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScanParameter",
+        "name": "value",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanDay",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanTime",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SignatureUpdateInterval",
+        "name": "value",
+        "value": "dword:00000018"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SubmitSamplesConsent",
+        "name": "value",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Exclusions",
+        "name": "DisableAutoExclusions",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpEnablePus",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpCloudBlockLevel",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpBafsExtendedTimeout",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "EnableFileHashComputation",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "ThrottleDetectionEventsRate",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableSignatureRetirement",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableProtocolRecognition",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Policy Manager",
+        "name": "DisableScanningNetworkFiles",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "LowCpuPriority",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableRestorePoint",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableArchiveScanning",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableScanningNetworkFiles",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupFullScan",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupQuickScan",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableEmailScanning",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableHeuristics",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableReparsePointScanning",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureDisableNotification",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "RealtimeSignatureDelivery",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ForceUpdateFromMU",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScheduledSignatureUpdateOnBattery",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "UpdateOnStartUp",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureUpdateCatchupInterval",
+        "value": "dword:00000002"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableUpdateOnStartupWithoutEngine",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ScheduleTime",
+        "value": "dword:00001440"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScanOnUpdate",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\UX Configuration",
+        "name": "SuppressRebootNotification",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Controlled Folder Access",
+        "name": "EnableControlledFolderAccess",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Network Protection",
+        "name": "EnableNetworkProtection",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "ServiceKeepAlive",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "AllowFastServiceStartup",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiSpyware",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiVirus",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableEnhancedNotifications",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableGenericRePorts",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingLevel",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingComponents",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy",
+        "name": "VerifiedAndReputablePolicyState",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableEnhancedNotifications",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableNotifications",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\HideWindowsSecurityNotificationAreaControl",
+        "name": "value",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirstRunDisabled",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "AntiVirusOverride",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirewallOverride",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableEnhancedNotifications",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableNotifications",
+        "value": "dword:00000001"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance",
+        "name": "Enabled",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+        "name": "SettingsPageVisibility",
+        "value": "\"hide:windowsdefender;\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdFilter",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdBoot",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Sense",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wscsvc",
+        "name": "LaunchProtected",
+        "value": "dword:00000000"
+      }
+    ]
+  },
+  "WD_DefenderRestoreAll.reg": {
+    "entries": [
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsMitigation",
+        "name": "UserPreference",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationAuditOptions",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationOptions",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "KernelSEHOPEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SCMConfig",
+        "name": "EnableSvchostMitigationPolicy",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpPlatformKillbitsFromEngine",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtectionSource",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpCapability",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "RunAsPPL",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableSmartScreen",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "ShellSmartScreenLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LsaConfigFlags",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPL",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPLBoot",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LmCompatibilityLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config",
+        "name": "VulnerableDriverBlocklistEnable",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "EnabledV9",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "PreventOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge",
+        "name": "SmartScreenEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "name": "SmartScreenEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Browser\\AllowSmartScreen",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableSmartScreenInShell",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableAppInstallControl",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\PreventOverrideForFilesInShell",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "EnableWebContentEvaluation",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "PreventOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControlEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControl",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "ServiceKeepAlive",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "AllowFastServiceStartup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableLocalAdminMerge",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "PUAProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableAntiSpyware",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "RandomizeScheduleTaskTimes",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableOnAccessProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideRealtimeScanDirection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIOAVProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableBehaviorMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIntrusionPreventionSystem",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableRealtimeMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIOAVProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRealtimeMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableBehaviorMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableOnAccessProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableScanOnRealtimeEnable",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "RealtimeScanDirection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableInformationProtectionControl",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIntrusionPreventionSystem",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRawWriteNotification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "IOAVMaxSize",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowBehaviorMonitoring",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "DisableBlockAtFirstSeen",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "LocalSettingOverrideSpynetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SpynetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SubmitSamplesConsent",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "SpyNetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "LocalSettingOverrideSpyNetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "HeartbeatTrackingIndex",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "SpyNetReportingLocation",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIOAVProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowArchiveScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowCloudProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowEmailScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanOnMappedNetworkDrives",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanRemovableDriveScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIntrusionPreventionSystem",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowOnAccessProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowRealtimeMonitoring",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScanningNetworkFiles",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScriptScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowUserUIAccess",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AvgCPULoadFactor",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CheckForSignaturesBeforeRunningScan",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudBlockLevel",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudExtendedTimeout",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DaysToRetainCleanedMalware",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupFullScan",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupQuickScan",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableControlledFolderAccess",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableLowCPUPriority",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableNetworkProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\PUAProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\RealTimeScanDirection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScanParameter",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanDay",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanTime",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SignatureUpdateInterval",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SubmitSamplesConsent",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Exclusions",
+        "name": "DisableAutoExclusions",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpEnablePus",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpCloudBlockLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpBafsExtendedTimeout",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "EnableFileHashComputation",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "ThrottleDetectionEventsRate",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableSignatureRetirement",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableProtocolRecognition",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Policy Manager",
+        "name": "DisableScanningNetworkFiles",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "LowCpuPriority",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableRestorePoint",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableArchiveScanning",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableScanningNetworkFiles",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupFullScan",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupQuickScan",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableEmailScanning",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableHeuristics",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableReparsePointScanning",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureDisableNotification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "RealtimeSignatureDelivery",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ForceUpdateFromMU",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScheduledSignatureUpdateOnBattery",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "UpdateOnStartUp",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureUpdateCatchupInterval",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableUpdateOnStartupWithoutEngine",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ScheduleTime",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScanOnUpdate",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\UX Configuration",
+        "name": "SuppressRebootNotification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Controlled Folder Access",
+        "name": "EnableControlledFolderAccess",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Network Protection",
+        "name": "EnableNetworkProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "ServiceKeepAlive",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "AllowFastServiceStartup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiSpyware",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiVirus",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableEnhancedNotifications",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableGenericRePorts",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingComponents",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy",
+        "name": "VerifiedAndReputablePolicyState",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableEnhancedNotifications",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableNotifications",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\HideWindowsSecurityNotificationAreaControl",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirstRunDisabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "AntiVirusOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirewallOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableEnhancedNotifications",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableNotifications",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance",
+        "name": "Enabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderCleanup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderVerification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-1",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-2",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-3",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "WindowsDefender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+        "name": "SettingsPageVisibility",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdFilter",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdBoot",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Sense",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wscsvc",
+        "name": "LaunchProtected",
+        "value": "-"
+      }
+    ],
+    "deleted_keys": [],
+    "comments": [
+      "; ============================================================",
+      "; Disable Windows Defender - complete set of registry values,",
+      "; copied in full from DefenderRemover (MIT/GPL), Remove_Defender folder.",
+      "; Only WRITE entries are included: no key is ever deleted, so the",
+      "; service keys stay intact and every change can be reverted.",
+      "; Each key appears exactly once; duplicate values are merged.",
+      "; ============================================================"
+    ],
+    "other": [],
+    "encoding": "UTF-16LE-BOM",
+    "keys": [
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsMitigation",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SCMConfig",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config",
+      "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+      "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Browser\\AllowSmartScreen",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableSmartScreenInShell",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableAppInstallControl",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\PreventOverrideForFilesInShell",
+      "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowBehaviorMonitoring",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Policies\\Microsoft\\Windows Defender",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIOAVProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowArchiveScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowCloudProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowEmailScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanOnMappedNetworkDrives",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanRemovableDriveScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIntrusionPreventionSystem",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowOnAccessProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowRealtimeMonitoring",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScanningNetworkFiles",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScriptScanning",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowUserUIAccess",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AvgCPULoadFactor",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CheckForSignaturesBeforeRunningScan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudBlockLevel",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudExtendedTimeout",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DaysToRetainCleanedMalware",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupFullScan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupQuickScan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableControlledFolderAccess",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableLowCPUPriority",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableNetworkProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\PUAProtection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\RealTimeScanDirection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScanParameter",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanDay",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanTime",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SignatureUpdateInterval",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SubmitSamplesConsent",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Exclusions",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Policy Manager",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\UX Configuration",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Controlled Folder Access",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Network Protection",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableEnhancedNotifications",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableNotifications",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\HideWindowsSecurityNotificationAreaControl",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+      "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+      "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdFilter",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdBoot",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Sense",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService",
+      "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wscsvc"
+    ],
+    "delete_values": [
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsMitigation",
+        "name": "UserPreference",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationAuditOptions",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MitigationOptions",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "KernelSEHOPEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SCMConfig",
+        "name": "EnableSvchostMitigationPolicy",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpPlatformKillbitsFromEngine",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtectionSource",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "MpCapability",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Defender\\Features",
+        "name": "TamperProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "RunAsPPL",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableSmartScreen",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "ShellSmartScreenLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LsaConfigFlags",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPL",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "RunAsPPLBoot",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+        "name": "LmCompatibilityLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config",
+        "name": "VulnerableDriverBlocklistEnable",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "EnabledV9",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\MicrosoftEdge\\PhishingFilter",
+        "name": "PreventOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge",
+        "name": "SmartScreenEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "name": "SmartScreenEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Browser\\AllowSmartScreen",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableSmartScreenInShell",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\EnableAppInstallControl",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\SmartScreen\\PreventOverrideForFilesInShell",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "EnableWebContentEvaluation",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+        "name": "PreventOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControlEnabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen",
+        "name": "ConfigureAppInstallControl",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "ServiceKeepAlive",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "AllowFastServiceStartup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableLocalAdminMerge",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "PUAProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableAntiSpyware",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+        "name": "RandomizeScheduleTaskTimes",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableOnAccessProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideRealtimeScanDirection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIOAVProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableBehaviorMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableIntrusionPreventionSystem",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "LocalSettingOverrideDisableRealtimeMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIOAVProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRealtimeMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableBehaviorMonitoring",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableOnAccessProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableScanOnRealtimeEnable",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "RealtimeScanDirection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableInformationProtectionControl",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableIntrusionPreventionSystem",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "DisableRawWriteNotification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+        "name": "IOAVMaxSize",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowBehaviorMonitoring",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Policies\\Microsoft\\Windows Defender",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "DisableBlockAtFirstSeen",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "LocalSettingOverrideSpynetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SpynetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+        "name": "SubmitSamplesConsent",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "SpyNetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware\\SpyNet",
+        "name": "LocalSettingOverrideSpyNetReporting",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "HeartbeatTrackingIndex",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+        "name": "SpyNetReportingLocation",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIOAVProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowArchiveScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowCloudProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowEmailScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanOnMappedNetworkDrives",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowFullScanRemovableDriveScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowIntrusionPreventionSystem",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowOnAccessProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowRealtimeMonitoring",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScanningNetworkFiles",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowScriptScanning",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AllowUserUIAccess",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\AvgCPULoadFactor",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CheckForSignaturesBeforeRunningScan",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudBlockLevel",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\CloudExtendedTimeout",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DaysToRetainCleanedMalware",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupFullScan",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\DisableCatchupQuickScan",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableControlledFolderAccess",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableLowCPUPriority",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\EnableNetworkProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\PUAProtection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\RealTimeScanDirection",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScanParameter",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanDay",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\ScheduleScanTime",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SignatureUpdateInterval",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Defender\\SubmitSamplesConsent",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Exclusions",
+        "name": "DisableAutoExclusions",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpEnablePus",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpCloudBlockLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "MpBafsExtendedTimeout",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine",
+        "name": "EnableFileHashComputation",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "ThrottleDetectionEventsRate",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableSignatureRetirement",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS\\Consumers\\IPS",
+        "name": "DisableProtocolRecognition",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Policy Manager",
+        "name": "DisableScanningNetworkFiles",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "LowCpuPriority",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableRestorePoint",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableArchiveScanning",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableScanningNetworkFiles",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupFullScan",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableCatchupQuickScan",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableEmailScanning",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableHeuristics",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+        "name": "DisableReparsePointScanning",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureDisableNotification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "RealtimeSignatureDelivery",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ForceUpdateFromMU",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScheduledSignatureUpdateOnBattery",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "UpdateOnStartUp",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "SignatureUpdateCatchupInterval",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableUpdateOnStartupWithoutEngine",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "ScheduleTime",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates",
+        "name": "DisableScanOnUpdate",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\UX Configuration",
+        "name": "SuppressRebootNotification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Controlled Folder Access",
+        "name": "EnableControlledFolderAccess",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\Network Protection",
+        "name": "EnableNetworkProtection",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "ServiceKeepAlive",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "AllowFastServiceStartup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableRoutinelyTakingAction",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiSpyware",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware",
+        "name": "DisableAntiVirus",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableEnhancedNotifications",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "DisableGenericRePorts",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingLevel",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting",
+        "name": "WppTracingComponents",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy",
+        "name": "VerifiedAndReputablePolicyState",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableEnhancedNotifications",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\DisableNotifications",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WindowsDefenderSecurityCenter\\HideWindowsSecurityNotificationAreaControl",
+        "name": "value",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirstRunDisabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "AntiVirusOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Security Center",
+        "name": "FirewallOverride",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableEnhancedNotifications",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+        "name": "DisableNotifications",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance",
+        "name": "Enabled",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderCleanup",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Ubpm",
+        "name": "CriticalMaintenance_DefenderVerification",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-1",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-2",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\RestrictedServices\\Static\\System",
+        "name": "WindowsDefender-3",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "Windows Defender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "WindowsDefender",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+        "name": "SecurityHealth",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+        "name": "SettingsPageVisibility",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WinDefend",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdFilter",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdBoot",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Sense",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService",
+        "name": "LaunchProtected",
+        "value": "-"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wscsvc",
+        "name": "LaunchProtected",
+        "value": "-"
+      }
+    ],
+    "write_values": []
+  },
+  "smartscreen/disable.reg": {
+    "entries": [],
+    "deleted_keys": [
+      "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}"
+    ],
+    "comments": [],
+    "other": [],
+    "encoding": "UTF-8/ASCII",
+    "keys": [],
+    "delete_values": [],
+    "write_values": []
+  },
+  "smartscreen/restore.reg": {
+    "entries": [
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      }
+    ],
+    "deleted_keys": [],
+    "comments": [],
+    "other": [],
+    "encoding": "UTF-16LE-BOM",
+    "keys": [
+      "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+      "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+      "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+      "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+      "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+      "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}"
+    ],
+    "delete_values": [],
+    "write_values": [
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_CLASSES_ROOT\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\System32\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "@",
+        "value": "\"SmartScreen\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppID",
+        "value": "\"{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreenps.dll\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\InProcServer32",
+        "name": "ThreadingModel",
+        "value": "\"Both\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}\\LocalServer32",
+        "name": "@",
+        "value": "\"C:\\\\Windows\\\\SysWOW64\\\\smartscreen.exe\""
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AccessPermission",
+        "value": "hex:01,00,14,80,f0,00,00,00,00,01,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,c0,00,07,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,0a,00,00,00,00,00,14,00,03,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,07,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,07,00,00,00,01,01,00,00,00,00,00,05,13,00,00,00,00,00,18,00,03,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,03,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "AppIDFlags",
+        "value": "dword:00000008"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "LaunchPermission",
+        "value": "hex:01,00,14,80,c8,00,00,00,d8,00,00,00,14,00,00,00,30,00,00,00,02,00,1c,00,01,00,00,00,11,00,14,00,04,00,00,00,01,01,00,00,00,00,00,10,00,10,00,00,02,00,98,00,05,00,00,00,00,00,18,00,1f,00,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,04,00,00,00,00,00,14,00,1f,00,00,00,01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,0b,00,00,00,01,02,00,00,00,00,00,0f,02,00,00,00,01,00,00,00,00,00,38,00,0b,00,00,00,01,0a,00,00,00,00,00,0f,03,00,00,00,00,04,00,00,c1,a3,ff,d7,94,ce,e5,6c,7a,bf,57,df,bf,33,1f,d2,ae,65,5c,df,70,01,16,68,d0,05,a9,38,2b,fb,5e,03,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "PreferredServerBitness",
+        "value": "dword:80000000"
+      },
+      {
+        "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Classes\\AppID\\{a463fcb9-6b1c-4e0d-a80b-a2ca7999e25d}",
+        "name": "RunAs",
+        "value": "\"Interactive User\""
+      }
+    ]
+  }
+}

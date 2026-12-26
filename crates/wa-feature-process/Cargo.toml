@@ -1,0 +1,12 @@
+[package]
+name = "wa-feature-process"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+wa-core = { path = "../wa-core" }
+wa-feature-api = { path = "../wa-feature-api" }
+wa-engine = { path = "../wa-engine" }
+wa-win = { path = "../wa-win" }
