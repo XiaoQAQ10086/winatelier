@@ -23,7 +23,7 @@ pub mod xml;
 pub use lock::spawn_lock_watchdog;
 pub use model::*;
 pub use service::{
-    ApplyReport, ImportReport, ImportValidation, Journal, JournalEntry, PowerService,
-    build_export_groups, effective_index, read_index, validate_import,
+    ApplyReport, ImportReport, ImportValidation, Journal, JournalEntry, PortableConfigPreview,
+    PowerService, build_export_groups, effective_index, read_index, validate_import,
 };
 pub use wa_win::power::PowerGuid;

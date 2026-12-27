@@ -25,8 +25,8 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use wa_app::power::format::pending_value_valid;
 use wa_app::power::{
-    ChangeKey, Channel, PendingChange, PendingMap, PowerGuid, PowerService, SchemeTab, Setting,
-    SettingKind, Snapshot, read_index,
+    ChangeKey, Channel, PendingChange, PendingMap, PortableConfigPreview, PowerGuid, PowerService,
+    SchemeTab, Setting, SettingKind, Snapshot, read_index,
 };
 
 use crate::i18n::tr;
@@ -68,6 +68,9 @@ pub struct PowerUiState {
     pub show_create_form: bool,
     pub create_name: String,
     pub create_activate: bool,
+    pub show_export_modal: bool,
+    pub export_name: String,
+    pub pending_import: Option<(PortableConfigPreview, String)>,
     pub confirm_unhide_all: bool,
     /// Currently open enum dropdown `(scheme_guid, channel)`.
     pub open_picker: Option<(String, Channel)>,
@@ -97,6 +100,9 @@ impl PowerUiState {
             show_create_form: false,
             create_name: String::new(),
             create_activate: true,
+            show_export_modal: false,
+            export_name: String::new(),
+            pending_import: None,
             confirm_unhide_all: false,
             open_picker: None,
             range_inputs: HashMap::new(),
@@ -454,55 +460,25 @@ impl WinAtelierApp {
                         false,
                         (!pw.busy && pw.snap.is_some()).then(|| {
                             let e = cx.entity();
-                            move |_w: &mut Window, cx: &mut App| {
+                            move |w: &mut Window, cx: &mut App| {
                                 e.update(cx, |this, cx| {
-                                    let Some(snap) = this.power.snap.clone() else {
-                                        return;
-                                    };
-                                    let pending = this.power.pending.clone();
-                                    let hidden_p = this.power.hidden_pending.clone();
-                                    let data_dir = this.ctx.data_dir().to_path_buf();
-                                    this.power.busy = true;
+                                    let default_name = this
+                                        .power
+                                        .snap
+                                        .as_ref()
+                                        .and_then(|sn| {
+                                            sn.schemes
+                                                .iter()
+                                                .find(|s| s.guid == sn.active_scheme)
+                                                .map(|s| s.name.clone())
+                                        })
+                                        .unwrap_or_else(|| "自定义电源配置".to_string());
+                                    this.power.export_name = default_name.clone();
+                                    this.pwr_export_name_input
+                                        .update(cx, |st, cx| st.set_value(default_name, w, cx));
+                                    this.power.show_export_modal = true;
+                                    this.power.open_picker = None;
                                     cx.notify();
-                                    cx.spawn(async move |this, cx| {
-                                        let res = cx
-                                            .background_executor()
-                                            .spawn(async move {
-                                                let Some(path_str) =
-                                                    wa_app::save_file_dialog_filtered(
-                                                        "导出 WinAtelier 电源配置（可发送给其他用户导入）",
-                                                        "WinAtelier-电源配置.json",
-                                                        &[
-                                                            ("WinAtelier 电源配置 (*.json)", "*.json"),
-                                                            ("所有文件 (*.*)", "*.*"),
-                                                        ],
-                                                        "json",
-                                                    )
-                                                else {
-                                                    return Ok(None);
-                                                };
-                                                let pbuf = std::path::PathBuf::from(&path_str);
-                                                let n = PowerService::new(&data_dir)
-                                                    .export_portable_config(
-                                                        &snap, &pending, &hidden_p, &pbuf,
-                                                    )?;
-                                                Ok::<_, String>(Some((n, path_str)))
-                                            })
-                                            .await;
-                                        let _ = this.update(cx, |app, cx| {
-                                            app.power.busy = false;
-                                            match res {
-                                                Ok(Some((n, path_str))) => app.set_notice(
-                                                    true,
-                                                    format!("已导出电源配置（共 {n} 项参数）至 {path_str}"),
-                                                ),
-                                                Ok(None) => {}
-                                                Err(err) => app.set_notice(false, err),
-                                            }
-                                            cx.notify();
-                                        });
-                                    })
-                                    .detach();
                                 });
                             }
                         }),
@@ -521,6 +497,7 @@ impl WinAtelierApp {
                                     };
                                     let data_dir = this.ctx.data_dir().to_path_buf();
                                     this.power.busy = true;
+                                    this.power.open_picker = None;
                                     cx.notify();
                                     cx.spawn(async move |this, cx| {
                                         let res = cx
@@ -542,20 +519,25 @@ impl WinAtelierApp {
                                                 };
                                                 let text = std::fs::read_to_string(&path_str)
                                                     .map_err(|e| format!("读取配置文件失败：{e}"))?;
-                                                PowerService::new(&data_dir)
-                                                    .import_portable_config(&snap, &text)
-                                                    .map(Some)
+                                                let fallback_name = std::path::Path::new(&path_str)
+                                                    .file_stem()
+                                                    .and_then(|s| s.to_str())
+                                                    .unwrap_or("导入的电源计划");
+                                                let preview = PowerService::new(&data_dir)
+                                                    .preview_portable_config(
+                                                        &snap,
+                                                        &text,
+                                                        fallback_name,
+                                                    )?;
+                                                Ok::<_, String>(Some((preview, text)))
                                             })
                                             .await;
                                         let _ = this.update(cx, |app, cx| {
                                             app.power.busy = false;
                                             match res {
-                                                Ok(Some(rep)) => {
-                                                    app.power.pending.clear();
-                                                    app.power.hidden_pending.clear();
-                                                    app.power.invalid.clear();
-                                                    app.set_notice(true, rep.message);
-                                                    app.load_power_snapshot(cx);
+                                                Ok(Some((preview, text))) => {
+                                                    app.power.pending_import =
+                                                        Some((preview, text));
                                                 }
                                                 Ok(None) => {}
                                                 Err(err) => app.set_notice(false, err),
@@ -1006,11 +988,12 @@ impl WinAtelierApp {
                     .items_center()
                     .child(
                         div()
-                            .w(px(168.))
+                            .w(px(146.))
                             .flex_shrink_0()
                             .text_size(px(12.))
                             .font_semibold()
                             .text_color(p.muted)
+                            .whitespace_nowrap()
                             .child(tr("电源计划", "Power Scheme")),
                     )
                     .child(
@@ -1020,6 +1003,8 @@ impl WinAtelierApp {
                             .text_size(px(12.))
                             .font_semibold()
                             .text_color(p.muted)
+                            .whitespace_nowrap()
+                            .truncate()
                             .child("AC (接通电源)"),
                     )
                     .when(show_dc, |el| {
@@ -1030,17 +1015,20 @@ impl WinAtelierApp {
                                 .text_size(px(12.))
                                 .font_semibold()
                                 .text_color(p.muted)
+                                .whitespace_nowrap()
+                                .truncate()
                                 .child("DC (使用电池)"),
                         )
                     })
                     .child(
                         div()
-                            .w(px(110.))
+                            .w(px(98.))
                             .flex_shrink_0()
                             .text_right()
                             .text_size(px(12.))
                             .font_semibold()
                             .text_color(p.muted)
+                            .whitespace_nowrap()
                             .child(tr("操作", "Actions")),
                     ),
             );
@@ -1078,98 +1066,54 @@ impl WinAtelierApp {
                         let pk_key = (g_str.clone(), ch);
                         let is_open = pw.open_picker.as_ref() == Some(&pk_key);
                         let pk_toggle = pk_key.clone();
-                        let mut cell = div()
+                        div()
+                            .id(ElementId::Name(format!("pk-{si}-{ch:?}").into()))
                             .flex_1()
                             .min_w_0()
+                            .h(px(30.))
+                            .px(px(8.))
+                            .rounded(px(7.))
+                            .bg(p.surface)
+                            .border_1()
+                            .border_color(if is_open || is_pend {
+                                p.accent
+                            } else {
+                                p.border
+                            })
+                            .cursor_pointer()
+                            .overflow_hidden()
                             .flex()
-                            .flex_col()
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
                             .gap(px(4.))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                if this.power.open_picker.as_ref() == Some(&pk_toggle) {
+                                    this.power.open_picker = None;
+                                } else {
+                                    this.power.open_picker = Some(pk_toggle.clone());
+                                }
+                                cx.notify();
+                            }))
                             .child(
                                 div()
-                                    .id(ElementId::Name(format!("pk-{si}-{ch:?}").into()))
-                                    .w_full()
-                                    .h(px(30.))
-                                    .px(px(8.))
-                                    .rounded(px(7.))
-                                    .bg(p.surface)
-                                    .border_1()
-                                    .border_color(if is_pend { p.accent } else { p.border })
-                                    .cursor_pointer()
-                                    .flex()
-                                    .flex_row()
-                                    .items_center()
-                                    .justify_between()
-                                    .gap(px(4.))
-                                    .on_click(cx.listener(move |this, _, _, cx| {
-                                        if this.power.open_picker.as_ref() == Some(&pk_toggle) {
-                                            this.power.open_picker = None;
-                                        } else {
-                                            this.power.open_picker = Some(pk_toggle.clone());
-                                        }
-                                        cx.notify();
-                                    }))
-                                    .child(
-                                        div()
-                                            .flex_1()
-                                            .min_w_0()
-                                            .text_size(px(12.))
-                                            .when(is_pend, |el| el.font_semibold())
-                                            .text_color(if is_pend { p.accent } else { p.fg })
-                                            .truncate()
-                                            .child(cur_lbl),
-                                    )
-                                    .child(
-                                        div()
-                                            .text_size(px(11.))
-                                            .text_color(p.muted)
-                                            .child(if is_open { "▴" } else { "▾" }),
-                                    ),
-                            );
-                        if is_open {
-                            let mut menu = div()
-                                .w_full()
-                                .p(px(4.))
-                                .rounded(px(8.))
-                                .bg(p.surface)
-                                .border_1()
-                                .border_color(p.accent)
-                                .flex()
-                                .flex_col()
-                                .gap(px(2.));
-                            for (vi, pv) in values.iter().enumerate() {
-                                let sel = cur == Some(pv.index);
-                                let val_idx = pv.index;
-                                let s_clone = s.clone();
-                                let hover_bg =
-                                    with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
-                                menu = menu.child(
-                                    div()
-                                        .id(ElementId::Name(format!("pko-{si}-{ch:?}-{vi}").into()))
-                                        .w_full()
-                                        .px(px(7.))
-                                        .py(px(4.))
-                                        .rounded(px(6.))
-                                        .bg(if sel {
-                                            p.accent_tint
-                                        } else {
-                                            with_alpha(p.surface, 0.0)
-                                        })
-                                        .hover(move |st| st.bg(hover_bg))
-                                        .cursor_pointer()
-                                        .text_size(px(12.))
-                                        .when(sel, |el| el.font_semibold())
-                                        .text_color(if sel { p.accent } else { p.fg })
-                                        .on_click(cx.listener(move |this, _, _, cx| {
-                                            this.stage_power_value(guid, &s_clone, ch, val_idx);
-                                            this.power.open_picker = None;
-                                            cx.notify();
-                                        }))
-                                        .child(pv.display_label()),
-                                );
-                            }
-                            cell = cell.child(menu);
-                        }
-                        cell.into_any_element()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .text_size(px(12.))
+                                    .when(is_pend, |el| el.font_semibold())
+                                    .text_color(if is_pend { p.accent } else { p.fg })
+                                    .whitespace_nowrap()
+                                    .truncate()
+                                    .child(cur_lbl),
+                            )
+                            .child(
+                                div()
+                                    .flex_shrink_0()
+                                    .text_size(px(11.))
+                                    .text_color(if is_open { p.accent } else { p.muted })
+                                    .child(if is_open { "▴" } else { "▾" }),
+                            )
+                            .into_any_element()
                     }
                     SettingKind::Ranged { units, .. } => {
                         let unit_s = units.as_deref().unwrap_or("").to_string();
@@ -1243,7 +1187,7 @@ impl WinAtelierApp {
                     .items_center()
                     .child(
                         div()
-                            .w(px(168.))
+                            .w(px(146.))
                             .flex_shrink_0()
                             .flex()
                             .flex_row()
@@ -1255,8 +1199,9 @@ impl WinAtelierApp {
                                     .text_size(px(12.5))
                                     .font_semibold()
                                     .text_color(if is_active { p.accent } else { p.fg })
+                                    .whitespace_nowrap()
                                     .truncate()
-                                    .child(name),
+                                    .child(name.clone()),
                             )
                             .when(is_active, |el| {
                                 el.child(div().flex_shrink_0().child(pill(
@@ -1277,7 +1222,7 @@ impl WinAtelierApp {
                     .when(show_dc, |el| el.child(render_cell(Channel::Dc)))
                     .child(
                         div()
-                            .w(px(110.))
+                            .w(px(98.))
                             .flex_shrink_0()
                             .flex()
                             .flex_row()
@@ -1376,6 +1321,118 @@ impl WinAtelierApp {
                             ),
                     ),
             );
+
+            // Full-width single-line enum dropdown panel right below this scheme row
+            // so long option names never wrap or get squeezed into narrow AC/DC cells.
+            if let Some((ref open_g, open_ch)) = pw.open_picker
+                && open_g == &g_str
+                && let Some(ref s) = sel_setting
+                && let SettingKind::Enum { ref values } = s.kind
+                && !values.is_empty()
+            {
+                let cur_val = self.effective_power_val(&guid, s, open_ch);
+                let ch_label = if open_ch == Channel::Ac {
+                    "AC (接通电源)"
+                } else {
+                    "DC (使用电池)"
+                };
+                let mut menu = div()
+                    .w_full()
+                    .min_w_0()
+                    .px(px(10.))
+                    .py(px(8.))
+                    .bg(p.surface_2)
+                    .border_b_1()
+                    .border_color(p.accent)
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.))
+                    .child(
+                        div()
+                            .w_full()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(8.))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .text_size(px(11.5))
+                                    .font_semibold()
+                                    .text_color(p.accent)
+                                    .whitespace_nowrap()
+                                    .truncate()
+                                    .child(format!("{name} · {ch_label}")),
+                            )
+                            .child(
+                                div()
+                                    .id(ElementId::Name(format!("pk-close-{si}").into()))
+                                    .px(px(6.))
+                                    .py(px(2.))
+                                    .rounded(px(5.))
+                                    .cursor_pointer()
+                                    .text_size(px(11.))
+                                    .text_color(p.muted)
+                                    .hover(|st| st.bg(p.surface_3))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.power.open_picker = None;
+                                        cx.notify();
+                                    }))
+                                    .child(tr("收起", "Close")),
+                            ),
+                    );
+                for (vi, pv) in values.iter().enumerate() {
+                    let sel = cur_val == Some(pv.index);
+                    let val_idx = pv.index;
+                    let s_clone = s.clone();
+                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
+                    menu = menu.child(
+                        div()
+                            .id(ElementId::Name(format!("pko-{si}-{open_ch:?}-{vi}").into()))
+                            .w_full()
+                            .min_w_0()
+                            .h(px(30.))
+                            .px(px(10.))
+                            .rounded(px(6.))
+                            .bg(if sel { p.accent_tint } else { p.surface })
+                            .border_1()
+                            .border_color(if sel { p.accent } else { p.separator })
+                            .hover(move |st| st.bg(hover_bg))
+                            .cursor_pointer()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(8.))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.stage_power_value(guid, &s_clone, open_ch, val_idx);
+                                this.power.open_picker = None;
+                                cx.notify();
+                            }))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .text_size(px(12.))
+                                    .when(sel, |el| el.font_semibold())
+                                    .text_color(if sel { p.accent } else { p.fg })
+                                    .whitespace_nowrap()
+                                    .truncate()
+                                    .child(pv.display_label()),
+                            )
+                            .when(sel, |el| {
+                                el.child(div().flex_shrink_0().child(icon(
+                                    Glyph::Check,
+                                    12.0,
+                                    p.accent,
+                                )))
+                            }),
+                    );
+                }
+                table_box = table_box.child(menu);
+            }
         }
 
         // Range hint banner when selected setting is ranged
@@ -1584,13 +1641,440 @@ impl WinAtelierApp {
             .w(px(right_w))
             .flex_shrink_0()
             .h_full()
+            .min_h_0()
+            .overflow_hidden()
             .p(px(14.))
             .child(
                 div()
-                    .size_full()
+                    .flex_1()
+                    .min_h_0()
+                    .min_w_0()
+                    .w_full()
+                    .h_full()
                     .overflow_y_scrollbar()
-                    .pr(px(14.))
-                    .child(right_col),
+                    .child(right_col.pr(px(16.))),
             )
+    }
+
+    pub fn render_power_export_modal(&self, cx: &mut Context<Self>) -> AnyElement {
+        let p = pal();
+        let active_name = self
+            .power
+            .snap
+            .as_ref()
+            .and_then(|sn| {
+                sn.schemes
+                    .iter()
+                    .find(|s| s.guid == sn.active_scheme)
+                    .map(|s| s.name.clone())
+            })
+            .unwrap_or_else(|| "当前电源计划".to_string());
+
+        div()
+            .id("pwr-export-backdrop")
+            .occlude()
+            .on_scroll(|_, _, cx| cx.stop_propagation())
+            .absolute()
+            .inset_0()
+            .bg(with_alpha(p.bg, if p.dark { 0.65 } else { 0.55 }))
+            .flex()
+            .items_center()
+            .justify_center()
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.power.show_export_modal = false;
+                cx.notify();
+            }))
+            .child(
+                div()
+                    .id("pwr-export-dialog")
+                    .w(px(460.))
+                    .p(px(20.))
+                    .rounded(px(16.))
+                    .bg(p.surface)
+                    .border_1()
+                    .border_color(p.border)
+                    .flex()
+                    .flex_col()
+                    .gap(px(12.))
+                    .on_click(|_, _, cx| cx.stop_propagation())
+                    .child(
+                        div()
+                            .text_size(px(16.))
+                            .font_semibold()
+                            .text_color(p.fg)
+                            .child(tr("导出电源配置", "Export Power Profile")),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(12.5))
+                            .line_height(px(18.))
+                            .text_color(p.muted)
+                            .child(format!(
+                                "将导出当前活动电源计划「{active_name}」的全部可编辑参数；其他用户导入时会按下方配置名称自动新建独立电源计划，不会覆盖其系统默认计划"
+                            )),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .flex()
+                            .flex_col()
+                            .gap(px(6.))
+                            .child(
+                                div()
+                                    .text_size(px(12.))
+                                    .font_semibold()
+                                    .text_color(p.body)
+                                    .child(tr("配置文件名称", "Profile Name")),
+                            )
+                            .child(Input::new(&self.pwr_export_name_input)),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .pt(px(4.))
+                            .flex()
+                            .flex_row()
+                            .justify_end()
+                            .gap(px(8.))
+                            .child(action_button(
+                                "pwr-exp-cancel",
+                                tr("取消", "Cancel"),
+                                None,
+                                false,
+                                Some({
+                                    let e = cx.entity();
+                                    move |_w: &mut Window, cx: &mut App| {
+                                        e.update(cx, |this, cx| {
+                                            this.power.show_export_modal = false;
+                                            cx.notify();
+                                        });
+                                    }
+                                }),
+                            ))
+                            .child(action_button(
+                                "pwr-exp-go",
+                                tr("选择位置并导出", "Choose Path & Export"),
+                                None,
+                                true,
+                                (!self.power.busy).then(|| {
+                                    let e = cx.entity();
+                                    move |_w: &mut Window, cx: &mut App| {
+                                        e.update(cx, |this, cx| {
+                                            let Some(snap) = this.power.snap.clone() else {
+                                                return;
+                                            };
+                                            let profile_name = this.power.export_name.trim().to_string();
+                                            let pending = this.power.pending.clone();
+                                            let hidden_p = this.power.hidden_pending.clone();
+                                            let data_dir = this.ctx.data_dir().to_path_buf();
+                                            this.power.show_export_modal = false;
+                                            this.power.busy = true;
+                                            cx.notify();
+                                            let safe_fname: String = profile_name
+                                                .chars()
+                                                .map(|c| {
+                                                    if matches!(
+                                                        c,
+                                                        '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|'
+                                                    ) {
+                                                        '_'
+                                                    } else {
+                                                        c
+                                                    }
+                                                })
+                                                .collect();
+                                            let default_file = if safe_fname.is_empty() {
+                                                "WinAtelier-电源配置.json".to_string()
+                                            } else {
+                                                format!("{safe_fname}.json")
+                                            };
+                                            cx.spawn(async move |this, cx| {
+                                                let res = cx
+                                                    .background_executor()
+                                                    .spawn(async move {
+                                                        let Some(path_str) =
+                                                            wa_app::save_file_dialog_filtered(
+                                                                "导出 WinAtelier 电源配置",
+                                                                &default_file,
+                                                                &[
+                                                                    (
+                                                                        "WinAtelier 电源配置 (*.json)",
+                                                                        "*.json",
+                                                                    ),
+                                                                    ("所有文件 (*.*)", "*.*"),
+                                                                ],
+                                                                "json",
+                                                            )
+                                                        else {
+                                                            return Ok(None);
+                                                        };
+                                                        let pbuf = std::path::PathBuf::from(&path_str);
+                                                        let n = PowerService::new(&data_dir)
+                                                            .export_portable_config(
+                                                                &snap,
+                                                                &pending,
+                                                                &hidden_p,
+                                                                &profile_name,
+                                                                &pbuf,
+                                                            )?;
+                                                        Ok::<_, String>(Some((
+                                                            n,
+                                                            profile_name,
+                                                            path_str,
+                                                        )))
+                                                    })
+                                                    .await;
+                                                let _ = this.update(cx, |app, cx| {
+                                                    app.power.busy = false;
+                                                    match res {
+                                                        Ok(Some((n, pname, path_str))) => app.set_notice(
+                                                            true,
+                                                            format!(
+                                                                "已导出电源配置「{pname}」（共 {n} 项参数）至 {path_str}"
+                                                            ),
+                                                        ),
+                                                        Ok(None) => {}
+                                                        Err(err) => app.set_notice(false, err),
+                                                    }
+                                                    cx.notify();
+                                                });
+                                            })
+                                            .detach();
+                                        });
+                                    }
+                                }),
+                            )),
+                    ),
+            )
+            .into_any_element()
+    }
+
+    pub fn render_power_import_modal(&self, cx: &mut Context<Self>) -> AnyElement {
+        let p = pal();
+        let Some((ref preview, _)) = self.power.pending_import else {
+            return div().into_any_element();
+        };
+        let profile_name = preview.profile_name.clone();
+        let source_name = preview.source_scheme_name.clone();
+        let target_name = preview.target_plan_name.clone();
+        let exported_at = preview.exported_at.clone();
+        let count = preview.setting_count;
+        let is_xml = preview.is_xml;
+
+        div()
+            .id("pwr-import-backdrop")
+            .occlude()
+            .on_scroll(|_, _, cx| cx.stop_propagation())
+            .absolute()
+            .inset_0()
+            .bg(with_alpha(p.bg, if p.dark { 0.65 } else { 0.55 }))
+            .flex()
+            .items_center()
+            .justify_center()
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.power.pending_import = None;
+                cx.notify();
+            }))
+            .child(
+                div()
+                    .id("pwr-import-dialog")
+                    .w(px(480.))
+                    .p(px(20.))
+                    .rounded(px(16.))
+                    .bg(p.surface)
+                    .border_1()
+                    .border_color(p.border)
+                    .flex()
+                    .flex_col()
+                    .gap(px(12.))
+                    .on_click(|_, _, cx| cx.stop_propagation())
+                    .child(
+                        div()
+                            .text_size(px(16.))
+                            .font_semibold()
+                            .text_color(p.fg)
+                            .child(tr("确认导入并应用电源计划", "Confirm Power Profile Import")),
+                    )
+                    .child(
+                        inset_card()
+                            .w_full()
+                            .p(px(12.))
+                            .flex()
+                            .flex_col()
+                            .gap(px(6.))
+                            .child(
+                                div()
+                                    .flex()
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .gap(px(8.))
+                                    .child(
+                                        div()
+                                            .text_size(px(12.))
+                                            .text_color(p.muted)
+                                            .child(tr("配置名称", "Profile Name")),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_size(px(13.))
+                                            .font_semibold()
+                                            .text_color(p.accent)
+                                            .child(profile_name),
+                                    ),
+                            )
+                            .child(
+                                div()
+                                    .flex()
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .gap(px(8.))
+                                    .child(
+                                        div()
+                                            .text_size(px(12.))
+                                            .text_color(p.muted)
+                                            .child(tr("原始基础计划", "Source Plan")),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_size(px(12.5))
+                                            .text_color(p.fg)
+                                            .child(source_name),
+                                    ),
+                            )
+                            .child(
+                                div()
+                                    .flex()
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .gap(px(8.))
+                                    .child(
+                                        div()
+                                            .text_size(px(12.))
+                                            .text_color(p.muted)
+                                            .child(tr("包含参数数量", "Parameters")),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_size(px(12.5))
+                                            .text_color(p.fg)
+                                            .child(format!("{count} 项")),
+                                    ),
+                            )
+                            .when(!exported_at.is_empty(), |el| {
+                                el.child(
+                                    div()
+                                        .flex()
+                                        .flex_row()
+                                        .items_center()
+                                        .justify_between()
+                                        .gap(px(8.))
+                                        .child(
+                                            div()
+                                                .text_size(px(12.))
+                                                .text_color(p.muted)
+                                                .child(tr("导出时间", "Exported At")),
+                                        )
+                                        .child(
+                                            div()
+                                                .text_size(px(12.))
+                                                .text_color(p.body)
+                                                .child(exported_at),
+                                        ),
+                                )
+                            }),
+                    )
+                    .child(
+                        div()
+                            .px(px(10.))
+                            .py(px(8.))
+                            .rounded(px(8.))
+                            .bg(p.accent_tint)
+                            .text_size(px(12.))
+                            .line_height(px(18.))
+                            .text_color(p.accent)
+                            .child(if is_xml {
+                                "确认后将导入此 XML 电源配置并写入对应参数".to_string()
+                            } else {
+                                format!(
+                                    "确认后将自动新建独立电源计划「{target_name}」并设为当前计划，不会修改或覆盖系统原有的平衡 / 高性能 / 节能计划"
+                                )
+                            }),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .pt(px(4.))
+                            .flex()
+                            .flex_row()
+                            .justify_end()
+                            .gap(px(8.))
+                            .child(action_button(
+                                "pwr-imp-cancel",
+                                tr("取消", "Cancel"),
+                                None,
+                                false,
+                                Some({
+                                    let e = cx.entity();
+                                    move |_w: &mut Window, cx: &mut App| {
+                                        e.update(cx, |this, cx| {
+                                            this.power.pending_import = None;
+                                            cx.notify();
+                                        });
+                                    }
+                                }),
+                            ))
+                            .child(action_button(
+                                "pwr-imp-go",
+                                tr("确认应用该电源计划", "Confirm & Apply"),
+                                None,
+                                true,
+                                (!self.power.busy).then(|| {
+                                    let e = cx.entity();
+                                    move |_w: &mut Window, cx: &mut App| {
+                                        e.update(cx, |this, cx| {
+                                            let Some((_, text)) = this.power.pending_import.take()
+                                            else {
+                                                return;
+                                            };
+                                            let Some(snap) = this.power.snap.clone() else {
+                                                return;
+                                            };
+                                            let data_dir = this.ctx.data_dir().to_path_buf();
+                                            this.power.busy = true;
+                                            cx.notify();
+                                            cx.spawn(async move |this, cx| {
+                                                let res = cx
+                                                    .background_executor()
+                                                    .spawn(async move {
+                                                        PowerService::new(&data_dir)
+                                                            .import_portable_config(&snap, &text)
+                                                    })
+                                                    .await;
+                                                let _ = this.update(cx, |app, cx| {
+                                                    app.power.busy = false;
+                                                    match res {
+                                                        Ok(rep) => {
+                                                            app.power.pending.clear();
+                                                            app.power.hidden_pending.clear();
+                                                            app.power.invalid.clear();
+                                                            app.set_notice(true, rep.message);
+                                                            app.load_power_snapshot(cx);
+                                                        }
+                                                        Err(err) => app.set_notice(false, err),
+                                                    }
+                                                    cx.notify();
+                                                });
+                                            })
+                                            .detach();
+                                        });
+                                    }
+                                }),
+                            )),
+                    ),
+            )
+            .into_any_element()
     }
 }

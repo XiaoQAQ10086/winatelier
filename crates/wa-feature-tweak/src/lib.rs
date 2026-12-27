@@ -362,12 +362,10 @@ impl TweakService {
 
         if let Some(reason) = failed {
             let restore = self.restore_snapshots(&record.snapshots);
-            journal
-                .records
-                .last_mut()
-                .expect("record just pushed")
-                .restored = restore.is_ok();
-            journal.records.last_mut().unwrap().restored_at = Some(wa_win::local_time_string());
+            if let Some(last) = journal.records.last_mut() {
+                last.restored = restore.is_ok();
+                last.restored_at = Some(wa_win::local_time_string());
+            }
             let _ = self.save_journal(&journal);
             let tail = if restore.is_ok() {
                 "已自动按原值回滚"

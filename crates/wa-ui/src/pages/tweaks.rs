@@ -447,23 +447,55 @@ impl WinAtelierApp {
     }
 
     fn apply_core_tweak(&mut self, id: TweakId, choice: TweakChoice, cx: &mut Context<Self>) {
-        let dir = self.ctx.data_dir().to_path_buf();
-        match TweakService::new(dir).apply(id, choice) {
-            Ok(out) => self.set_notice(true, out.message),
-            Err(e) => self.set_notice(false, e),
+        if self.tweaks.busy {
+            return;
         }
-        self.reload_fast_tweaks();
-        self.load_backup_entries(cx);
+        let dir = self.ctx.data_dir().to_path_buf();
+        self.tweaks.busy = true;
+        cx.spawn(async move |this, cx| {
+            let res = cx
+                .background_executor()
+                .spawn(async move { TweakService::new(dir).apply(id, choice) })
+                .await;
+            let _ = this.update(cx, |app, cx| {
+                app.tweaks.busy = false;
+                match res {
+                    Ok(out) => app.set_notice(true, out.message),
+                    Err(e) => app.set_notice(false, e),
+                }
+                app.reload_fast_tweaks();
+                app.load_backup_entries(cx);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     fn apply_ext_tweak(&mut self, rule_id: &'static str, opt_idx: usize, cx: &mut Context<Self>) {
-        let dir = self.ctx.data_dir().to_path_buf();
-        match ExtTweakService::new(dir).apply_with_scope(rule_id, opt_idx, false) {
-            Ok(m) => self.set_notice(true, m),
-            Err(e) => self.set_notice(false, e),
+        if self.tweaks.busy {
+            return;
         }
-        self.reload_fast_tweaks();
-        self.load_backup_entries(cx);
+        let dir = self.ctx.data_dir().to_path_buf();
+        self.tweaks.busy = true;
+        cx.spawn(async move |this, cx| {
+            let res = cx
+                .background_executor()
+                .spawn(async move {
+                    ExtTweakService::new(dir).apply_with_scope(rule_id, opt_idx, false)
+                })
+                .await;
+            let _ = this.update(cx, |app, cx| {
+                app.tweaks.busy = false;
+                match res {
+                    Ok(m) => app.set_notice(true, m),
+                    Err(e) => app.set_notice(false, e),
+                }
+                app.reload_fast_tweaks();
+                app.load_backup_entries(cx);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     fn apply_sys_switch_async(

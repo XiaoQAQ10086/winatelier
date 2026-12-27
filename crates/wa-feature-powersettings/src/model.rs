@@ -79,9 +79,9 @@ impl PossibleValue {
         format!("{} · {}", self.value_text(), self.name)
     }
 
-    /// Clean human-readable label for AC/DC cells without raw hex prefixes like `00000001`.
+    /// Clean human-readable label for AC/DC cells without raw hex prefixes or trailing periods.
     pub fn display_label(&self) -> String {
-        let trimmed = self.name.trim();
+        let trimmed = self.name.trim().trim_end_matches('。').trim_end();
         if !trimmed.is_empty() {
             return trimmed.to_string();
         }
@@ -92,8 +92,9 @@ impl PossibleValue {
             return u32::from_le_bytes(b).to_string();
         }
         let vt = self.value_text();
-        if !vt.trim().is_empty() {
-            vt
+        let vt_clean = vt.trim().trim_end_matches('。').trim_end();
+        if !vt_clean.is_empty() {
+            vt_clean.to_string()
         } else {
             format!("#{}", self.index)
         }

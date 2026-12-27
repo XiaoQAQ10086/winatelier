@@ -635,8 +635,14 @@ impl WinAtelierApp {
             Some(false) => "未启用".to_string(),
             None => "—".to_string(),
         };
-        let volt_s = if cpu.voltage_v > 0.0 {
-            format!("{:.2} V", cpu.voltage_v)
+        let peak_mhz = cpu
+            .core_freqs_mhz
+            .iter()
+            .copied()
+            .max()
+            .unwrap_or(cpu.current_mhz);
+        let peak_s = if peak_mhz > 0 {
+            format!("{:.2} GHz ({} MHz)", peak_mhz as f64 / 1000.0, peak_mhz)
         } else {
             "—".into()
         };
@@ -728,7 +734,10 @@ impl WinAtelierApp {
                             "—".into()
                         },
                     ))
-                    .child(spec_grid_item(tr("参考电压", "Reference Voltage"), volt_s))
+                    .child(spec_grid_item(
+                        tr("实时峰值频率", "Peak Live Clock"),
+                        peak_s,
+                    ))
                     .child(spec_grid_item(tr("硬件虚拟化", "Virtualization"), virt_s))
                     .child(spec_grid_item(
                         tr("一级缓存 (L1)", "L1 Cache"),

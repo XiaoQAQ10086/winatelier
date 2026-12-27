@@ -12,6 +12,8 @@
 use std::ffi::{CStr, c_char, c_void};
 use std::mem::size_of;
 use std::ptr;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Foundation::{CloseHandle, FreeLibrary, HANDLE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
@@ -55,7 +57,212 @@ struct ProcessorPowerInfo {
     current_idle_state: u32,
 }
 
-/// Live per-core and aggregate CPU frequency via `powrprof.dll::CallNtPowerInformation`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct PdhFmtCounterValue {
+    c_status: u32,
+    _pad: u32,
+    double_value: f64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct PdhFmtCounterValueItemW {
+    sz_name: *const u16,
+    fmt_value: PdhFmtCounterValue,
+}
+
+type PdhOpenQueryFn = unsafe extern "system" fn(*const u16, usize, *mut *mut c_void) -> u32;
+type PdhAddEnglishCounterFn =
+    unsafe extern "system" fn(*mut c_void, *const u16, usize, *mut *mut c_void) -> u32;
+type PdhCollectQueryDataFn = unsafe extern "system" fn(*mut c_void) -> u32;
+type PdhGetFormattedCounterArrayFn = unsafe extern "system" fn(
+    *mut c_void,
+    u32,
+    *mut u32,
+    *mut u32,
+    *mut PdhFmtCounterValueItemW,
+) -> u32;
+type PdhCloseQueryFn = unsafe extern "system" fn(*mut c_void) -> u32;
+
+struct PdhCpuSampler {
+    query: *mut c_void,
+    perf_counter: *mut c_void,
+    collect: PdhCollectQueryDataFn,
+    get_array: PdhGetFormattedCounterArrayFn,
+    last_collect: Instant,
+}
+
+// SAFETY: `PdhCpuSampler` is exclusively stored inside a global `Mutex`, so all
+// PDH query/collect calls are strictly serialized across threads.
+unsafe impl Send for PdhCpuSampler {}
+
+impl PdhCpuSampler {
+    fn open() -> Option<Self> {
+        let dll: Vec<u16> = "pdh.dll\0".encode_utf16().collect();
+        // SAFETY: `pdh.dll` is a standard Windows inbox DLL kept loaded for process lifetime.
+        let hmod = unsafe { LoadLibraryW(dll.as_ptr()) };
+        if hmod.is_null() {
+            return None;
+        }
+        unsafe {
+            let p_open = GetProcAddress(hmod, c"PdhOpenQueryW".as_ptr().cast::<u8>())?;
+            let p_add = GetProcAddress(hmod, c"PdhAddEnglishCounterW".as_ptr().cast::<u8>())?;
+            let p_collect = GetProcAddress(hmod, c"PdhCollectQueryData".as_ptr().cast::<u8>())?;
+            let p_arr =
+                GetProcAddress(hmod, c"PdhGetFormattedCounterArrayW".as_ptr().cast::<u8>())?;
+            let p_close = GetProcAddress(hmod, c"PdhCloseQuery".as_ptr().cast::<u8>())?;
+
+            let open_query: PdhOpenQueryFn = std::mem::transmute(p_open);
+            let add_counter: PdhAddEnglishCounterFn = std::mem::transmute(p_add);
+            let collect: PdhCollectQueryDataFn = std::mem::transmute(p_collect);
+            let get_array: PdhGetFormattedCounterArrayFn = std::mem::transmute(p_arr);
+            let close_query: PdhCloseQueryFn = std::mem::transmute(p_close);
+
+            let mut query: *mut c_void = ptr::null_mut();
+            if open_query(ptr::null(), 0, &mut query) != 0 || query.is_null() {
+                return None;
+            }
+            let path: Vec<u16> = "\\Processor Information(*)\\% Processor Performance\0"
+                .encode_utf16()
+                .collect();
+            let mut counter: *mut c_void = ptr::null_mut();
+            if add_counter(query, path.as_ptr(), 0, &mut counter) != 0 || counter.is_null() {
+                close_query(query);
+                return None;
+            }
+            // Rate counters need two samples; prime once on first init so initial UI shows live Turbo MHz.
+            if collect(query) != 0 {
+                close_query(query);
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(80));
+            let _ = collect(query);
+            Some(Self {
+                query,
+                perf_counter: counter,
+                collect,
+                get_array,
+                last_collect: Instant::now(),
+            })
+        }
+    }
+
+    fn sample(&mut self, base_freqs: &[u32], nominal_max_mhz: u32) -> Option<(u32, Vec<u32>)> {
+        const PDH_FMT_DOUBLE: u32 = 0x0000_0200;
+        const PDH_FMT_NOCAP100: u32 = 0x0000_8000;
+        const PDH_MORE_DATA: u32 = 0x8000_07D2;
+        const PDH_CSTATUS_VALID_DATA: u32 = 0;
+        const PDH_CSTATUS_NEW_DATA: u32 = 1;
+
+        if self.last_collect.elapsed() >= Duration::from_millis(200) {
+            // SAFETY: serialized by mutex; valid query handle.
+            let st = unsafe { (self.collect)(self.query) };
+            if st != 0 {
+                return None;
+            }
+            self.last_collect = Instant::now();
+        }
+
+        let fmt = PDH_FMT_DOUBLE | PDH_FMT_NOCAP100;
+        let mut buf_size: u32 = 0;
+        let mut item_count: u32 = 0;
+        // SAFETY: probe buffer size with null output pointer.
+        let st = unsafe {
+            (self.get_array)(
+                self.perf_counter,
+                fmt,
+                &mut buf_size,
+                &mut item_count,
+                ptr::null_mut(),
+            )
+        };
+        if (st != PDH_MORE_DATA && st != 0) || buf_size == 0 || item_count == 0 {
+            return None;
+        }
+        // Align buffer to 8 bytes for `PdhFmtCounterValueItemW`.
+        let mut aligned = vec![0u64; (buf_size as usize).div_ceil(8)];
+        let mut actual_sz = (aligned.len() * 8) as u32;
+        let mut actual_cnt: u32 = 0;
+        // SAFETY: properly aligned buffer of `actual_sz` bytes.
+        let st2 = unsafe {
+            (self.get_array)(
+                self.perf_counter,
+                fmt,
+                &mut actual_sz,
+                &mut actual_cnt,
+                aligned.as_mut_ptr().cast::<PdhFmtCounterValueItemW>(),
+            )
+        };
+        if st2 != 0 || actual_cnt == 0 {
+            return None;
+        }
+
+        let items = unsafe {
+            std::slice::from_raw_parts(
+                aligned.as_ptr().cast::<PdhFmtCounterValueItemW>(),
+                actual_cnt as usize,
+            )
+        };
+        let mut total_pct: Option<f64> = None;
+        let mut per_core: Vec<((u32, u32), f64)> = Vec::new();
+        for item in items {
+            let cs = item.fmt_value.c_status;
+            if cs != PDH_CSTATUS_VALID_DATA && cs != PDH_CSTATUS_NEW_DATA {
+                continue;
+            }
+            let pct = item.fmt_value.double_value;
+            if !pct.is_finite() || pct <= 0.0 || item.sz_name.is_null() {
+                continue;
+            }
+            let name = unsafe {
+                let mut len = 0usize;
+                while len < 128 && *item.sz_name.add(len) != 0 {
+                    len += 1;
+                }
+                String::from_utf16_lossy(std::slice::from_raw_parts(item.sz_name, len))
+            };
+            if name.eq_ignore_ascii_case("_Total") {
+                total_pct = Some(pct);
+            } else if let Some((g_str, c_str)) = name.split_once(',')
+                && let (Ok(g), Ok(c)) = (g_str.trim().parse::<u32>(), c_str.trim().parse::<u32>())
+            {
+                per_core.push(((g, c), pct));
+            }
+        }
+        if per_core.is_empty() {
+            return None;
+        }
+        per_core.sort_by_key(|&(gc, _)| gc);
+        let freqs: Vec<u32> = per_core
+            .iter()
+            .enumerate()
+            .map(|(idx, &(_, pct))| {
+                let base = base_freqs
+                    .get(idx)
+                    .copied()
+                    .filter(|&m| m > 0)
+                    .unwrap_or(nominal_max_mhz);
+                ((base as f64) * (pct / 100.0))
+                    .round()
+                    .clamp(100.0, 12000.0) as u32
+            })
+            .collect();
+        let cur_mhz = if let Some(tp) = total_pct {
+            ((nominal_max_mhz as f64) * (tp / 100.0))
+                .round()
+                .clamp(100.0, 12000.0) as u32
+        } else {
+            let sum: u64 = freqs.iter().map(|&v| v as u64).sum();
+            (sum / freqs.len().max(1) as u64) as u32
+        };
+        Some((cur_mhz, freqs))
+    }
+}
+
+/// Live per-core and aggregate CPU frequency via Windows PDH hardware
+/// APERF/MPERF (`\Processor Information(*)\% Processor Performance`) combined
+/// with nominal base clocks from `powrprof.dll::CallNtPowerInformation`.
 pub fn query_cpu_live_freqs() -> (u32, u32, Vec<u32>) {
     #[link(name = "powrprof")]
     unsafe extern "system" {
@@ -84,8 +291,20 @@ pub fn query_cpu_live_freqs() -> (u32, u32, Vec<u32>) {
     if status != 0 {
         return (0, 0, Vec::new());
     }
+    let base_freqs: Vec<u32> = infos.iter().map(|i| i.max_mhz).collect();
+    let max_mhz = base_freqs.iter().copied().max().unwrap_or(0);
+
+    static PDH_SAMPLER: OnceLock<Mutex<Option<PdhCpuSampler>>> = OnceLock::new();
+    let cell = PDH_SAMPLER.get_or_init(|| Mutex::new(PdhCpuSampler::open()));
+    if max_mhz > 0
+        && let Ok(mut guard) = cell.lock()
+        && let Some(sampler) = guard.as_mut()
+        && let Some((live_cur, live_cores)) = sampler.sample(&base_freqs, max_mhz)
+    {
+        return (live_cur, max_mhz, live_cores);
+    }
+
     let freqs: Vec<u32> = infos.iter().map(|i| i.current_mhz).collect();
-    let max_mhz = infos.iter().map(|i| i.max_mhz).max().unwrap_or(0);
     let cur_max = freqs.iter().copied().max().unwrap_or(0);
     (cur_max, max_mhz, freqs)
 }
@@ -1132,6 +1351,13 @@ mod tests {
         assert!(
             !smbios.bios_vendor.is_empty() || !smbios.smbios_version.is_empty(),
             "SMBIOS should return firmware metadata"
+        );
+        let (cur_mhz, max_mhz, cores) = query_cpu_live_freqs();
+        assert!(max_mhz > 0, "nominal max_mhz should be positive");
+        assert!(cur_mhz > 0, "live PDH current_mhz should be positive");
+        assert!(
+            !cores.is_empty(),
+            "per-core live clocks should be populated"
         );
     }
 }

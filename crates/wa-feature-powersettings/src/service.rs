@@ -375,7 +375,8 @@ impl PowerService {
                 } else {
                     power::read_friendly_name(Some(&active), Some(&sg), None)
                         .ok()
-                        .filter(|s| !s.trim().is_empty())
+                        .map(|s| clean_power_text(&s))
+                        .filter(|s| !s.is_empty())
                         .unwrap_or_else(|| sg.to_string())
                 };
                 let mut settings = Vec::new();
@@ -898,60 +899,76 @@ impl PowerService {
 
     // --- XML / script --------------------------------------------------------
 
-    /// Export a cross-PC portable WinAtelier power configuration JSON file
-    /// (captures every scheme's name, active flag, AC/DC values, and hidden
-    /// flags so another user can import it cleanly even on different hardware).
+    /// Export the currently active power plan as a named, cross-PC portable
+    /// WinAtelier JSON configuration file (excluding read-only / invalid sentinel
+    /// values so re-importing on the same or another PC never emits false skips).
     pub fn export_portable_config(
         &self,
         snapshot: &Snapshot,
         pending: &PendingMap,
         hidden_pending: &std::collections::HashMap<(String, String), bool>,
+        profile_name: &str,
         path: &Path,
     ) -> Result<usize, String> {
-        let mut schemes_out = Vec::new();
+        let active_scheme = snapshot
+            .schemes
+            .iter()
+            .find(|s| s.guid == snapshot.active_scheme)
+            .or_else(|| snapshot.schemes.first())
+            .ok_or_else(|| "当前没有可导出的电源计划".to_string())?;
+
+        let clean_profile_name = clean_power_text(profile_name);
+        let final_profile_name = if clean_profile_name.is_empty() {
+            active_scheme.name.clone()
+        } else {
+            clean_profile_name
+        };
+
+        let mut entries = Vec::new();
         let mut total_values = 0usize;
 
-        for sch in &snapshot.schemes {
-            let mut entries = Vec::new();
-            for sg in &snapshot.subgroups {
-                for st in &sg.settings {
-                    let ac = effective_index(pending, sch.guid, sg.guid, st.guid, Channel::Ac);
-                    let dc = effective_index(pending, sch.guid, sg.guid, st.guid, Channel::Dc);
-                    if ac.is_some() || dc.is_some() {
-                        if ac.is_some() {
-                            total_values += 1;
-                        }
-                        if dc.is_some() {
-                            total_values += 1;
-                        }
-                        entries.push(PortableSettingEntry {
-                            subgroup: sg.guid.to_string(),
-                            setting: st.guid.to_string(),
-                            setting_name: st.name.clone(),
-                            ac,
-                            dc,
-                        });
+        for sg in &snapshot.subgroups {
+            for st in &sg.settings {
+                if matches!(st.kind, crate::model::SettingKind::Unsupported) {
+                    continue;
+                }
+                let ac =
+                    effective_index(pending, active_scheme.guid, sg.guid, st.guid, Channel::Ac)
+                        .filter(|&v| format::pending_value_valid(st, v));
+                let dc =
+                    effective_index(pending, active_scheme.guid, sg.guid, st.guid, Channel::Dc)
+                        .filter(|&v| format::pending_value_valid(st, v));
+                if ac.is_some() || dc.is_some() {
+                    if ac.is_some() {
+                        total_values += 1;
                     }
+                    if dc.is_some() {
+                        total_values += 1;
+                    }
+                    entries.push(PortableSettingEntry {
+                        subgroup: sg.guid.to_string(),
+                        setting: st.guid.to_string(),
+                        setting_name: st.name.clone(),
+                        ac,
+                        dc,
+                    });
                 }
             }
-            schemes_out.push(PortableScheme {
-                guid: sch.guid.to_string(),
-                name: sch.name.clone(),
-                description: sch.description.clone(),
-                is_active: sch.guid == snapshot.active_scheme,
-                settings: entries,
-            });
         }
+
+        let schemes_out = vec![PortableScheme {
+            guid: active_scheme.guid.to_string(),
+            name: active_scheme.name.clone(),
+            description: active_scheme.description.clone(),
+            is_active: true,
+            settings: entries,
+        }];
 
         let mut hidden_out = Vec::new();
         for sg in &snapshot.subgroups {
             for st in &sg.settings {
                 let hk = (sg.guid.to_string(), st.guid.to_string());
                 let is_hidden = hidden_pending.get(&hk).copied().unwrap_or(st.hidden);
-                if !is_hidden {
-                    // Only record explicitly unhidden / customized visibility if needed;
-                    // record full state for fidelity.
-                }
                 hidden_out.push(PortableHiddenEntry {
                     subgroup: sg.guid.to_string(),
                     setting: st.guid.to_string(),
@@ -962,7 +979,10 @@ impl PowerService {
 
         let cfg = PortablePowerConfig {
             format: "winatelier-power-config".to_string(),
-            version: 1,
+            version: 2,
+            profile_name: final_profile_name,
+            source_scheme_name: active_scheme.name.clone(),
+            source_scheme_guid: active_scheme.guid.to_string(),
             exported_at: wa_win::local_time_string(),
             schemes: schemes_out,
             hidden_attributes: hidden_out,
@@ -973,10 +993,86 @@ impl PowerService {
         Ok(total_values)
     }
 
-    /// Import a shared power configuration file (supports both WinAtelier
-    /// portable JSON and PowerSettingsExplorer XML), automatically creating
-    /// missing custom schemes, applying all hardware-compatible AC/DC values,
-    /// and activating the exported active scheme.
+    /// Inspect a portable JSON or XML power configuration file without making
+    /// any changes to Windows so the UI can display its profile name and ask
+    /// for confirmation before creating and applying the new plan.
+    pub fn preview_portable_config(
+        &self,
+        snapshot: &Snapshot,
+        text: &str,
+        fallback_name: &str,
+    ) -> Result<PortableConfigPreview, String> {
+        let trimmed = text.trim_start_matches('\u{FEFF}').trim();
+        if trimmed.starts_with('<') {
+            let parsed = xml::parse_xml(trimmed)?;
+            if parsed.entries.is_empty() {
+                return Err("XML 配置文件中没有有效的电源参数条目".to_string());
+            }
+            let name = clean_power_text(fallback_name);
+            let profile_name = if name.is_empty() {
+                "导入的 XML 电源配置".to_string()
+            } else {
+                name
+            };
+            return Ok(PortableConfigPreview {
+                profile_name: profile_name.clone(),
+                source_scheme_name: "XML 配置".to_string(),
+                exported_at: String::new(),
+                setting_count: parsed.entries.len(),
+                target_plan_name: profile_name,
+                is_xml: true,
+            });
+        }
+
+        let cfg: PortablePowerConfig = serde_json::from_str(trimmed)
+            .map_err(|e| format!("无法解析电源配置文件（需为 WinAtelier JSON 或 XML）：{e}"))?;
+        let primary = cfg
+            .schemes
+            .iter()
+            .find(|s| s.is_active)
+            .or_else(|| cfg.schemes.first())
+            .ok_or_else(|| "配置文件中没有包含任何电源计划".to_string())?;
+
+        let raw_profile = if !cfg.profile_name.trim().is_empty() {
+            cfg.profile_name.as_str()
+        } else if !primary.name.trim().is_empty() {
+            primary.name.as_str()
+        } else {
+            fallback_name
+        };
+        let profile_name = clean_power_text(raw_profile);
+        let profile_name = if profile_name.is_empty() {
+            "导入的电源计划".to_string()
+        } else {
+            profile_name
+        };
+        let source_scheme_name = if !cfg.source_scheme_name.trim().is_empty() {
+            clean_power_text(&cfg.source_scheme_name)
+        } else {
+            clean_power_text(&primary.name)
+        };
+        let setting_count = primary
+            .settings
+            .iter()
+            .map(|e| usize::from(e.ac.is_some()) + usize::from(e.dc.is_some()))
+            .sum();
+        let target_plan_name = unique_scheme_name(&snapshot.schemes, &profile_name);
+
+        Ok(PortableConfigPreview {
+            profile_name,
+            source_scheme_name,
+            exported_at: cfg.exported_at,
+            setting_count,
+            target_plan_name,
+            is_xml: false,
+        })
+    }
+
+    /// Import a shared power configuration file (WinAtelier JSON or XML).
+    /// For WinAtelier JSON profiles, ALWAYS creates a brand-new independent
+    /// custom power plan (cloning from the matching base scheme or Balanced)
+    /// so system default plans (`平衡`/`高性能`/`节能`) and existing user
+    /// plans are NEVER overwritten.
     pub fn import_portable_config(
         &self,
         snapshot: &Snapshot,
@@ -988,93 +1084,93 @@ impl PowerService {
         }
         let cfg: PortablePowerConfig = serde_json::from_str(trimmed)
             .map_err(|e| format!("无法解析电源配置文件（需为 WinAtelier JSON 或 XML）：{e}"))?;
-        if cfg.schemes.is_empty() {
-            return Err("配置文件中没有包含任何电源计划".to_string());
-        }
+        let primary = cfg
+            .schemes
+            .iter()
+            .find(|s| s.is_active)
+            .or_else(|| cfg.schemes.first())
+            .ok_or_else(|| "配置文件中没有包含任何电源计划".to_string())?;
 
-        // Map exported scheme GUID -> target GUID on this machine (creating custom schemes if needed).
-        let mut scheme_map: std::collections::HashMap<String, PowerGuid> =
-            std::collections::HashMap::new();
-        let mut created_names: Vec<String> = Vec::new();
-        let mut target_active: Option<(PowerGuid, String)> = None;
+        let desired_name = if !cfg.profile_name.trim().is_empty() {
+            clean_power_text(&cfg.profile_name)
+        } else {
+            clean_power_text(&primary.name)
+        };
+        let desired_name = if desired_name.is_empty() {
+            "导入的电源计划".to_string()
+        } else {
+            desired_name
+        };
+        let target_name = unique_scheme_name(&snapshot.schemes, &desired_name);
 
-        for es in &cfg.schemes {
-            let resolved = PowerGuid::parse(&es.guid)
-                .and_then(|g| {
-                    snapshot
-                        .schemes
-                        .iter()
-                        .find(|s| s.guid == g)
-                        .map(|s| s.guid)
-                })
-                .or_else(|| {
-                    snapshot
-                        .schemes
-                        .iter()
-                        .find(|s| s.name.eq_ignore_ascii_case(&es.name))
-                        .map(|s| s.guid)
-                });
-            let target_guid = if let Some(g) = resolved {
-                g
-            } else {
-                let created = self.create_custom_scheme(
-                    &es.name,
-                    &es.description,
-                    Some(snapshot.active_scheme),
-                    false,
-                )?;
-                created_names.push(es.name.clone());
-                created
-            };
-            scheme_map.insert(es.guid.clone(), target_guid);
-            if es.is_active {
-                target_active = Some((target_guid, es.name.clone()));
-            }
-        }
+        // Pick base template on this machine (prefer matching source GUID if present,
+        // else Balanced, else active scheme) and clone a brand-new independent plan.
+        let src_guid_str = if !cfg.source_scheme_guid.trim().is_empty() {
+            cfg.source_scheme_guid.as_str()
+        } else {
+            primary.guid.as_str()
+        };
+        let base_guid = PowerGuid::parse(src_guid_str)
+            .filter(|g| snapshot.schemes.iter().any(|s| s.guid == *g))
+            .or_else(|| {
+                let bal = power::balanced_guid();
+                snapshot
+                    .schemes
+                    .iter()
+                    .any(|s| s.guid == bal)
+                    .then_some(bal)
+            })
+            .unwrap_or(snapshot.active_scheme);
+
+        let desc = if !primary.description.trim().is_empty() {
+            clean_power_text(&primary.description)
+        } else {
+            format!("由 WinAtelier 导入的电源配置（{target_name}）")
+        };
+        let dst_scheme = self.create_custom_scheme(&target_name, &desc, Some(base_guid), false)?;
 
         // Build validated PendingChange list against this PC's actual settings.
         let mut changes = Vec::new();
         let mut skipped = 0usize;
-        for es in &cfg.schemes {
-            let Some(&dst_scheme) = scheme_map.get(&es.guid) else {
+        for item in &primary.settings {
+            let (Some(sg_g), Some(st_g)) = (
+                PowerGuid::parse(&item.subgroup),
+                PowerGuid::parse(&item.setting),
+            ) else {
+                skipped += 1;
                 continue;
             };
-            for item in &es.settings {
-                let (Some(sg_g), Some(st_g)) = (
-                    PowerGuid::parse(&item.subgroup),
-                    PowerGuid::parse(&item.setting),
-                ) else {
-                    skipped += 1;
+            let Some(setting) = snapshot
+                .subgroups
+                .iter()
+                .find(|g| g.guid == sg_g)
+                .and_then(|g| g.settings.iter().find(|s| s.guid == st_g))
+            else {
+                skipped += 1;
+                continue;
+            };
+            if matches!(setting.kind, crate::model::SettingKind::Unsupported) {
+                continue;
+            }
+            for (ch, maybe_val) in [(Channel::Ac, item.ac), (Channel::Dc, item.dc)] {
+                let Some(val) = maybe_val else {
                     continue;
                 };
-                let Some(setting) = snapshot
-                    .subgroups
-                    .iter()
-                    .find(|g| g.guid == sg_g)
-                    .and_then(|g| g.settings.iter().find(|s| s.guid == st_g))
-                else {
-                    skipped += 1;
+                let cur = read_index(&dst_scheme, &sg_g, &st_g, ch).ok();
+                if cur == Some(val) {
                     continue;
-                };
-                for (ch, maybe_val) in [(Channel::Ac, item.ac), (Channel::Dc, item.dc)] {
-                    let Some(val) = maybe_val else {
-                        continue;
-                    };
-                    if !format::pending_value_valid(setting, val) {
-                        skipped += 1;
-                        continue;
-                    }
-                    let cur = read_index(&dst_scheme, &sg_g, &st_g, ch).ok();
-                    if cur != Some(val) {
-                        changes.push(PendingChange {
-                            scheme: dst_scheme,
-                            subgroup: sg_g,
-                            setting: st_g,
-                            channel: ch,
-                            value: val,
-                        });
-                    }
                 }
+                if !format::pending_value_valid(setting, val) {
+                    skipped += 1;
+                    continue;
+                }
+                changes.push(PendingChange {
+                    scheme: dst_scheme,
+                    subgroup: sg_g,
+                    setting: st_g,
+                    channel: ch,
+                    value: val,
+                });
             }
         }
 
@@ -1100,17 +1196,10 @@ impl PowerService {
             0
         };
 
-        let mut active_note = String::new();
-        if let Some((act_guid, act_name)) = target_active
-            && self.set_active_scheme(&act_guid).is_ok()
-        {
-            active_note = format!("，并已自动启用「{act_name}」");
-        }
-
-        let created_note = if created_names.is_empty() {
-            String::new()
+        let active_note = if self.set_active_scheme(&dst_scheme).is_ok() {
+            "并已设为当前计划"
         } else {
-            format!("，新建自定义计划「{}」", created_names.join("、"))
+            ""
         };
         let skip_note = if skipped > 0 {
             format!("（跳过 {skipped} 项本机不支持的硬件参数）")
@@ -1122,7 +1211,7 @@ impl PowerService {
             applied,
             warnings: Vec::new(),
             message: format!(
-                "已导入并加载电源配置：写入 {applied} 项更改{created_note}{active_note}{skip_note}"
+                "已新建电源计划「{target_name}」{active_note}（写入 {applied} 项参数，未覆盖原有计划）{skip_note}"
             ),
         })
     }
@@ -1265,6 +1354,34 @@ fn build_hidden_entries(targets: &[(PowerGuid, PowerGuid, bool)]) -> Vec<Journal
     entries
 }
 
+fn clean_power_text(raw: &str) -> String {
+    raw.trim().trim_end_matches('。').trim_end().to_string()
+}
+
+fn unique_scheme_name(existing: &[SchemeInfo], base: &str) -> String {
+    let base = clean_power_text(base);
+    let base = if base.is_empty() {
+        "导入的电源计划".to_string()
+    } else {
+        base
+    };
+    let exists = |cand: &str| existing.iter().any(|s| s.name.eq_ignore_ascii_case(cand));
+    if !exists(&base) {
+        return base;
+    }
+    let first_imp = format!("{base} (导入)");
+    if !exists(&first_imp) {
+        return first_imp;
+    }
+    for n in 2..=999u32 {
+        let cand = format!("{base} (导入 {n})");
+        if !exists(&cand) {
+            return cand;
+        }
+    }
+    format!("{base} (新)")
+}
+
 fn read_scheme_list(overlay: bool) -> Vec<SchemeInfo> {
     let guids = if overlay {
         power::enumerate_overlays()
@@ -1277,9 +1394,12 @@ fn read_scheme_list(overlay: bool) -> Vec<SchemeInfo> {
             guid,
             name: power::read_friendly_name(Some(&guid), None, None)
                 .ok()
-                .filter(|s| !s.trim().is_empty())
+                .map(|s| clean_power_text(&s))
+                .filter(|s| !s.is_empty())
                 .unwrap_or_else(|| guid.to_string()),
-            description: power::read_description(Some(&guid), None, None).unwrap_or_default(),
+            description: power::read_description(Some(&guid), None, None)
+                .map(|s| clean_power_text(&s))
+                .unwrap_or_default(),
         })
         .collect();
     if !overlay {
@@ -1330,10 +1450,12 @@ fn init_setting(
     let hidden = power::read_attributes(&subgroup, Some(&guid)) & 1 != 0;
     let name = power::read_friendly_name(Some(active), Some(&subgroup), Some(&guid))
         .ok()
-        .filter(|s| !s.trim().is_empty())
+        .map(|s| clean_power_text(&s))
+        .filter(|s| !s.is_empty())
         .unwrap_or_else(|| guid.to_string());
     let description = power::read_description(Some(active), Some(&subgroup), Some(&guid))
         .ok()
+        .map(|s| clean_power_text(&s))
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "-".to_string());
     let hetero = format::can_add_possible_values(&guid);
@@ -1342,7 +1464,7 @@ fn init_setting(
         if let Ok((min, max, increment)) = power::read_value_range(&subgroup, &guid) {
             let units = power::read_value_units(&subgroup, &guid)
                 .ok()
-                .map(|s| s.trim().to_string())
+                .map(|s| clean_power_text(&s))
                 .filter(|s| !s.is_empty());
             (
                 SettingKind::Ranged {
@@ -1359,13 +1481,15 @@ fn init_setting(
             while let Ok((reg_type, raw)) = power::read_possible_value(&subgroup, &guid, idx) {
                 let mut pv_name = power::read_possible_friendly_name(&subgroup, &guid, idx)
                     .ok()
+                    .map(|s| clean_power_text(&s))
                     .filter(|s| !s.is_empty())
                     .unwrap_or_else(|| format!("Value #{idx}"));
                 if hetero {
                     pv_name = format::hetero_display_name(&raw);
                 }
-                let pv_desc =
-                    power::read_possible_description(&subgroup, &guid, idx).unwrap_or_default();
+                let pv_desc = power::read_possible_description(&subgroup, &guid, idx)
+                    .map(|s| clean_power_text(&s))
+                    .unwrap_or_default();
                 values.push(crate::model::PossibleValue {
                     index: idx,
                     name: pv_name,
@@ -1440,10 +1564,28 @@ struct PortableHiddenEntry {
     hidden: bool,
 }
 
+/// Parsed metadata returned by [`PowerService::preview_portable_config`] before
+/// the user confirms creating and activating the imported power plan.
+#[derive(Clone, Debug)]
+pub struct PortableConfigPreview {
+    pub profile_name: String,
+    pub source_scheme_name: String,
+    pub exported_at: String,
+    pub setting_count: usize,
+    pub target_plan_name: String,
+    pub is_xml: bool,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct PortablePowerConfig {
     format: String,
     version: u32,
+    #[serde(default)]
+    profile_name: String,
+    #[serde(default)]
+    source_scheme_name: String,
+    #[serde(default)]
+    source_scheme_guid: String,
     #[serde(default)]
     exported_at: String,
     schemes: Vec<PortableScheme>,
@@ -1458,6 +1600,29 @@ mod tests {
 
     fn g(s: &str) -> PowerGuid {
         PowerGuid::parse(s).unwrap()
+    }
+
+    #[test]
+    fn clean_power_text_and_unique_scheme_name_work() {
+        assert_eq!(clean_power_text("已启用。"), "已启用");
+        assert_eq!(clean_power_text("  关闭。。  "), "关闭");
+        let existing = vec![
+            SchemeInfo {
+                guid: g("381b4222-f694-41f0-9685-ff5bb260df2e"),
+                name: "平衡".into(),
+                description: String::new(),
+            },
+            SchemeInfo {
+                guid: g("11111111-2222-3333-4444-555555555555"),
+                name: "平衡 (导入)".into(),
+                description: String::new(),
+            },
+        ];
+        assert_eq!(
+            unique_scheme_name(&existing, "我的游戏计划"),
+            "我的游戏计划"
+        );
+        assert_eq!(unique_scheme_name(&existing, "平衡"), "平衡 (导入 2)");
     }
 
     #[test]

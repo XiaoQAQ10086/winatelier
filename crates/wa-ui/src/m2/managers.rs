@@ -57,7 +57,7 @@ fn software_icon_tile(
         Some(ri) => img(ri)
             .w(px(22.))
             .h(px(22.))
-            .rounded(px(5.))
+            .object_fit(ObjectFit::Contain)
             .into_any_element(),
         None => icon(fallback, 16.0, tint),
     };
@@ -69,7 +69,10 @@ fn software_icon_tile(
         .bg(if p.dark {
             with_alpha(tint, 0.14)
         } else {
-            with_alpha(tint, 0.09)
+            with_alpha(tint, 0.08)
+        })
+        .when(!p.dark, |el| {
+            el.border_1().border_color(with_alpha(p.border, 0.7))
         })
         .flex()
         .items_center()
@@ -1049,7 +1052,6 @@ impl WinAtelierApp {
                         .take(200)
                         .enumerate()
                     {
-                        let n1 = svc.name.clone();
                         let n2 = svc.name.clone();
                         let n3 = svc.name.clone();
                         let running = svc.running;
@@ -1280,42 +1282,6 @@ impl WinAtelierApp {
                                                 .child(svc.name.clone()),
                                         ),
                                 )
-                                .child(small_button(
-                                    ElementId::Name(format!("svc-run-{i}").into()),
-                                    if running {
-                                        tr("停止", "Stop")
-                                    } else {
-                                        tr("启动", "Start")
-                                    },
-                                    52.0,
-                                    Some({
-                                        let e = cx.entity();
-                                        move |_w: &mut Window, cx: &mut App| {
-                                            let svc_name = n1.clone();
-                                            e.update(cx, |this, cx| {
-                                                this.run_m2_bg_action(
-                                                    if running {
-                                                        tr("正在停止服务…", "Stopping service…")
-                                                    } else {
-                                                        tr("正在启动服务…", "Starting service…")
-                                                    },
-                                                    tr("服务状态已更新", "Service state updated")
-                                                        .into(),
-                                                    Some(SysView::Services),
-                                                    move || {
-                                                        if running {
-                                                            stop_service(&svc_name)
-                                                        } else {
-                                                            start_service(&svc_name)
-                                                        }
-                                                    },
-                                                    cx,
-                                                );
-                                                cx.notify();
-                                            });
-                                        }
-                                    }),
-                                ))
                                 .child(loc_btn(ElementId::Name(format!("svc-loc-{i}").into()), loc))
                                 .child(reg_btn(ElementId::Name(format!("svc-reg-{i}").into()), rk))
                                 .child(div().flex_shrink_0().child(switch_toggle(

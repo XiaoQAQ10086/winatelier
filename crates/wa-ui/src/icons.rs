@@ -99,6 +99,104 @@ pub fn icon_family() -> &'static str {
     })
 }
 
+/// Automatically adapt monochrome white/black icons so system glyphs remain
+/// clearly legible in both Light and Dark themes without altering colored icons.
+pub fn adapt_icon_rgba_for_theme(rgba: &mut [u8], dark: bool) {
+    let mut visible = 0u32;
+    let mut near_white = 0u32;
+    let mut near_black = 0u32;
+
+    for px in rgba.as_chunks::<4>().0 {
+        if px[3] < 48 {
+            continue;
+        }
+        visible += 1;
+        let r = px[0] as f32 / 255.0;
+        let g = px[1] as f32 / 255.0;
+        let b = px[2] as f32 / 255.0;
+        let max_c = r.max(g).max(b);
+        let min_c = r.min(g).min(b);
+        let chroma = max_c - min_c;
+        let luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if chroma < 0.18 {
+            if luma > 0.78 {
+                near_white += 1;
+            } else if luma < 0.22 {
+                near_black += 1;
+            }
+        }
+    }
+
+    if visible < 16 {
+        return;
+    }
+
+    if !dark && (near_white as f32 / visible as f32) >= 0.78 {
+        // Pure-white monochrome system glyph on Light Theme -> crisp dark slate (#1E293B).
+        for px in rgba.as_chunks_mut::<4>().0 {
+            if px[3] == 0 {
+                continue;
+            }
+            let r = px[0] as f32 / 255.0;
+            let g = px[1] as f32 / 255.0;
+            let b = px[2] as f32 / 255.0;
+            let luma = (0.2126 * r + 0.7152 * g + 0.0722 * b).clamp(0.0, 1.0);
+            let shade = (1.0 - luma * 0.86).clamp(0.12, 0.34);
+            px[0] = (shade * 210.0).round().clamp(24.0, 72.0) as u8;
+            px[1] = (shade * 265.0).round().clamp(34.0, 92.0) as u8;
+            px[2] = (shade * 335.0).round().clamp(48.0, 118.0) as u8;
+        }
+    } else if dark && (near_black as f32 / visible as f32) >= 0.78 {
+        // Pure-black monochrome system glyph on Dark Theme -> crisp light silver (#E2E8F0).
+        for px in rgba.as_chunks_mut::<4>().0 {
+            if px[3] == 0 {
+                continue;
+            }
+            px[0] = 226;
+            px[1] = 232;
+            px[2] = 240;
+        }
+    }
+}
+
+/// Convert raw RGBA8 icon pixels into a crisp square HiDPI `RenderImage`
+/// (aspect-preserving downscale centered on a transparent square canvas +
+/// automatic Light/Dark monochrome legibility adaptation).
+pub fn rgba_to_themed_icon_image(
+    width: u32,
+    height: u32,
+    rgba: Vec<u8>,
+    target_px: u32,
+    dark: bool,
+) -> Option<Arc<RenderImage>> {
+    if width == 0 || height == 0 || rgba.len() != (width * height * 4) as usize {
+        return None;
+    }
+    let target = target_px.max(16);
+    let (final_w, final_h, mut final_rgba) = if width != height || width > target || height > target
+    {
+        let src = image::RgbaImage::from_raw(width, height, rgba)?;
+        let scale = (target as f32 / width.max(height) as f32).min(1.0);
+        let new_w = ((width as f32 * scale).round() as u32).clamp(1, target);
+        let new_h = ((height as f32 * scale).round() as u32).clamp(1, target);
+        let resized = if new_w != width || new_h != height {
+            image::imageops::resize(&src, new_w, new_h, image::imageops::FilterType::Lanczos3)
+        } else {
+            src
+        };
+        let canvas_dim = target.min(width.max(height)).max(new_w.max(new_h));
+        let mut canvas = image::RgbaImage::from_pixel(canvas_dim, canvas_dim, image::Rgba([0; 4]));
+        let ox = ((canvas_dim - new_w) / 2) as i64;
+        let oy = ((canvas_dim - new_h) / 2) as i64;
+        image::imageops::overlay(&mut canvas, &resized, ox, oy);
+        (canvas_dim, canvas_dim, canvas.into_raw())
+    } else {
+        (width, height, rgba)
+    };
+    adapt_icon_rgba_for_theme(&mut final_rgba, dark);
+    rgba_to_render_image(final_w, final_h, final_rgba)
+}
+
 /// Convert raw RGBA8 pixels (`wa_app` icon extraction output) into a GPUI
 /// `RenderImage` (swapping R<->B to match D3D11 `DXGI_FORMAT_B8G8R8A8_UNORM`).
 pub fn rgba_to_render_image(
@@ -1111,4 +1209,27 @@ pub fn scan_radar(accent: Hsla, track: Hsla, cleaning: bool) -> AnyElement {
                 .child(div().w(px(11.)).h(px(11.)).rounded_full().bg(hex(0xffffff))),
         )
         .into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::adapt_icon_rgba_for_theme;
+
+    #[core::prelude::v1::test]
+    fn adapt_icon_darkens_white_monochrome_in_light_theme_only() {
+        let mut white_light = vec![255u8; 24 * 4];
+        adapt_icon_rgba_for_theme(&mut white_light, false);
+        assert!(white_light[0] < 90 && white_light[3] == 255);
+
+        let mut white_dark = vec![255u8; 24 * 4];
+        adapt_icon_rgba_for_theme(&mut white_dark, true);
+        assert_eq!(white_dark[0], 255);
+
+        let mut colorful = Vec::with_capacity(24 * 4);
+        for _ in 0..24 {
+            colorful.extend_from_slice(&[240, 60, 40, 255]);
+        }
+        adapt_icon_rgba_for_theme(&mut colorful, false);
+        assert_eq!(&colorful[0..4], &[240, 60, 40, 255]);
+    }
 }

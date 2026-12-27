@@ -33,7 +33,7 @@ use wa_app::m2::{
 use wa_core::m2::{CleanupItem, InstalledApp};
 
 use crate::i18n::tr;
-use crate::icons::{rgba_to_render_image, sliding_tabs};
+use crate::icons::{rgba_to_render_image, rgba_to_themed_icon_image, sliding_tabs};
 use crate::theme::pal;
 use crate::{GAP, WinAtelierApp};
 
@@ -296,15 +296,15 @@ impl M2State {
     }
 }
 
-type AppIconCache = HashMap<(String, i32, u32), Option<Arc<RenderImage>>>;
+type AppIconCache = HashMap<(String, i32, u32, bool), Option<Arc<RenderImage>>>;
+type PngIconCache = HashMap<(String, bool), Option<Arc<RenderImage>>>;
 type RawIconMap = HashMap<JunkCategory, Option<(u32, u32, Vec<u8>)>>;
 
 const MAX_M2_ICON_CACHE: usize = 256;
 
 thread_local! {
     static APP_ICONS: RefCell<AppIconCache> = RefCell::new(HashMap::new());
-    static PNG_ICONS: RefCell<HashMap<String, Option<Arc<RenderImage>>>> =
-        RefCell::new(HashMap::new());
+    static PNG_ICONS: RefCell<PngIconCache> = RefCell::new(HashMap::new());
 }
 
 /// Release cached M2 icon textures when hibernating in tray/minimized state.
@@ -313,12 +313,14 @@ pub fn clear_m2_icon_caches() {
     PNG_ICONS.with(|c| c.borrow_mut().clear());
 }
 
-/// Bounded app icon cache (`RenderImage` with BGRA conversion, max 256 entries).
+/// Bounded app icon cache (`RenderImage` with BGRA conversion and Light/Dark
+/// monochrome contrast adaptation, max 256 entries).
 pub fn cached_app_icon(path: &str, index: i32, size: u32) -> Option<Arc<RenderImage>> {
     if path.is_empty() {
         return None;
     }
-    let key = (path.to_ascii_lowercase(), index, size);
+    let dark = pal().dark;
+    let key = (path.to_ascii_lowercase(), index, size, dark);
     APP_ICONS.with(|c| {
         let mut map = c.borrow_mut();
         if let Some(hit) = map.get(&key) {
@@ -327,40 +329,46 @@ pub fn cached_app_icon(path: &str, index: i32, size: u32) -> Option<Arc<RenderIm
         if map.len() >= MAX_M2_ICON_CACHE {
             map.clear();
         }
+        let target_px = size.max(48);
         let img = extract_app_icon_rgba(path, index, size)
-            .and_then(|(w, h, rgba)| rgba_to_render_image(w, h, rgba));
+            .and_then(|(w, h, rgba)| rgba_to_themed_icon_image(w, h, rgba, target_px, dark));
         map.insert(key, img.clone());
         img
     })
 }
 
-/// Bounded icon cache supporting both PNG assets (Store app logos,
-/// browser extension icons) and PE/ICO executables (`.exe`/`.dll`/`.ico`).
+/// Bounded icon cache supporting raster image assets (`.png`/`.jpg`/`.jpeg`/`.webp`
+/// for Store app logos & browser extensions) and PE/ICO executables (`.exe`/`.dll`/`.ico`).
 pub fn cached_any_icon(path: &str, size: u32) -> Option<Arc<RenderImage>> {
     if path.is_empty() {
         return None;
     }
     let lower = path.to_ascii_lowercase();
-    if lower.ends_with(".png") {
+    if lower.ends_with(".png")
+        || lower.ends_with(".jpg")
+        || lower.ends_with(".jpeg")
+        || lower.ends_with(".webp")
+    {
+        let dark = pal().dark;
+        let key = (lower, dark);
         return PNG_ICONS.with(|c| {
             let mut map = c.borrow_mut();
-            if let Some(hit) = map.get(&lower) {
+            if let Some(hit) = map.get(&key) {
                 return hit.clone();
             }
             if map.len() >= MAX_M2_ICON_CACHE {
                 map.clear();
             }
+            let target_px = size.max(48);
             let img = std::fs::read(path)
                 .ok()
-                .and_then(|bytes| {
-                    image::load_from_memory_with_format(&bytes, image::ImageFormat::Png).ok()
-                })
+                .and_then(|bytes| image::load_from_memory(&bytes).ok())
                 .and_then(|dyn_img| {
                     let rgba = dyn_img.to_rgba8();
                     let (w, h) = rgba.dimensions();
-                    rgba_to_render_image(w, h, rgba.into_raw())
+                    rgba_to_themed_icon_image(w, h, rgba.into_raw(), target_px, dark)
                 });
-            map.insert(lower, img.clone());
+            map.insert(key, img.clone());
             img
         });
     }

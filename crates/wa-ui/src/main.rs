@@ -250,6 +250,7 @@ pub struct WinAtelierApp {
     pub power: PowerUiState,
     pub pwr_query_input: Entity<InputState>,
     pub pwr_create_name_input: Entity<InputState>,
+    pub pwr_export_name_input: Entity<InputState>,
 
     // Uninstaller & Cleaner (M2) state
     pub m2: M2State,
@@ -370,6 +371,12 @@ impl WinAtelierApp {
             InputState::new(window, cx).placeholder(tr(
                 "输入新电源计划名称，例如：极致游戏",
                 "New power plan name, e.g. Gaming Max",
+            ))
+        });
+        let pwr_export_name_input = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(tr(
+                "输入要导出的电源配置名称，例如：低延迟游戏方案",
+                "Power profile name, e.g. Low Latency Gaming",
             ))
         });
         let m2_query_input = cx.new(|cx| {
@@ -504,6 +511,12 @@ impl WinAtelierApp {
         let sub_pwc = cx.subscribe_in(&pwr_create_name_input, window, |this, st, ev, _, cx| {
             if matches!(ev, InputEvent::Change) {
                 this.power.create_name = st.read(cx).value().to_string();
+                cx.notify();
+            }
+        });
+        let sub_pwe = cx.subscribe_in(&pwr_export_name_input, window, |this, st, ev, _, cx| {
+            if matches!(ev, InputEvent::Change) {
+                this.power.export_name = st.read(cx).value().to_string();
                 cx.notify();
             }
         });
@@ -829,6 +842,7 @@ impl WinAtelierApp {
             power: PowerUiState::new(),
             pwr_query_input,
             pwr_create_name_input,
+            pwr_export_name_input,
             m2: M2State::new(),
             m2_query_input,
             m2_sys_query_input,
@@ -836,8 +850,8 @@ impl WinAtelierApp {
             m2_shred_input,
             _subscriptions: vec![
                 sub_q, sub_p, sub_rf, sub_rp, sub_ap, sub_aa, sub_an, sub_an2, sub_an3, sub_an4,
-                sub_twq, sub_twp, sub_twr, sub_pwq, sub_pwc, sub_m2q, sub_m2sq, sub_m2i, sub_m2s,
-                sub_bkq,
+                sub_twq, sub_twp, sub_twr, sub_pwq, sub_pwc, sub_pwe, sub_m2q, sub_m2sq, sub_m2i,
+                sub_m2s, sub_bkq,
             ],
         }
     }
@@ -1652,20 +1666,10 @@ impl WinAtelierApp {
             ),
             CommandItem {
                 category: "动作",
-                title: tr("立即清理系统内存（按当前策略）", "Clean System Memory Now").into(),
+                title: tr("清理内存（按当前勾选区域）", "Clean Memory Now").into(),
                 subtitle: "按「内存整理」页面勾选的清理区域立即释放内存".into(),
                 run: Rc::new(|app, _, cx| {
                     app.trigger_memory_clean(None, "快捷搜索", cx);
-                }),
-            },
-            CommandItem {
-                category: "动作",
-                title: tr("游戏防卡顿 · 清理备用内存列表", "Gaming Standby List Clean").into(),
-                subtitle:
-                    "仅清备用列表 Standby List + 低优先级备用列表 + 无损合并内存页，不动游戏工作集"
-                        .into(),
-                run: Rc::new(|app, _, cx| {
-                    app.trigger_memory_clean(Some(wa_app::PRESET_GAMING), "游戏快清", cx);
                 }),
             },
         ];
@@ -3457,6 +3461,8 @@ impl Render for WinAtelierApp {
                 this.undo_modal_open = false;
                 this.context_menu = None;
                 this.power.open_picker = None;
+                this.power.show_export_modal = false;
+                this.power.pending_import = None;
                 cx.notify();
             }))
             .relative()
@@ -3484,6 +3490,12 @@ impl Render for WinAtelierApp {
                     .child(anim_content),
             );
 
+        if self.power.show_export_modal {
+            root = root.child(self.render_power_export_modal(cx));
+        }
+        if self.power.pending_import.is_some() {
+            root = root.child(self.render_power_import_modal(cx));
+        }
         if self.undo_modal_open {
             root = root.child(self.render_undo_modal(cx));
         }

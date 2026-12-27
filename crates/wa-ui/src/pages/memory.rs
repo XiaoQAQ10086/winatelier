@@ -116,10 +116,10 @@ impl WinAtelierApp {
                     String::new()
                 };
                 let summary = format!(
-                    "内存整理完成（{source}）：释放 {freed_str}{combined_note} · 物理占用 {}% → {}%（{ok_n}/{total_n} 项成功）",
+                    "内存清理完成（{source}）：释放 {freed_str}{combined_note} · 物理占用 {}% → {}%（{ok_n}/{total_n} 项成功）",
                     report.before.phys_load_pct, report.after.phys_load_pct
                 );
-                app.ctx.log_event("内存整理", &summary);
+                app.ctx.log_event("清理内存", &summary);
                 if source != "自动阈值" && source != "自动定时" {
                     app.set_notice(ok_n > 0, summary);
                 }
@@ -217,20 +217,6 @@ impl WinAtelierApp {
                             )),
                     ),
             )
-            .child(action_button(
-                "mem-gaming-quick",
-                tr("游戏清备用", "Gaming Quick"),
-                None,
-                false,
-                (!busy).then(|| {
-                    let e = cx.entity();
-                    move |_w: &mut Window, cx: &mut App| {
-                        e.update(cx, |this, cx| {
-                            this.trigger_memory_clean(Some(PRESET_GAMING), "游戏快清", cx);
-                        });
-                    }
-                }),
-            ))
             .child(action_button(
                 "mem-clean-now",
                 if busy {

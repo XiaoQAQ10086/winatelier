@@ -324,6 +324,8 @@ fn resolve_scaled_asset(root: &Path, rel: &str) -> Option<PathBuf> {
         "targetsize-32",
         "targetsize-48_altform-unplated",
         "targetsize-32_altform-unplated",
+        "targetsize-48_altform-lightunplated",
+        "targetsize-32_altform-lightunplated",
         "scale-200",
         "scale-150",
         "scale-125",

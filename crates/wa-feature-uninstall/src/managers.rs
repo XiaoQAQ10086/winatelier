@@ -765,21 +765,156 @@ fn read_manifest_field(json: &serde_json::Value, key: &str, ver_dir: &Path) -> S
         .strip_prefix("__MSG_")
         .and_then(|s| s.strip_suffix("__"))
     {
-        for locale in ["zh_CN", "zh", "en", "en_US"] {
-            let p = ver_dir.join("_locales").join(locale).join("messages.json");
-            if let Ok(bytes) = std::fs::read(&p)
-                && let Ok(v) = serde_json::from_slice::<serde_json::Value>(&bytes)
-                && let Some(msg) = v
-                    .get(msg_key)
-                    .or_else(|| v.get(msg_key.to_lowercase()))
-                    .and_then(|o| o.get("message"))
-                    .and_then(|m| m.as_str())
+        let mut locales: Vec<String> = vec![
+            "zh_CN".into(),
+            "zh".into(),
+            "zh_TW".into(),
+            "en".into(),
+            "en_US".into(),
+            "en_GB".into(),
+        ];
+        if let Some(def) = json.get("default_locale").and_then(|v| v.as_str()) {
+            let def = def.trim();
+            if !def.is_empty() && !locales.iter().any(|l| l.eq_ignore_ascii_case(def)) {
+                locales.push(def.to_string());
+            }
+        }
+        let locales_dir = ver_dir.join("_locales");
+        if let Ok(rd) = std::fs::read_dir(&locales_dir) {
+            for ent in rd.flatten() {
+                if ent.path().is_dir()
+                    && let Some(nm) = ent.file_name().to_str()
+                    && !locales.iter().any(|l| l.eq_ignore_ascii_case(nm))
+                {
+                    locales.push(nm.to_string());
+                }
+            }
+        }
+        for locale in &locales {
+            let p = locales_dir.join(locale).join("messages.json");
+            let Ok(bytes) = std::fs::read(&p) else {
+                continue;
+            };
+            let clean = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(&bytes);
+            let Ok(v) = serde_json::from_slice::<serde_json::Value>(clean) else {
+                continue;
+            };
+            let hit = v.get(msg_key).or_else(|| {
+                v.as_object().and_then(|map| {
+                    map.iter()
+                        .find(|(k, _)| k.eq_ignore_ascii_case(msg_key))
+                        .map(|(_, val)| val)
+                })
+            });
+            if let Some(msg) = hit
+                .and_then(|o| o.get("message"))
+                .and_then(|m| m.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
             {
                 return msg.to_string();
             }
         }
     }
     raw.to_string()
+}
+
+fn clean_manifest_rel_path(rel: &str) -> String {
+    let mut s = rel.trim();
+    loop {
+        if let Some(rest) = s.strip_prefix("./").or_else(|| s.strip_prefix(".\\")) {
+            s = rest;
+        } else if let Some(rest) = s.strip_prefix('/').or_else(|| s.strip_prefix('\\')) {
+            s = rest;
+        } else {
+            break;
+        }
+    }
+    s.replace('/', "\\")
+}
+
+fn is_supported_raster_ext(p: &Path) -> bool {
+    p.extension()
+        .and_then(|e| e.to_str())
+        .map(|e| {
+            matches!(
+                e.to_ascii_lowercase().as_str(),
+                "png" | "ico" | "jpg" | "jpeg" | "webp" | "bmp"
+            )
+        })
+        .unwrap_or(false)
+}
+
+fn resolve_icon_from_value(ver_dir: &Path, val: &serde_json::Value) -> Option<String> {
+    if let Some(rel) = val.as_str() {
+        let p = ver_dir.join(clean_manifest_rel_path(rel));
+        if p.is_file() && is_supported_raster_ext(&p) {
+            return Some(p.to_string_lossy().to_string());
+        }
+        return None;
+    }
+    let m = val.as_object()?;
+    for k in ["48", "64", "128", "32", "96", "256", "16"] {
+        if let Some(rel) = m.get(k).and_then(|v| v.as_str()) {
+            let p = ver_dir.join(clean_manifest_rel_path(rel));
+            if p.is_file() && is_supported_raster_ext(&p) {
+                return Some(p.to_string_lossy().to_string());
+            }
+        }
+    }
+    let mut keys: Vec<(&String, &serde_json::Value)> = m.iter().collect();
+    keys.sort_by(|(a, _), (b, _)| {
+        let na = a.parse::<u32>().unwrap_or(0);
+        let nb = b.parse::<u32>().unwrap_or(0);
+        nb.cmp(&na)
+    });
+    for (_, v) in keys {
+        if let Some(rel) = v.as_str() {
+            let p = ver_dir.join(clean_manifest_rel_path(rel));
+            if p.is_file() && is_supported_raster_ext(&p) {
+                return Some(p.to_string_lossy().to_string());
+            }
+        }
+    }
+    None
+}
+
+fn resolve_manifest_icon(ver_dir: &Path, json: &serde_json::Value) -> Option<String> {
+    if let Some(v) = json.get("icons")
+        && let Some(p) = resolve_icon_from_value(ver_dir, v)
+    {
+        return Some(p);
+    }
+    for key in ["action", "browser_action", "page_action"] {
+        if let Some(v) = json.get(key).and_then(|a| a.get("default_icon"))
+            && let Some(p) = resolve_icon_from_value(ver_dir, v)
+        {
+            return Some(p);
+        }
+    }
+    for fallback in [
+        "icon.png",
+        "icon128.png",
+        "icon48.png",
+        "icons\\icon.png",
+        "images\\icon.png",
+        "img\\icon.png",
+    ] {
+        let p = ver_dir.join(fallback);
+        if p.is_file() {
+            return Some(p.to_string_lossy().to_string());
+        }
+    }
+    None
+}
+
+fn version_sort_key(path: &Path) -> Vec<u32> {
+    path.file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("")
+        .split(['.', '_', '-'])
+        .map(|seg| seg.parse::<u32>().unwrap_or(0))
+        .collect()
 }
 
 pub fn list_browser_extensions() -> Vec<BrowserExtItem> {
@@ -838,7 +973,7 @@ pub fn list_browser_extensions() -> Vec<BrowserExtItem> {
                     .map(|e| e.path())
                     .filter(|p| p.is_dir())
                     .collect();
-                ver_dirs.sort();
+                ver_dirs.sort_by_key(|p| version_sort_key(p));
                 let Some(ver_dir) = ver_dirs.pop() else {
                     continue;
                 };
@@ -846,7 +981,8 @@ pub fn list_browser_extensions() -> Vec<BrowserExtItem> {
                 let Ok(bytes) = std::fs::read(&manifest) else {
                     continue;
                 };
-                let Ok(json) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+                let clean_manifest = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(&bytes);
+                let Ok(json) = serde_json::from_slice::<serde_json::Value>(clean_manifest) else {
                     continue;
                 };
                 let mut name = read_manifest_field(&json, "name", &ver_dir);
@@ -859,17 +995,7 @@ pub fn list_browser_extensions() -> Vec<BrowserExtItem> {
                     .unwrap_or("")
                     .to_string();
                 let desc = read_manifest_field(&json, "description", &ver_dir);
-                let icon_path = json.get("icons").and_then(|v| v.as_object()).and_then(|m| {
-                    for k in ["48", "32", "64", "128", "16"] {
-                        if let Some(rel) = m.get(k).and_then(|v| v.as_str()) {
-                            let p = ver_dir.join(rel.replace('/', "\\"));
-                            if p.is_file() {
-                                return Some(p.to_string_lossy().to_string());
-                            }
-                        }
-                    }
-                    None
-                });
+                let icon_path = resolve_manifest_icon(&ver_dir, &json);
                 out.push(BrowserExtItem {
                     browser: browser.to_string(),
                     id,
@@ -1005,5 +1131,15 @@ mod tests {
         for it in &items {
             assert!(!it.name.is_empty());
         }
+    }
+
+    #[test]
+    fn clean_manifest_rel_path_strips_leading_slashes() {
+        assert_eq!(
+            clean_manifest_rel_path("/img/icon128.png"),
+            r"img\icon128.png"
+        );
+        assert_eq!(clean_manifest_rel_path("./icons/48.png"), r"icons\48.png");
+        assert_eq!(clean_manifest_rel_path(r"\a\b.png"), r"a\b.png");
     }
 }

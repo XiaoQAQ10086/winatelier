@@ -590,7 +590,7 @@ unsafe fn show_menu(hwnd: HWND) {
             return;
         }
         let open = wide("打开 WinAtelier");
-        let trim = wide("整理内存");
+        let trim = wide("清理内存");
         let power_title = wide("电源计划");
         let quit = wide("退出 WinAtelier");
 

@@ -1,20 +1,59 @@
-# WinAtelier 完整交接文档（v68-rc · 系统管理全 8 页「卸载」与服务/驱动分离 + 全站淡蓝悬停 + 关闭按钮边距 + 遮挡休眠/后台进程采样/图标缓存上限 + 纯用户态 CPUID/NVML/PCIe/SMBIOS/NVMe 硬件深度探测）
+# WinAtelier 完整交接文档（v70-rc · 电源计划单行防换行选择器 + 自定义名称导出/确认弹窗/非覆盖新建导入/修复同机误跳过/去句号 + 托盘改名「清理内存」+ 系统调优全异步防阻塞 + 首个 GitHub Preview 预览包发布）
 
 > **接力第一句话**：动手前请通读仓库根目录 [AGENTS.md](../AGENTS.md)、本文、[UI-规范与设计检查清单.md](UI-规范与设计检查清单.md)、[ROADMAP-v2.0.md](ROADMAP-v2.0.md)，以及历史附录 [v46-rc 工作台去 M 标识/卸载详情/系统清理重排](v46-rc-交接附录-工作台改名与卸载详情及系统清理重排.md)、[v45-rc 规则中心高级规则分组/说明/预览](v45-rc-交接附录-高级规则分组帮助说明与预览.md)、[v44-rc 回退 v43 分组恢复 v42 排版](v44-rc-交接附录-回退v43分组恢复v42排版.md)、[v42-rc 高级调优分段标签修复](v42-rc-交接附录-高级调优分段标签截断修复.md)、[v41-rc 右侧详情溢出与文案精简](v41-rc-交接附录-右侧详情溢出与文案精简.md)、[v40-rc 能效模式探测修正](v40-rc-交接附录-能效模式探测修正.md)、[v39-rc 能效模式与后台进程修复](v39-rc-交接附录-能效模式与后台进程修复.md)、[v35-rc 修复清单与验收](v35-rc-交接附录-修复清单与验收.md) 与 [M3-系统调优-实现与验收.md](M3-系统调优-实现与验收.md)。
 
-- **文档更新时间**：2026-12-27 11:00（Asia/Shanghai）
+- **文档更新时间**：2026-12-27 11:35（Asia/Shanghai）
 - **项目根目录**：`D:\AI Work\WinAtelier`
 - **仓库级永久规范**：`D:\AI Work\WinAtelier\AGENTS.md`（已建立，供后续所有 Agent/模型自动加载遵守）
 - **镜像交接文档**：`D:\AI Work\ProcessLasso\WinAtelier-交接文档.md`（与本文件逐字节同步）
 - **GitHub 仓库**：<https://github.com/XiaoQAQ10086/winatelier>
 - **当前版本与状态**：
-  - **`v68-rc`（全量 GPUI · Apple macOS 风格版）已构建、验证并部署到 `dist\WinAtelier-Portable\winatelier.exe`**（2026-12-27 11:00 覆盖：`23,136,768` 字节、SHA-256 `CA9B94CFEA27C8C3C78A6280274EA4C75F71A08A92340020C5E95A2D3E73C131`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，静态 CRT `VCRUNTIME140.dll=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
+  - **`v70-rc`（全量 GPUI · Apple macOS 风格版 · Preview 预览版）已构建、验证、部署至 `dist\WinAtelier-Portable\winatelier.exe`，并已打包 `dist\WinAtelier-v70-rc-Preview-x64.zip` 推送至 GitHub Pre-release**（`23,845,888` 字节、SHA-256 `2DD9A697B67DC47C46FC5E156502971EDCD1CEDEAA55E2D20C714B965EB4EC28`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，静态 CRT `VCRUNTIME140.dll=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
   - **工具链**：Rustup `1.29.4`、Rust Nightly **`rustc 1.103.0-nightly (6f5af70d5 2026-12-25)`** / `cargo 1.103.0-nightly (09f5d233d 2026-12-22)` / `clippy 0.1.103` / `rustfmt 1.13.0-nightly`。
   - **侧边栏结构**：4 组完美对称 `3 / 3 / 3 / 3`——`性能调度`（进程管理 / 内存整理 / 规则中心）、`清理与管理`（卸载与清理 / 系统管理 / WebView2在线下载与精简）、`系统调优`（系统调优 / 电源计划 / 备份与还原）、`系统与设置`（硬件概览 / 日志 / 设置）。
 
 ---
 
-## 0. 最新进展：v68-rc 系统管理全 8 页「卸载」与服务/驱动分离 + 全站淡蓝悬停 + 关闭按钮边距 + 选项 C（遮挡休眠/后台采样/图标上限 + CPUID/NVML/PCIe/SMBIOS/NVMe 硬件深度探测）（2026-12-27 11:00）
+## 0. 最新进展：v70-rc 电源计划选择器防换行与共享导入导出重构 + 去句号 + 托盘改名「清理内存」+ 系统调优全异步防阻塞 + 首个 GitHub Preview 预览包（2026-12-27 11:35）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,845,888 字节**，SHA-256 `2DD9A697B67DC47C46FC5E156502971EDCD1CEDEAA55E2D20C714B965EB4EC28`（`EXE_MATCH=True`）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v70-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **192/192 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与新增电源去句号/重名去重单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 电源计划选择器防换行重构（`pages/power.rs`）**：
+  - AC/DC 枚举触发按钮强制 `.whitespace_nowrap().truncate()` 与 `.flex_shrink_0()` 箭头，消除窄列内双行裁切；
+  - 展开后的下拉选项改为在对应电源计划行下方以**全宽面板**展示（附 `{计划名} · AC/DC` 标题与收起按钮），每项选项强制单行 `.whitespace_nowrap().truncate()` 展示，长中文选项完整一行显示不再换行；同步优化右侧滚动区 `pr(px(16.))` 内边距。
+- **2 电源计划导出/导入全面升级与修复同机误报「跳过 8 项」（`wa-feature-powersettings/src/service.rs` + `pages/power.rs` + `main.rs`）**：
+  - **修复同机导出再导入误报「跳过 8 项本机不支持的硬件参数」**：原导出会把 `SettingKind::Unsupported` 只读项及 Windows 哨兵值写入文件，导入时又先于相等性判断直接计入 `skipped`；现导出阶段自动过滤只读/无效哨兵项，导入阶段优先跳过已相等项（`cur == Some(val)`），本机导出再导入实现 **0 误跳过**；
+  - **导出支持自定义配置名称**：点击「导出配置」弹出模态框预设当前活动计划名并允许自由命名，再于后台线程弹出保存对话框（遵守 `AGENTS.md` 线程红线）；
+  - **导入先预览确认 + 永不覆盖原有系统默认计划**：新增 `PowerService::preview_portable_config`，导入前弹出确认弹窗展示配置名称、原始基础计划、参数条数与导出时间，经用户点击「确认应用该电源计划」后**自动克隆新建独立电源计划并激活**（自动重名去重如 `平衡 (导入)`），绝不覆盖或破坏系统原有的平衡 / 高性能 / 节能计划。
+- **3 电源计划全面去除尾部句号（`wa-feature-powersettings/src/service.rs` + `model.rs`）**：
+  - 新增 `clean_power_text` 清洗 Windows API 返回的电源计划名、子组名、设置名、说明与枚举选项名尾部 `。`，并在 `PossibleValue::display_label()` 双重兜底。
+- **4 托盘右键改名「清理内存」并统一走内存整理页面勾选策略（`wa-win/src/tray.rs` + `pages/memory.rs` + `main.rs`）**：
+  - 托盘右键菜单由「整理内存」更名为「清理内存」，点击后按「内存整理」页面勾选的清理区域执行相同内核清理流程；同步清理快捷搜索中已下线的「游戏快清」残留项。
+- **5 系统调优与核心路径审计加固（`pages/tweaks.rs` + `wa-feature-tweak/src/lib.rs`）**：
+  - 将核心调优 `apply_core_tweak` 与扩展调优 `apply_ext_tweak` 迁入 `cx.background_executor()` 后台线程并由 `tweaks.busy` 互斥，杜绝执行 `reg.exe` / `netsh` / 外壳刷新时短暂卡顿 UI 或并发写日志；移除 `wa-feature-tweak/src/lib.rs` 中失败回滚分支的 `.unwrap()` 改为安全 `if let Some`。
+
+---
+
+## 0.0 历史进展：v69-rc 处理器 PDH 实时动态频率与移除失真电压 + 内存页/服务页精简 + 浏览器扩展图标完整加载与居中缩放 + 浅色主题系统图标对比度自适应（2026-12-27 11:20）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,729,664 字节**，SHA-256 `01F920C5A1E490EBCF31E92F50E68A42073B31907B0AB360166A7E93CF74F3F9`（`EXE_MATCH=True`）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v69-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **191/191 全通过（0 失败，1 ignored，含 `arch_guard` 5/5、PDH 实时频率单测、扩展图标路径清洗单测、单色图标主题自适应单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 处理器实时频率动态刷新 + 移除失真静态电压（`wa-win/src/hardware_native.rs` + `pages/hardware.rs`）**：
+  - **根因**：现代 Intel HWP / AMD CPPC 下 `CallNtPowerInformation(ProcessorInformation)` 仅返回静止的 ACPI 标称主频；SMBIOS Type 4 / WMI `CurrentVoltage` 为开机 POST 静态固件字节（常误报且不随负载变化）。
+  - **修复**：在 `hardware_native.rs` 新增持久化 `PdhCpuSampler`（动态加载系统自带 `pdh.dll`，调用 `PdhAddEnglishCounterW("\\Processor Information(*)\\% Processor Performance")` + `PDH_FMT_DOUBLE | PDH_FMT_NOCAP100`），与每核标称基频相乘得出与任务管理器一致的真实 APERF/MPERF 动态睿频（每 1.2s 后台刷新，首次初始化预采样 80ms 即可立即出数）；处理器详情页移除失真的「参考电压」卡片并替换为实时联动的「实时峰值频率」。
+- **2 移除内存整理右上角「游戏清备用」按钮（`pages/memory.rs`）**：
+  - 删除标题区右侧的「游戏清备用」按钮，保留「立即清理内存」主按钮与预设栏（`游戏防卡顿` / `日常均衡` / `深度释放` / `自定义`）。
+- **3 移除系统服务行内「启动/停止」按钮（`m2/managers.rs`）**：
+  - 删除 `SysView::Services` 行内独立的「启动/停止」按钮，与其余系统管理页签保持统一的 `[打开文件位置]` `[打开注册表条目]` `[胶囊开关]` `[卸载]` 4 列对齐（右键菜单仍保留启动/停止服务入口）。
+- **4 浏览器扩展图标完整加载与防裁切缩放（`wa-feature-uninstall/src/managers.rs` + `wa-ui/src/icons.rs` + `wa-ui/src/m2/mod.rs` + `wa-ui/src/m2/managers.rs` + `wa-ui/Cargo.toml`）**：
+  - 修复 `manifest.json` 中前导 `/` 或 `./` 图标路径（如 `"/img/icon128.png"`）导致 `Path::join` 丢失扩展根目录而加载失败的问题；补齐任意尺寸 `icons` 键、`action.default_icon` / `browser_action.default_icon`（支持字符串或映射）及常见文件名兜底，并按数字版本号排序目录与剥离 UTF-8 BOM；
+  - `wa-ui` 启用 `image` 的 `png` / `jpeg` / `webp` 解码器，通过 `image::load_from_memory` 自动识别真实图片格式；
+  - 新增 `rgba_to_themed_icon_image` 使用 `Lanczos3` 将高分辨率/非正方形图标等比缩放到 48×48 透明正方形画布居中，并移除 `software_icon_tile` 内层 `img` 上的 `.rounded(px(5.))` 裁切、显式挂载 `.object_fit(ObjectFit::Contain)`，彻底解决图标边角被截断与缩略模糊。
+- **5 浅色主题系统程序图标对比度自适应（`wa-ui/src/icons.rs` + `wa-ui/src/m2/mod.rs` + `wa-ui/src/process_model.rs` + `wa-ui/src/m2/managers.rs` + `wa-win/src/appx.rs`）**：
+  - 新增 `adapt_icon_rgba_for_theme`：自动检测纯白单色系统图标（可见像素 ≥78% 高亮度低饱和度）并在浅色主题下平滑重绘为深岩灰（`#1E293B`，保留完整抗锯齿透明度），深色主题下反向提亮纯黑单色图标，彩色软件图标保持原色不动；
+  - `EXE_ICON_CACHE`、`APP_ICONS`、`PNG_ICONS` 全部以主题明暗纳入缓存键，切换明暗主题即时生效，同时覆盖进程管理、程序卸载与系统管理全部 8 个页签；浅色主题下 `software_icon_tile` 补充柔和细边框提升图标轮廓清晰度；`appx.rs::resolve_scaled_asset` 补充 `lightunplated` 资源兜底。
+
+---
+
+## 0.0 历史进展：v68-rc 系统管理全 8 页「卸载」与服务/驱动分离 + 全站淡蓝悬停 + 关闭按钮边距 + 选项 C（遮挡休眠/后台采样/图标上限 + CPUID/NVML/PCIe/SMBIOS/NVMe 硬件深度探测）（2026-12-27 11:00）
 
 - **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,136,768 字节**，SHA-256 `CA9B94CFEA27C8C3C78A6280274EA4C75F71A08A92340020C5E95A2D3E73C131`（`EXE_MATCH=True`）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v68-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **189/189 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与新增 `native_cpuid_and_smbios_smoke` 实机探测单测）**、`cargo build --release --offline --bin winatelier` PASS。
 - **1 系统管理全部 8 页垃圾桶按钮统一补齐「卸载」文字（`m2/managers.rs`）**：

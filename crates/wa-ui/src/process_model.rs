@@ -9,7 +9,7 @@ use gpui_kit::RenderImage;
 use wa_core::{ProcessKey, ProcessRow};
 
 use crate::i18n::{self, tr};
-use crate::icons::rgba_to_render_image;
+use crate::icons::rgba_to_themed_icon_image;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SortCol {
@@ -351,9 +351,10 @@ pub fn format_disk_rate(bps: u64) -> String {
     }
 }
 
+type ExeIconCache = HashMap<(String, bool), Option<Arc<RenderImage>>>;
+
 thread_local! {
-    static EXE_ICON_CACHE: RefCell<HashMap<String, Option<Arc<RenderImage>>>> =
-        RefCell::new(HashMap::new());
+    static EXE_ICON_CACHE: RefCell<ExeIconCache> = RefCell::new(HashMap::new());
 }
 
 const MAX_EXE_ICON_CACHE: usize = 256;
@@ -364,7 +365,8 @@ pub fn cached_exe_icon(path: &str, _size: u32) -> Option<Arc<RenderImage>> {
     if path.is_empty() {
         return None;
     }
-    let key = path.to_ascii_lowercase();
+    let dark = crate::theme::pal().dark;
+    let key = (path.to_ascii_lowercase(), dark);
     EXE_ICON_CACHE.with(|c| {
         let mut map = c.borrow_mut();
         if let Some(cached) = map.get(&key) {
@@ -374,7 +376,7 @@ pub fn cached_exe_icon(path: &str, _size: u32) -> Option<Arc<RenderImage>> {
             map.clear();
         }
         let img = wa_app::extract_process_icon_rgba(path)
-            .and_then(|(w, h, rgba)| rgba_to_render_image(w, h, rgba));
+            .and_then(|(w, h, rgba)| rgba_to_themed_icon_image(w, h, rgba, 32, dark));
         map.insert(key, img.clone());
         img
     })
