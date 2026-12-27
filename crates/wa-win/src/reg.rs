@@ -867,6 +867,59 @@ pub fn move_value(
     key.delete_value(old_name)
 }
 
+/// Non-destructive check: returns `true` only if the current process can open
+/// `subkey` and every nested subkey with `DELETE | KEY_READ` access. Used by
+/// the registry cleaner to skip TrustedInstaller / ACL-protected Windows keys
+/// at scan time instead of failing with `ERROR_ACCESS_DENIED` (5) during cleanup.
+pub fn can_delete_key_tree(root: RegRoot, subkey: &str, view: RegView) -> bool {
+    const ACCESS_DELETE: u32 = 0x0001_0000;
+    fn check_tree(parent: HKEY, name: &str, view: RegView, depth: usize) -> bool {
+        if depth > 16 {
+            return false;
+        }
+        let wname = wide(name);
+        let mut handle: HKEY = ptr::null_mut();
+        // SAFETY: valid parent HKEY and NUL-terminated UTF-16 subkey name.
+        let rc = unsafe {
+            RegOpenKeyExW(
+                parent,
+                wname.as_ptr(),
+                0,
+                KEY_READ | ACCESS_DELETE | view.wow(),
+                &mut handle,
+            )
+        };
+        if rc != ERROR_SUCCESS {
+            return false;
+        }
+        let key = RegKey { handle, view };
+        let Ok(subs) = key.enum_subkeys() else {
+            return false;
+        };
+        for sub in subs {
+            if !check_tree(handle, &sub, view, depth + 1) {
+                return false;
+            }
+        }
+        true
+    }
+    let trimmed = subkey.trim_matches('\\');
+    if trimmed.is_empty() {
+        return false;
+    }
+    check_tree(root.raw(), trimmed, view, 0)
+}
+
+/// Non-destructive check: returns `true` only if the current process can open
+/// `subkey` with `KEY_SET_VALUE` access (required to delete or modify a value).
+pub fn can_write_value(root: RegRoot, subkey: &str, view: RegView) -> bool {
+    let trimmed = subkey.trim_matches('\\');
+    if trimmed.is_empty() {
+        return false;
+    }
+    open_raw(root, trimmed, view, KEY_SET_VALUE).is_ok()
+}
+
 /// Delete a key and its whole subtree (missing key is success).
 pub fn delete_key_tree(root: RegRoot, subkey: &str, view: RegView) -> Result<(), WinError> {
     let trimmed = subkey.trim_matches('\\');

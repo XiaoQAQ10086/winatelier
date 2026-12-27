@@ -31,8 +31,10 @@ use wa_app::power::{
 
 use crate::i18n::tr;
 use crate::icons::{Glyph, icon, sliding_segmented_toned};
-use crate::theme::{hex, pal, with_alpha};
-use crate::widgets::{action_button, card, divider, inset_card, pill, small_button};
+use crate::theme::{pal, with_alpha};
+use crate::widgets::{
+    action_button, card, divider, inset_card, pill, small_button, uniform_list_with_scrollbar,
+};
 use crate::{GAP, SIDEBAR_W, WinAtelierApp};
 
 #[derive(Clone, Debug)]
@@ -457,34 +459,44 @@ impl WinAtelierApp {
                                     let Some(snap) = this.power.snap.clone() else {
                                         return;
                                     };
-                                    let Some(path_str) = wa_app::save_file_dialog(
-                                        "导出 WinAtelier 电源配置（可发送给其他用户导入）",
-                                        "WinAtelier-电源配置.json",
-                                    ) else {
-                                        return;
-                                    };
                                     let pending = this.power.pending.clone();
                                     let hidden_p = this.power.hidden_pending.clone();
                                     let data_dir = this.ctx.data_dir().to_path_buf();
                                     this.power.busy = true;
                                     cx.notify();
                                     cx.spawn(async move |this, cx| {
-                                        let pbuf = std::path::PathBuf::from(&path_str);
                                         let res = cx
                                             .background_executor()
                                             .spawn(async move {
-                                                PowerService::new(&data_dir).export_portable_config(
-                                                    &snap, &pending, &hidden_p, &pbuf,
-                                                )
+                                                let Some(path_str) =
+                                                    wa_app::save_file_dialog_filtered(
+                                                        "导出 WinAtelier 电源配置（可发送给其他用户导入）",
+                                                        "WinAtelier-电源配置.json",
+                                                        &[
+                                                            ("WinAtelier 电源配置 (*.json)", "*.json"),
+                                                            ("所有文件 (*.*)", "*.*"),
+                                                        ],
+                                                        "json",
+                                                    )
+                                                else {
+                                                    return Ok(None);
+                                                };
+                                                let pbuf = std::path::PathBuf::from(&path_str);
+                                                let n = PowerService::new(&data_dir)
+                                                    .export_portable_config(
+                                                        &snap, &pending, &hidden_p, &pbuf,
+                                                    )?;
+                                                Ok::<_, String>(Some((n, path_str)))
                                             })
                                             .await;
                                         let _ = this.update(cx, |app, cx| {
                                             app.power.busy = false;
                                             match res {
-                                                Ok(n) => app.set_notice(
+                                                Ok(Some((n, path_str))) => app.set_notice(
                                                     true,
                                                     format!("已导出电源配置（共 {n} 项参数）至 {path_str}"),
                                                 ),
+                                                Ok(None) => {}
                                                 Err(err) => app.set_notice(false, err),
                                             }
                                             cx.notify();
@@ -507,11 +519,6 @@ impl WinAtelierApp {
                                     let Some(snap) = this.power.snap.clone() else {
                                         return;
                                     };
-                                    let Some(path_str) = wa_app::pick_file_dialog(
-                                        "选择电源配置文件（WinAtelier JSON / XML）",
-                                    ) else {
-                                        return;
-                                    };
                                     let data_dir = this.ctx.data_dir().to_path_buf();
                                     this.power.busy = true;
                                     cx.notify();
@@ -519,22 +526,38 @@ impl WinAtelierApp {
                                         let res = cx
                                             .background_executor()
                                             .spawn(async move {
+                                                let Some(path_str) =
+                                                    wa_app::pick_file_dialog_filtered(
+                                                        "选择电源配置文件（WinAtelier JSON / XML）",
+                                                        &[
+                                                            (
+                                                                "电源配置文件 (*.json;*.xml)",
+                                                                "*.json;*.xml",
+                                                            ),
+                                                            ("所有文件 (*.*)", "*.*"),
+                                                        ],
+                                                    )
+                                                else {
+                                                    return Ok(None);
+                                                };
                                                 let text = std::fs::read_to_string(&path_str)
                                                     .map_err(|e| format!("读取配置文件失败：{e}"))?;
                                                 PowerService::new(&data_dir)
                                                     .import_portable_config(&snap, &text)
+                                                    .map(Some)
                                             })
                                             .await;
                                         let _ = this.update(cx, |app, cx| {
                                             app.power.busy = false;
                                             match res {
-                                                Ok(rep) => {
+                                                Ok(Some(rep)) => {
                                                     app.power.pending.clear();
                                                     app.power.hidden_pending.clear();
                                                     app.power.invalid.clear();
                                                     app.set_notice(true, rep.message);
                                                     app.load_power_snapshot(cx);
                                                 }
+                                                Ok(None) => {}
                                                 Err(err) => app.set_notice(false, err),
                                             }
                                             cx.notify();
@@ -679,7 +702,8 @@ impl WinAtelierApp {
             let table_hdr = div()
                 .w_full()
                 .h(px(34.))
-                .px(px(12.))
+                .pl(px(12.))
+                .pr(px(20.))
                 .gap(px(10.))
                 .flex()
                 .flex_row()
@@ -723,7 +747,7 @@ impl WinAtelierApp {
                 count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = if p.dark { p.surface_2 } else { hex(0xf4f4f8) };
+                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
                     let mut out = Vec::with_capacity(range.len());
                     for row_i in range {
                         let el: AnyElement = match &rows_arc[row_i] {
@@ -739,7 +763,8 @@ impl WinAtelierApp {
                                     .id(ElementId::Name(format!("pwr-sg-{row_i}").into()))
                                     .w_full()
                                     .h(px(34.))
-                                    .px(px(12.))
+                                    .pl(px(12.))
+                                    .pr(px(20.))
                                     .gap(px(8.))
                                     .flex()
                                     .flex_row()
@@ -787,7 +812,7 @@ impl WinAtelierApp {
                                     .w_full()
                                     .h(px(34.))
                                     .pl(px(26.))
-                                    .pr(px(12.))
+                                    .pr(px(20.))
                                     .gap(px(10.))
                                     .flex()
                                     .flex_row()
@@ -904,7 +929,7 @@ impl WinAtelierApp {
                 .child(divider())
                 .child(table_hdr)
                 .child(divider())
-                .child(div().flex_1().min_h_0().w_full().child(list))
+                .child(uniform_list_with_scrollbar("wa-power-sb", list, &pw.scroll))
         } else {
             card()
                 .flex_1()
@@ -921,7 +946,11 @@ impl WinAtelierApp {
         let right_panel = self.render_power_right_panel(right_w, cx);
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .flex()
             .flex_col()
             .gap(px(GAP))
@@ -930,7 +959,9 @@ impl WinAtelierApp {
                 div()
                     .flex_1()
                     .min_h_0()
+                    .min_w_0()
                     .w_full()
+                    .overflow_hidden()
                     .flex()
                     .flex_row()
                     .gap(px(GAP))
@@ -1109,7 +1140,8 @@ impl WinAtelierApp {
                                 let sel = cur == Some(pv.index);
                                 let val_idx = pv.index;
                                 let s_clone = s.clone();
-                                let hover_bg = if p.dark { p.surface_2 } else { hex(0xf4f4f8) };
+                                let hover_bg =
+                                    with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
                                 menu = menu.child(
                                     div()
                                         .id(ElementId::Name(format!("pko-{si}-{ch:?}-{vi}").into()))

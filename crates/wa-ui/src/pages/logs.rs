@@ -106,8 +106,8 @@ impl WinAtelierApp {
                             .text_size(px(12.5))
                             .text_color(p.muted)
                             .child(tr(
-                                "自动记录本次与上次使用会话（环境/版本、用户动作、引擎动作、警告/错误与 PANIC）。本次写入 data\\logs\\current，启动新会话时上次自动轮换到 data\\logs\\previous；此处自动更新",
-                                "Records the current and previous usage sessions. Updates automatically",
+                                "记录当前与上次会话的运行日志，保存于 data\\logs\\current 与 data\\logs\\previous",
+                                "Records current and previous session logs under data\\logs\\current and previous",
                             )),
                     ),
             )
@@ -272,15 +272,21 @@ impl WinAtelierApp {
                 );
             }
             div()
-                .size_full()
+                .flex_1()
+                .min_h_0()
+                .min_w_0()
+                .w_full()
                 .overflow_y_scrollbar()
-                .pr(px(16.))
-                .child(col)
+                .child(col.pr(px(16.)))
                 .into_any_element()
         };
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .flex()
             .flex_col()
             .gap(px(GAP))
@@ -290,9 +296,12 @@ impl WinAtelierApp {
                 card()
                     .flex_1()
                     .min_h_0()
+                    .min_w_0()
                     .w_full()
                     .p(px(4.))
                     .overflow_hidden()
+                    .flex()
+                    .flex_col()
                     .child(body),
             )
     }

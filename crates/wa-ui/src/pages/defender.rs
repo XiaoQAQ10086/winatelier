@@ -122,13 +122,9 @@ impl WinAtelierApp {
                             );
                             (ok, format!("阶段 1：{}", stage_label(m.stage)))
                         }),
-                        2 => svc.execute_stage2(&|_| {}).map(|m| {
+                        _ => svc.execute_stage2(&|_| {}).map(|m| {
                             let ok = m.stage == RemovalStage::Completed;
                             (ok, format!("阶段 2：{}", stage_label(m.stage)))
-                        }),
-                        _ => svc.restore_removal(&|_| {}).map(|m| {
-                            let ok = m.stage == RemovalStage::Restored;
-                            (ok, format!("Defender 还原：{}", stage_label(m.stage)))
                         }),
                     };
                     (r, svc.overview())
@@ -321,17 +317,15 @@ impl WinAtelierApp {
                                     .text_size(px(15.))
                                     .font_semibold()
                                     .text_color(p.fg)
-                                    .child(tr("Windows Defender 实时状态", "Windows Defender Live Status")),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(12.5))
-                                    .text_color(p.muted)
                                     .child(tr(
-                                        "通过 SCM 服务管理器与 WMI 实时读取；所有高危操作均有备份与还原清单",
-                                        "Read live from SCM and WMI; high-risk steps keep backup manifests",
+                                        "Windows Defender 实时状态",
+                                        "Windows Defender Live Status",
                                     )),
-                            ),
+                            )
+                            .child(div().text_size(px(12.5)).text_color(p.muted).child(tr(
+                                "通过 SCM 服务管理器与 WMI 实时读取本机防护状态",
+                                "Read live from SCM and WMI",
+                            ))),
                     )
                     .child(
                         div()
@@ -381,7 +375,7 @@ impl WinAtelierApp {
                                     .text_size(px(15.))
                                     .font_semibold()
                                     .text_color(p.danger)
-                                    .child(tr("彻底移除 / 还原 Defender（高危）", "Remove / Restore Defender (High Risk)")),
+                                    .child(tr("彻底卸载 Defender（高危）", "Remove Defender (High Risk)")),
                             )
                             .child(pill(tr("高危", "High Risk"), p.danger, with_alpha(p.danger, 0.14))),
                     ),
@@ -391,8 +385,8 @@ impl WinAtelierApp {
                     .text_size(px(12.5))
                     .text_color(p.body)
                     .child(tr(
-                        "仅在确认已关闭「篡改保护」且明确知晓失去系统内置防病毒风险时使用。执行前自动备份注册表与服务状态，支持一键还原",
-                        "Requires Tamper Protection OFF. Backs up registry/services before changes and supports one-click restore",
+                        "仅在确认已关闭「篡改保护」且明确知晓失去系统内置防病毒风险时使用。Defender 卸载属于不可逆操作，不提供还原功能",
+                        "Requires Tamper Protection OFF. Removing Defender is irreversible and does not provide restore",
                     )),
             );
 
@@ -464,13 +458,7 @@ impl WinAtelierApp {
                     } else {
                         p.warn
                     },
-                ))
-                .child(
-                    div()
-                        .text_size(px(12.))
-                        .text_color(p.muted)
-                        .child(format!("备份目录：{}", rem.backup_dir)),
-                );
+                ));
             let failed_steps: Vec<_> = rem
                 .steps
                 .iter()
@@ -589,7 +577,6 @@ impl WinAtelierApp {
         }
 
         let can_s2 = d.removal.as_ref().is_some_and(|r| r.can_run_stage2);
-        let can_restore = d.removal.as_ref().is_some_and(|r| r.can_restore);
         removal_card = removal_card.child(divider()).child(
             div()
                 .w_full()
@@ -599,7 +586,7 @@ impl WinAtelierApp {
                 .gap(px(8.))
                 .child(danger_button(
                     "def-arm-rem",
-                    tr("运行预检并准备移除…", "Run Preflight & Arm Removal…"),
+                    tr("运行预检并准备卸载…", "Run Preflight & Arm Removal…"),
                     None,
                     (!d.busy).then(|| {
                         let entity = cx.entity();
@@ -614,30 +601,13 @@ impl WinAtelierApp {
                 .when(can_s2, |el| {
                     el.child(danger_button(
                         "def-exec-s2",
-                        tr("继续阶段 2 移除", "Continue Stage 2"),
+                        tr("继续阶段 2 卸载", "Continue Stage 2"),
                         None,
                         (!d.busy).then(|| {
                             let entity = cx.entity();
                             move |_w: &mut Window, cx: &mut App| {
                                 entity.update(cx, |this, cx| {
                                     this.run_defender_removal_stage(2, cx);
-                                    cx.notify();
-                                });
-                            }
-                        }),
-                    ))
-                })
-                .when(can_restore, |el| {
-                    el.child(action_button(
-                        "def-restore",
-                        tr("一键还原 Defender", "Restore Defender"),
-                        Some(Glyph::Undo),
-                        true,
-                        (!d.busy).then(|| {
-                            let entity = cx.entity();
-                            move |_w: &mut Window, cx: &mut App| {
-                                entity.update(cx, |this, cx| {
-                                    this.run_defender_removal_stage(3, cx);
                                     cx.notify();
                                 });
                             }

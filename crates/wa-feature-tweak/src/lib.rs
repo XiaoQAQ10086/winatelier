@@ -499,6 +499,8 @@ impl TweakService {
         journal.records[index].restored = true;
         journal.records[index].restored_at = Some(wa_win::local_time_string());
         self.save_journal(&journal)?;
+        wa_win::shell::notify_tray_settings();
+        wa_win::shell::refresh_icon_cache();
         let msg = format!(
             "已按原值还原记录 #{}「{}」的 {count} 个注册表值",
             record.seq, record.title
@@ -537,6 +539,15 @@ impl TweakService {
                     if wa_win::reg::read_value(root, &snap.subkey, &snap.name, VIEW).is_some() {
                         return Err("删除新增值后回读仍存在".to_string());
                     }
+                    // For HKCU CLSID overrides (such as Win11 Classic Context Menu),
+                    // Windows checks key existence rather than just the default value,
+                    // so prune the empty created InprocServer32 & parent CLSID keys.
+                    let lower_sub = snap.subkey.to_lowercase();
+                    if root == RegRoot::CurrentUser
+                        && lower_sub.starts_with(r"software\classes\clsid\{")
+                    {
+                        prune_empty_clsid_chain(root, &snap.subkey, VIEW);
+                    }
                 }
                 Ok(())
             })();
@@ -548,6 +559,31 @@ impl TweakService {
             Ok(())
         } else {
             Err(errors.join("；"))
+        }
+    }
+}
+
+/// Remove an empty `Software\Classes\CLSID\{guid}\InprocServer32` key and its
+/// empty `{guid}` parent key after deleting a newly-added value on rollback.
+fn prune_empty_clsid_chain(root: RegRoot, subkey: &str, view: RegView) {
+    let mut cur = subkey.trim_matches('\\').to_string();
+    for _ in 0..3 {
+        if cur.eq_ignore_ascii_case(r"software\classes\clsid")
+            || !cur.to_lowercase().starts_with(r"software\classes\clsid\{")
+        {
+            break;
+        }
+        let is_empty = RegKey::open_read(root, &cur, view).ok().is_some_and(|k| {
+            k.enum_subkeys().map(|s| s.is_empty()).unwrap_or(false)
+                && k.enum_values().map(|v| v.is_empty()).unwrap_or(false)
+        });
+        if !is_empty {
+            break;
+        }
+        let _ = wa_win::reg::delete_key_tree(root, &cur, view);
+        match cur.rsplit_once('\\') {
+            Some((parent, _)) => cur = parent.to_string(),
+            None => break,
         }
     }
 }

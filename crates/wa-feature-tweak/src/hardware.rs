@@ -20,14 +20,26 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 pub struct CpuDetail {
     pub name: String,
     pub brand: String,
+    pub vendor: String,
+    pub family: u32,
+    pub model: u32,
+    pub stepping: u32,
     pub cores: u32,
     pub threads: u32,
+    pub current_mhz: u32,
+    pub core_freqs_mhz: Vec<u32>,
     pub max_clock_mhz: u32,
     pub ext_clock_mhz: u32,
     pub voltage_v: f32,
     pub l1_kb: u32,
+    pub l1d_kb: u32,
+    pub l1i_kb: u32,
     pub l2_kb: u32,
     pub l3_kb: u32,
+    pub l1d_ways: u32,
+    pub l2_ways: u32,
+    pub l3_ways: u32,
+    pub instructions: Vec<String>,
     pub socket: String,
     pub caption: String,
     pub processor_id: String,
@@ -94,6 +106,20 @@ pub struct GpuDetail {
     pub refresh_hz: u32,
     pub bits_per_pixel: u32,
     pub status: String,
+    pub pcie_link: String,
+    pub cuda_cc: String,
+    pub graphics_clock_mhz: u32,
+    pub max_graphics_clock_mhz: u32,
+    pub mem_clock_mhz: u32,
+    pub max_mem_clock_mhz: u32,
+    pub temp_c: Option<u32>,
+    pub fan_pct: Option<u32>,
+    pub power_w: Option<f32>,
+    pub power_limit_w: Option<f32>,
+    pub gpu_util_pct: Option<u32>,
+    pub mem_util_pct: Option<u32>,
+    pub vram_used_mb: u64,
+    pub vram_total_mb: u64,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -130,7 +156,12 @@ pub struct DiskDetail {
     pub partitions: String,
     pub temp_c: Option<u32>,
     pub wear_pct: Option<u32>,
+    pub avail_spare_pct: Option<u32>,
+    pub data_read_gb: Option<f64>,
+    pub data_written_gb: Option<f64>,
+    pub power_cycles: Option<u64>,
     pub power_on_hours: Option<u32>,
+    pub unsafe_shutdowns: Option<u64>,
     pub read_errors: Option<u64>,
     pub write_errors: Option<u64>,
 }
@@ -540,7 +571,11 @@ pub fn parse_pci_subsys_vendor(pnp_id: &str) -> Option<String> {
     let up = pnp_id.to_ascii_uppercase();
     let idx = up.find("SUBSYS_")?;
     let rest = &up[idx + 7..];
-    if rest.len() >= 8 && rest[..8].chars().all(|c| c.is_ascii_hexdigit()) {
+    if rest
+        .as_bytes()
+        .get(..8)
+        .is_some_and(|b| b.iter().all(u8::is_ascii_hexdigit))
+    {
         // In Windows PCI PnP IDs, SUBSYS_XXXXYYYY encodes Device=XXXX, SubVendor=YYYY.
         Some(rest[4..8].to_string())
     } else {
@@ -980,7 +1015,11 @@ fn parse_pci_field(pnp_id: &str, key: &str) -> String {
         return String::new();
     };
     let rest = &up[idx + key.len()..];
-    if rest.len() >= 4 && rest[..4].chars().all(|c| c.is_ascii_hexdigit()) {
+    if rest
+        .as_bytes()
+        .get(..4)
+        .is_some_and(|b| b.iter().all(u8::is_ascii_hexdigit))
+    {
         rest[..4].to_string()
     } else {
         String::new()
@@ -1489,6 +1528,7 @@ Get-CimInstance Win32_SoundDevice | ForEach-Object {
                         refresh_hz: hz,
                         bits_per_pixel: bpp,
                         status,
+                        ..Default::default()
                     });
                 }
                 Some("MSZ") if parts.len() >= 5 => {
@@ -1596,6 +1636,7 @@ Get-CimInstance Win32_SoundDevice | ForEach-Object {
                         power_on_hours: (hrs > 0).then_some(hrs),
                         read_errors: (rerr >= 0).then_some(rerr as u64),
                         write_errors: (werr >= 0).then_some(werr as u64),
+                        ..Default::default()
                     });
                 }
                 Some("DISK_FB") if parts.len() >= 7 => {
@@ -1722,11 +1763,223 @@ Get-CimInstance Win32_SoundDevice | ForEach-Object {
         }
     }
 
+    // Merge native pure user-mode CPUID, SMBIOS, CfgMgr32 PCIe, NVML & NVMe SMART probes.
+    enrich_with_native_probes(&mut hw);
+
     // Sort physical GPUs before virtual adapters, and physical NICs before virtual NICs.
     hw.gpus.sort_by_key(|g| g.is_virtual);
     hw.networks.sort_by_key(|n| (n.is_virtual, !n.connected));
 
     hw
+}
+
+fn enrich_with_native_probes(hw: &mut HardwareOverview) {
+    // 1. Native x86_64 CPUID + live per-core frequency
+    let ncpu = wa_win::hardware_native::probe_cpu_native();
+    if hw.cpu.name.is_empty() && !ncpu.brand_string.is_empty() {
+        hw.cpu.name = ncpu.brand_string.clone();
+    }
+    hw.cpu.vendor = ncpu.vendor;
+    hw.cpu.family = ncpu.family;
+    hw.cpu.model = ncpu.model;
+    hw.cpu.stepping = ncpu.stepping;
+    hw.cpu.instructions = ncpu.instructions;
+    hw.cpu.l1d_kb = ncpu.l1d_kb;
+    hw.cpu.l1i_kb = ncpu.l1i_kb;
+    hw.cpu.l1d_ways = ncpu.l1d_ways;
+    hw.cpu.l2_ways = ncpu.l2_ways;
+    hw.cpu.l3_ways = ncpu.l3_ways;
+    if hw.cpu.l1_kb == 0 && (ncpu.l1d_kb > 0 || ncpu.l1i_kb > 0) {
+        hw.cpu.l1_kb = (ncpu.l1d_kb + ncpu.l1i_kb) * hw.cpu.cores.max(1);
+    }
+    if hw.cpu.l2_kb == 0 && ncpu.l2_kb > 0 {
+        hw.cpu.l2_kb = ncpu.l2_kb * hw.cpu.cores.max(1);
+    }
+    if hw.cpu.l3_kb == 0 && ncpu.l3_kb > 0 {
+        hw.cpu.l3_kb = ncpu.l3_kb;
+    }
+    hw.cpu.current_mhz = ncpu.current_mhz;
+    hw.cpu.core_freqs_mhz = ncpu.core_freqs_mhz;
+    if hw.cpu.max_clock_mhz == 0 && ncpu.max_mhz > 0 {
+        hw.cpu.max_clock_mhz = ncpu.max_mhz;
+    }
+
+    // 2. Native raw SMBIOS fallback (BIOS / Board / CPU Voltage & Socket / Memory DIMMs)
+    let smbios = wa_win::hardware_native::probe_smbios_native();
+    if hw.board.smbios_version.is_empty() && !smbios.smbios_version.is_empty() {
+        hw.board.smbios_version = smbios.smbios_version;
+    }
+    if hw.board.bios_vendor.is_empty() && !smbios.bios_vendor.is_empty() {
+        hw.board.bios_vendor = smbios.bios_vendor;
+    }
+    if hw.board.bios_version.is_empty() && !smbios.bios_version.is_empty() {
+        hw.board.bios_version = smbios.bios_version;
+    }
+    if hw.board.bios_date.is_empty() && !smbios.bios_date.is_empty() {
+        hw.board.bios_date = smbios.bios_date;
+    }
+    if hw.board.manufacturer.is_empty() && !smbios.board_manufacturer.is_empty() {
+        hw.board.manufacturer = smbios.board_manufacturer.clone();
+        hw.board.brand = resolve_board_brand(&smbios.board_manufacturer);
+    }
+    if hw.board.model.is_empty() && !smbios.board_product.is_empty() {
+        hw.board.model = smbios.board_product;
+    }
+    if hw.cpu.socket.is_empty() && !smbios.cpu_socket.is_empty() {
+        hw.cpu.socket = smbios.cpu_socket;
+    }
+    if hw.cpu.ext_clock_mhz == 0 && smbios.cpu_ext_clock_mhz > 0 {
+        hw.cpu.ext_clock_mhz = smbios.cpu_ext_clock_mhz;
+    }
+    if hw.cpu.voltage_v <= 0.0 && smbios.cpu_voltage_v > 0.0 {
+        hw.cpu.voltage_v = smbios.cpu_voltage_v;
+    }
+    if hw.mem_total_slots == 0 && smbios.total_mem_slots > 0 {
+        hw.mem_total_slots = smbios.total_mem_slots;
+    }
+    if hw.mem_max_capacity_gb == 0 && smbios.max_mem_capacity_gb > 0 {
+        hw.mem_max_capacity_gb = smbios.max_mem_capacity_gb;
+    }
+    if hw.memories.is_empty() && !smbios.dimms.is_empty() {
+        for d in smbios.dimms {
+            let cap_gb = d.size_mb as f64 / 1024.0;
+            hw.memories.push(MemoryModuleDetail {
+                slot: d.slot,
+                bank: d.bank,
+                brand: resolve_ram_brand(&d.manufacturer, &d.part_number),
+                raw_manufacturer: d.manufacturer,
+                part_number: d.part_number,
+                serial: d.serial,
+                ddr_type: decode_ddr_type(d.smbios_mem_type).to_string(),
+                form_factor: decode_form_factor(d.form_factor).to_string(),
+                capacity_gb: cap_gb,
+                configured_speed_mhz: d.configured_speed_mhz,
+                base_speed_mhz: d.base_speed_mhz,
+                voltage_mv: d.configured_voltage_mv,
+                min_voltage_mv: d.min_voltage_mv,
+                max_voltage_mv: d.max_voltage_mv,
+                data_width: d.data_width,
+                total_width: d.total_width,
+            });
+        }
+    }
+
+    // 3. Universal PCIe link (CfgMgr32) + NVIDIA NVML live GPU telemetry
+    for g in &mut hw.gpus {
+        if !g.is_virtual
+            && let Some(link) = wa_win::hardware_native::probe_gpu_pcie_link(&g.pnp_id)
+        {
+            g.pcie_link = link.format_label();
+        }
+    }
+    let nv_live = wa_win::hardware_native::probe_nvidia_live();
+    apply_nvidia_telemetry(&mut hw.gpus, &nv_live);
+
+    // 4. Native NVMe SMART / Health Log Page 0x02
+    let nvme_list = wa_win::hardware_native::probe_nvme_health_all();
+    for nv in nvme_list {
+        let nv_ser = nv.serial.trim().to_ascii_lowercase();
+        let nv_mod = nv.model.trim().to_ascii_lowercase();
+        let matched = hw.disks.iter_mut().find(|d| {
+            let ds = d.serial.trim().to_ascii_lowercase();
+            let dm = d.model.trim().to_ascii_lowercase();
+            (!nv_ser.is_empty() && !ds.is_empty() && (ds.contains(&nv_ser) || nv_ser.contains(&ds)))
+                || (!nv_mod.is_empty()
+                    && !dm.is_empty()
+                    && (dm.contains(&nv_mod) || nv_mod.contains(&dm)))
+        });
+        if let Some(d) = matched {
+            if nv.temp_c.is_some() {
+                d.temp_c = nv.temp_c;
+            }
+            if nv.wear_pct.is_some() {
+                d.wear_pct = nv.wear_pct;
+            }
+            if nv.avail_spare_pct.is_some() {
+                d.avail_spare_pct = nv.avail_spare_pct;
+            }
+            if nv.data_read_gb.is_some() {
+                d.data_read_gb = nv.data_read_gb;
+            }
+            if nv.data_written_gb.is_some() {
+                d.data_written_gb = nv.data_written_gb;
+            }
+            if nv.power_cycles.is_some() {
+                d.power_cycles = nv.power_cycles;
+            }
+            if let Some(h) = nv.power_on_hours
+                && h > 0
+            {
+                d.power_on_hours = Some(h.min(u32::MAX as u64) as u32);
+            }
+            if nv.unsafe_shutdowns.is_some() {
+                d.unsafe_shutdowns = nv.unsafe_shutdowns;
+            }
+            if let Some(err) = nv.media_errors
+                && d.read_errors.is_none()
+            {
+                d.read_errors = Some(err);
+            }
+        }
+    }
+}
+
+fn apply_nvidia_telemetry(
+    gpus: &mut [GpuDetail],
+    nv_list: &[wa_win::hardware_native::GpuLiveTelemetry],
+) {
+    for nv in nv_list {
+        let target = gpus.iter_mut().find(|g| {
+            !g.is_virtual
+                && ((!nv.pci_device.is_empty()
+                    && g.pci_vendor.eq_ignore_ascii_case("10DE")
+                    && g.pci_device.eq_ignore_ascii_case(&nv.pci_device))
+                    || (!nv.name.is_empty()
+                        && g.name
+                            .to_ascii_lowercase()
+                            .contains(&nv.name.to_ascii_lowercase())))
+        });
+        if let Some(g) = target {
+            if !nv.vbios.is_empty() {
+                g.vbios = nv.vbios.clone();
+            }
+            if !nv.cuda_cc.is_empty() {
+                g.cuda_cc = nv.cuda_cc.clone();
+            }
+            g.graphics_clock_mhz = nv.graphics_clock_mhz;
+            g.max_graphics_clock_mhz = nv.max_graphics_clock_mhz;
+            g.mem_clock_mhz = nv.mem_clock_mhz;
+            g.max_mem_clock_mhz = nv.max_mem_clock_mhz;
+            g.temp_c = nv.temp_c;
+            g.fan_pct = nv.fan_pct;
+            g.power_w = nv.power_w;
+            g.power_limit_w = nv.power_limit_w;
+            g.gpu_util_pct = nv.gpu_util_pct;
+            g.mem_util_pct = nv.mem_util_pct;
+            g.vram_used_mb = nv.vram_used_mb;
+            g.vram_total_mb = nv.vram_total_mb;
+            let pcie_s = nv.pcie.format_label();
+            if !pcie_s.is_empty() {
+                g.pcie_link = pcie_s;
+            }
+        }
+    }
+}
+
+/// Fast (<2ms) live sensor update for CPU per-core frequencies & GPU clocks/temps/power/PCIe.
+pub fn apply_live_hw_sensors(
+    hw: &mut HardwareOverview,
+    cpu_cur: u32,
+    cpu_freqs: Vec<u32>,
+    nv_live: &[wa_win::hardware_native::GpuLiveTelemetry],
+) {
+    if cpu_cur > 0 {
+        hw.cpu.current_mhz = cpu_cur;
+    }
+    if !cpu_freqs.is_empty() {
+        hw.cpu.core_freqs_mhz = cpu_freqs;
+    }
+    apply_nvidia_telemetry(&mut hw.gpus, nv_live);
 }
 
 #[cfg(test)]

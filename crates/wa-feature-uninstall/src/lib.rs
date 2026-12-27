@@ -80,7 +80,7 @@ pub fn delete_service(name: &str) -> Result<(), String> {
     wa_win::svc::delete_service(name).map_err(|e| e.to_string())
 }
 
-pub use wa_win::svc::{ServiceStartType, ServiceState};
+pub use wa_win::svc::{ServiceStartType, ServiceState, service_type_label};
 
 /// List scheduled tasks (read-only).
 pub fn list_tasks() -> Vec<wa_win::tasks::ScheduledTask> {

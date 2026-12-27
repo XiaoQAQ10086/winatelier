@@ -90,6 +90,16 @@ pub struct AppSettings {
     pub m2_backup_before_clean: bool,
     /// Remember whether user wants M2 file deletions moved to Recycle Bin.
     pub m2_recycle_bin: bool,
+    /// Mem Reduct kernel memory cleaning bitmask (default: Balanced `0x33`).
+    pub mem_clean_mask: u32,
+    /// Auto-clean memory when physical RAM usage reaches `mem_auto_threshold_pct`.
+    pub mem_auto_threshold_enabled: bool,
+    /// Physical RAM usage percentage trigger (`50..=98`).
+    pub mem_auto_threshold_pct: u32,
+    /// Auto-clean memory on a fixed minute interval.
+    pub mem_auto_interval_enabled: bool,
+    /// Fixed auto-clean interval in minutes (`5..=720`).
+    pub mem_auto_interval_mins: u32,
 }
 
 impl Default for AppSettings {
@@ -103,6 +113,11 @@ impl Default for AppSettings {
             window_height: None,
             m2_backup_before_clean: true,
             m2_recycle_bin: true,
+            mem_clean_mask: wa_win::memreduct::PRESET_BALANCED,
+            mem_auto_threshold_enabled: false,
+            mem_auto_threshold_pct: 80,
+            mem_auto_interval_enabled: false,
+            mem_auto_interval_mins: 30,
         }
     }
 }

@@ -741,15 +741,10 @@ impl WinAtelierApp {
                         p.accent_tint,
                     )),
             )
-            .child(
-                div()
-                    .text_size(px(12.5))
-                    .text_color(p.muted)
-                    .child(tr(
-                        "持久化到 data\\rules.json；只要存在任意规则，后台引擎自动常驻生效，无规则时零占用",
-                        "Persisted to data\\rules.json; background engine runs automatically whenever rules exist",
-                    )),
-            );
+            .child(div().text_size(px(12.5)).text_color(p.muted).child(tr(
+                "规则保存于 data\\rules.json，存在生效规则时后台自动监听并应用",
+                "Saved to data\\rules.json; applied automatically while active rules exist",
+            )));
 
         // Collect real .exe paths for running processes + unified list of ALL advanced rules
         let mut exe_paths: HashMap<String, String> = HashMap::new();
@@ -2394,7 +2389,11 @@ impl WinAtelierApp {
             .child(ov_list);
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .flex()
             .flex_col()
             .gap(px(GAP))
@@ -2403,7 +2402,9 @@ impl WinAtelierApp {
                 div()
                     .flex_1()
                     .min_h_0()
+                    .min_w_0()
                     .w_full()
+                    .overflow_hidden()
                     .flex()
                     .flex_row()
                     .gap(px(GAP))
@@ -2414,11 +2415,11 @@ impl WinAtelierApp {
                             .min_w_0()
                             .h_full()
                             .overflow_y_scrollbar()
-                            .pr(px(16.))
                             .child(
                                 div()
                                     .w_full()
                                     .min_w_0()
+                                    .pr(px(16.))
                                     .flex()
                                     .flex_col()
                                     .gap(px(GAP))

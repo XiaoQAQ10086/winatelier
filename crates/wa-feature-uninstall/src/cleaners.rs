@@ -1123,12 +1123,36 @@ fn scan_registry_issues_filtered(
             if !seen.insert(norm) {
                 return;
             }
+            // Skip TrustedInstaller / ACL-locked Windows keys & values at scan time
+            // so users never see items that would fail with ERROR_ACCESS_DENIED (5).
+            match kind {
+                CleanupKind::RegKey | CleanupKind::ContextMenu => {
+                    let key_part = path.split('|').next().unwrap_or(&path);
+                    let Some((r, sub)) = wa_win::reg::split_full_key(key_part) else {
+                        return;
+                    };
+                    if !wa_win::reg::can_delete_key_tree(r, &sub, RegView::View64) {
+                        return;
+                    }
+                }
+                CleanupKind::RegValue | CleanupKind::Startup => {
+                    let key_part = path.rsplit_once('|').map(|(k, _)| k).unwrap_or(&path);
+                    let Some((r, sub)) = wa_win::reg::split_full_key(key_part) else {
+                        return;
+                    };
+                    if !wa_win::reg::can_write_value(r, &sub, RegView::View64) {
+                        return;
+                    }
+                }
+                _ => {}
+            }
             let mut item = CleanupItem::new(next_id, kind, path);
             next_id += 1;
             item.category = category.into();
             item.data = data;
             item.certain = certain;
-            item.checked = certain;
+            // Default-select every cleanable item returned by the scan.
+            item.checked = true;
             item.source = "registry_cleaner".into();
             out.push(item);
         };

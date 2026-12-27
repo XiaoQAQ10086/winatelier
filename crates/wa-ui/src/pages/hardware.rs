@@ -226,8 +226,8 @@ impl WinAtelierApp {
                             .child(tr("硬件与系统概览", "Hardware & System")),
                     )
                     .child(div().whitespace_normal().text_size(px(12.5)).text_color(p.muted).child(tr(
-                        "一眼看清电脑里所有配件的真实品牌、型号和详细参数，点下方对应按钮还能逐个深挖每个硬件的完整规格",
-                        "See the real brand, model, and full technical specifications of every component in your PC",
+                        "展示本机处理器、主板、内存、显卡、显示器、硬盘、网络及音频设备规格参数",
+                        "Hardware specifications for CPU, motherboard, memory, GPU, displays, storage, network, and audio",
                     ))),
             )
             .child(
@@ -547,7 +547,7 @@ impl WinAtelierApp {
                                     .text_size(px(12.))
                                     .text_color(p.muted)
                                     .child(tr(
-                                        "点下面任意一行硬件，就能直接查看它的完整专业参数",
+                                        "点击下方硬件条目可切换至对应硬件详情页",
                                         "Click any hardware row below to inspect its full technical details",
                                     )),
                             ),
@@ -691,7 +691,25 @@ impl WinAtelierApp {
                     ))
                     .child(spec_grid_item(tr("接口插槽", "Socket"), cpu.socket.clone()))
                     .child(spec_grid_item(
-                        tr("基准主频", "Base Clock"),
+                        tr("实时频率", "Current Clock"),
+                        if cpu.current_mhz > 0 {
+                            format!(
+                                "{:.2} GHz ({} MHz)",
+                                cpu.current_mhz as f64 / 1000.0,
+                                cpu.current_mhz
+                            )
+                        } else if cpu.max_clock_mhz > 0 {
+                            format!(
+                                "{:.2} GHz ({} MHz)",
+                                cpu.max_clock_mhz as f64 / 1000.0,
+                                cpu.max_clock_mhz
+                            )
+                        } else {
+                            "—".into()
+                        },
+                    ))
+                    .child(spec_grid_item(
+                        tr("基准 / 标称频率", "Base Clock"),
                         if cpu.max_clock_mhz > 0 {
                             format!(
                                 "{:.2} GHz ({} MHz)",
@@ -710,21 +728,89 @@ impl WinAtelierApp {
                             "—".into()
                         },
                     ))
-                    .child(spec_grid_item(tr("核心参考电压", "Core Voltage"), volt_s))
+                    .child(spec_grid_item(tr("参考电压", "Reference Voltage"), volt_s))
                     .child(spec_grid_item(tr("硬件虚拟化", "Virtualization"), virt_s))
                     .child(spec_grid_item(
                         tr("一级缓存 (L1)", "L1 Cache"),
-                        fmt_cache_kb(cpu.l1_kb),
+                        if cpu.l1d_kb > 0 || cpu.l1i_kb > 0 {
+                            let ways = if cpu.l1d_ways > 0 {
+                                format!(" · {}-way", cpu.l1d_ways)
+                            } else {
+                                String::new()
+                            };
+                            format!(
+                                "{} (单核 D:{}KB / I:{}KB{ways})",
+                                fmt_cache_kb(cpu.l1_kb),
+                                cpu.l1d_kb,
+                                cpu.l1i_kb
+                            )
+                        } else {
+                            fmt_cache_kb(cpu.l1_kb)
+                        },
                     ))
                     .child(spec_grid_item(
                         tr("二级缓存 (L2)", "L2 Cache"),
-                        fmt_cache_kb(cpu.l2_kb),
+                        if cpu.l2_ways > 0 {
+                            format!("{} ({}-way)", fmt_cache_kb(cpu.l2_kb), cpu.l2_ways)
+                        } else {
+                            fmt_cache_kb(cpu.l2_kb)
+                        },
                     ))
                     .child(spec_grid_item(
                         tr("三级缓存 (L3)", "L3 Cache"),
-                        fmt_cache_kb(cpu.l3_kb),
+                        if cpu.l3_ways > 0 {
+                            format!("{} ({}-way)", fmt_cache_kb(cpu.l3_kb), cpu.l3_ways)
+                        } else {
+                            fmt_cache_kb(cpu.l3_kb)
+                        },
                     )),
             )
+            .when(!cpu.instructions.is_empty(), |el| {
+                let mut badge_wrap = div().w_full().flex().flex_row().flex_wrap().gap(px(5.));
+                for inst in &cpu.instructions {
+                    badge_wrap = badge_wrap.child(pill(inst.clone(), p.accent, p.accent_tint));
+                }
+                el.child(divider()).child(
+                    div()
+                        .w_full()
+                        .flex()
+                        .flex_col()
+                        .gap(px(6.))
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .font_semibold()
+                                .text_color(p.muted)
+                                .child(format!(
+                                    "{} ({})",
+                                    tr("支持的指令集 (CPUID)", "Instruction Sets (CPUID)"),
+                                    cpu.instructions.len()
+                                )),
+                        )
+                        .child(badge_wrap),
+                )
+            })
+            .when(!cpu.core_freqs_mhz.is_empty(), |el| {
+                let mut fwrap = div().w_full().flex().flex_row().flex_wrap().gap(px(5.));
+                for (ci, &mhz) in cpu.core_freqs_mhz.iter().enumerate() {
+                    fwrap = fwrap.child(pill(format!("C{ci}: {mhz} MHz"), p.body, p.surface_2));
+                }
+                el.child(divider()).child(
+                    div()
+                        .w_full()
+                        .flex()
+                        .flex_col()
+                        .gap(px(6.))
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .font_semibold()
+                                .text_color(p.muted)
+                                .child(tr("逻辑核心实时频率", "Per-Core Live Clocks")),
+                        )
+                        .child(fwrap),
+                )
+            })
             .child(divider())
             .child(kv_row(
                 tr("核心拓扑", "Core Topology"),
@@ -732,8 +818,15 @@ impl WinAtelierApp {
             ))
             .child(divider())
             .child(kv_row(
-                tr("处理器步进 / 家族", "Family / Stepping"),
-                cpu.caption.clone(),
+                tr("架构标识 (Family / Model / Stepping)", "CPU Signature"),
+                if cpu.family > 0 || !cpu.vendor.is_empty() {
+                    format!(
+                        "{} · Family {:X}h · Model {:X}h · Stepping {} ({})",
+                        cpu.vendor, cpu.family, cpu.model, cpu.stepping, cpu.caption
+                    )
+                } else {
+                    cpu.caption.clone()
+                },
             ))
             .child(divider())
             .child(kv_row(tr("处理器指令位宽", "Bit Width"), width_s))
@@ -981,8 +1074,73 @@ impl WinAtelierApp {
                                 g.brand.clone(),
                             ))
                             .child(spec_grid_item(
-                                tr("真实显存容量", "Dedicated VRAM"),
-                                vram_str,
+                                tr("显存容量 / 实时占用", "VRAM / Usage"),
+                                if g.vram_total_mb > 0 {
+                                    format!(
+                                        "{vram_str} (已用 {} MB / {} MB)",
+                                        g.vram_used_mb, g.vram_total_mb
+                                    )
+                                } else {
+                                    vram_str
+                                },
+                            ))
+                            .child(spec_grid_item(
+                                tr("PCIe 总线接口", "Bus Interface"),
+                                if !g.pcie_link.is_empty() {
+                                    g.pcie_link.clone()
+                                } else {
+                                    "—".into()
+                                },
+                            ))
+                            .child(spec_grid_item(
+                                tr("核心频率（实时 / 最大）", "GPU Clock"),
+                                if g.graphics_clock_mhz > 0 || g.max_graphics_clock_mhz > 0 {
+                                    format!(
+                                        "{} MHz / 最大 {} MHz",
+                                        g.graphics_clock_mhz, g.max_graphics_clock_mhz
+                                    )
+                                } else {
+                                    "—".into()
+                                },
+                            ))
+                            .child(spec_grid_item(
+                                tr("显存频率（实时 / 最大）", "Memory Clock"),
+                                if g.mem_clock_mhz > 0 || g.max_mem_clock_mhz > 0 {
+                                    format!(
+                                        "{} MHz / 最大 {} MHz",
+                                        g.mem_clock_mhz, g.max_mem_clock_mhz
+                                    )
+                                } else {
+                                    "—".into()
+                                },
+                            ))
+                            .child(spec_grid_item(
+                                tr("温度 / 风扇 / 负载", "Temp / Fan / Load"),
+                                {
+                                    let mut segs = Vec::new();
+                                    if let Some(t) = g.temp_c {
+                                        segs.push(format!("{t}°C"));
+                                    }
+                                    if let Some(f) = g.fan_pct {
+                                        segs.push(format!("风扇 {f}%"));
+                                    }
+                                    if let Some(u) = g.gpu_util_pct {
+                                        segs.push(format!("负载 {u}%"));
+                                    }
+                                    if segs.is_empty() {
+                                        "—".into()
+                                    } else {
+                                        segs.join(" · ")
+                                    }
+                                },
+                            ))
+                            .child(spec_grid_item(
+                                tr("实时功耗 / 功耗上限", "Power Draw / Limit"),
+                                match (g.power_w, g.power_limit_w) {
+                                    (Some(pw), Some(pl)) => format!("{pw:.1} W / {pl:.0} W"),
+                                    (Some(pw), None) => format!("{pw:.1} W"),
+                                    _ => "—".into(),
+                                },
                             ))
                             .child(spec_grid_item(
                                 tr("当前输出模式", "Display Mode"),
@@ -1001,8 +1159,12 @@ impl WinAtelierApp {
                                 g.vbios.clone(),
                             ))
                             .child(spec_grid_item(
-                                tr("GPU 芯片类型", "Chip Type"),
-                                g.chip_type.clone(),
+                                tr("芯片类型 / 计算能力", "Chip / Compute"),
+                                if !g.cuda_cc.is_empty() {
+                                    format!("{} · CUDA {}", g.chip_type, g.cuda_cc)
+                                } else {
+                                    g.chip_type.clone()
+                                },
                             ))
                             .child(spec_grid_item(tr("色彩位深", "Color Depth"), bpp_s))
                             .child(spec_grid_item(tr("DAC 类型 / 状态", "DAC / Status"), {
@@ -1431,13 +1593,39 @@ impl WinAtelierApp {
                 extra_stats.push(format!("实时温度 {t}°C"));
             }
             if let Some(w) = d.wear_pct {
-                extra_stats.push(format!("已磨损 {w}%"));
+                extra_stats.push(format!(
+                    "已磨损 {w}%（剩余寿命 {}%）",
+                    100u32.saturating_sub(w)
+                ));
+            }
+            if let Some(sp) = d.avail_spare_pct {
+                extra_stats.push(format!("可用备用块 {sp}%"));
+            }
+            if let Some(rd) = d.data_read_gb {
+                extra_stats.push(if rd >= 1000.0 {
+                    format!("累计读取 {:.2} TB", rd / 1000.0)
+                } else {
+                    format!("累计读取 {:.1} GB", rd)
+                });
+            }
+            if let Some(wr) = d.data_written_gb {
+                extra_stats.push(if wr >= 1000.0 {
+                    format!("累计写入 {:.2} TB", wr / 1000.0)
+                } else {
+                    format!("累计写入 {:.1} GB", wr)
+                });
             }
             if let Some(h) = d.power_on_hours {
                 extra_stats.push(format!("累计通电 {h} 小时"));
             }
+            if let Some(pc) = d.power_cycles {
+                extra_stats.push(format!("通电次数 {pc}"));
+            }
+            if let Some(us) = d.unsafe_shutdowns {
+                extra_stats.push(format!("异常断电 {us}"));
+            }
             if let Some(r) = d.read_errors {
-                extra_stats.push(format!("读错误 {r}"));
+                extra_stats.push(format!("媒体/读错误 {r}"));
             }
             if let Some(w) = d.write_errors {
                 extra_stats.push(format!("写错误 {w}"));

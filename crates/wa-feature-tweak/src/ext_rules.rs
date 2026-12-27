@@ -12,7 +12,7 @@
 use std::fs;
 use std::io::Write;
 use std::os::windows::process::CommandExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde::{Deserialize, Serialize};
@@ -208,6 +208,10 @@ pub struct ExtRuleStatus {
     pub detail_en: String,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 enum ExtUndoStep {
     RegValue {
@@ -216,7 +220,14 @@ enum ExtUndoStep {
         name: String,
         wow64_32: bool,
         existed: bool,
+        #[serde(default = "default_true")]
+        key_existed: bool,
         data: Option<SavedRegData>,
+    },
+    ImportRegFile {
+        root: String,
+        subkey: String,
+        rel_path: String,
     },
     RenameKeyBack {
         root: String,
@@ -274,6 +285,9 @@ fn describe_ext_step(step: &ExtUndoStep) -> String {
             } else {
                 format!(r"{root}\{subkey}\{n}（原不存在，将删除）")
             }
+        }
+        ExtUndoStep::ImportRegFile { root, subkey, .. } => {
+            format!(r"{root}\{subkey}（从备份 .reg 快照重建已删除注册表键）")
         }
         ExtUndoStep::RenameKeyBack {
             root,
@@ -3568,7 +3582,7 @@ impl ExtTweakService {
         let mut exported_keys = Vec::new();
         let mut synced_default = false;
 
-        for op in &option.ops {
+        for (op_idx, op) in option.ops.iter().enumerate() {
             if let Some((root, subkey, view)) = op_export_target(op) {
                 let tag = format!("{}:{subkey}:{view:?}", root.name());
                 if !exported_keys.contains(&tag) && wa_win::reg::key_exists(root, subkey, view) {
@@ -3578,7 +3592,7 @@ impl ExtTweakService {
                     exported_keys.push(tag);
                 }
             }
-            match execute_op(op) {
+            match execute_op(op, &backup_dir, &backup_rel, op_idx) {
                 Ok(step) => {
                     if let Some(u) = step {
                         undo_steps.push(u);
@@ -3592,7 +3606,7 @@ impl ExtTweakService {
                             Ok(None) => {}
                             Err(err) => {
                                 for s in undo_steps.iter().rev() {
-                                    let _ = restore_step(s);
+                                    let _ = restore_step(s, &self.data_dir);
                                 }
                                 return Err(format!("{err}（已自动回滚本项已改步骤）"));
                             }
@@ -3601,7 +3615,7 @@ impl ExtTweakService {
                 }
                 Err(err) => {
                     for s in undo_steps.iter().rev() {
-                        let _ = restore_step(s);
+                        let _ = restore_step(s, &self.data_dir);
                     }
                     return Err(format!("{err}（已自动回滚本项已改步骤）"));
                 }
@@ -3650,7 +3664,7 @@ impl ExtTweakService {
             return Err(format!("「{}」已经还原过", rec.title_zh));
         }
         for step in rec.steps.iter().rev() {
-            restore_step(step)?;
+            restore_step(step, &self.data_dir)?;
         }
         wa_win::shell::notify_tray_settings();
         wa_win::shell::refresh_icon_cache();
@@ -3728,6 +3742,7 @@ fn execute_default_user_mirror(op: &ExtOp) -> Result<Option<ExtUndoStep>, String
         } => {
             let def_sub = format!(r".DEFAULT\{subkey}");
             let view = view_for(*wow64_32);
+            let key_existed = wa_win::reg::key_exists(RegRoot::Users, &def_sub, view);
             let prev = wa_win::reg::try_read_value(RegRoot::Users, &def_sub, name, view)
                 .map_err(|e| format!("读取 .DEFAULT 原值失败：{e}"))?;
             let key = RegKey::create(RegRoot::Users, &def_sub, view)
@@ -3740,6 +3755,7 @@ fn execute_default_user_mirror(op: &ExtOp) -> Result<Option<ExtUndoStep>, String
                 name: (*name).to_string(),
                 wow64_32: *wow64_32,
                 existed: prev.is_some(),
+                key_existed,
                 data: prev.as_ref().map(SavedRegData::from),
             }))
         }
@@ -3751,6 +3767,7 @@ fn execute_default_user_mirror(op: &ExtOp) -> Result<Option<ExtUndoStep>, String
         } => {
             let def_sub = format!(r".DEFAULT\{subkey}");
             let view = view_for(*wow64_32);
+            let key_existed = wa_win::reg::key_exists(RegRoot::Users, &def_sub, view);
             let prev = wa_win::reg::try_read_value(RegRoot::Users, &def_sub, name, view)
                 .map_err(|e| format!("读取 .DEFAULT 原值失败：{e}"))?;
             let _ = wa_win::reg::delete_value(RegRoot::Users, &def_sub, name, view);
@@ -3760,6 +3777,7 @@ fn execute_default_user_mirror(op: &ExtOp) -> Result<Option<ExtUndoStep>, String
                 name: (*name).to_string(),
                 wow64_32: *wow64_32,
                 existed: prev.is_some(),
+                key_existed,
                 data: prev.as_ref().map(SavedRegData::from),
             }))
         }
@@ -3767,7 +3785,12 @@ fn execute_default_user_mirror(op: &ExtOp) -> Result<Option<ExtUndoStep>, String
     }
 }
 
-fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
+fn execute_op(
+    op: &ExtOp,
+    backup_dir: &Path,
+    backup_rel: &str,
+    op_idx: usize,
+) -> Result<Option<ExtUndoStep>, String> {
     match op {
         ExtOp::Write {
             root,
@@ -3777,6 +3800,7 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
             wow64_32,
         } => {
             let view = view_for(*wow64_32);
+            let key_existed = wa_win::reg::key_exists(*root, subkey, view);
             let prev = wa_win::reg::try_read_value(*root, subkey, name, view)
                 .map_err(|e| format!("读取原值失败（{subkey}\\{name}）：{e}"))?;
             let key = RegKey::create(*root, subkey, view)
@@ -3789,6 +3813,7 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
                 name: (*name).to_string(),
                 wow64_32: *wow64_32,
                 existed: prev.is_some(),
+                key_existed,
                 data: prev.as_ref().map(SavedRegData::from),
             }))
         }
@@ -3799,6 +3824,7 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
             wow64_32,
         } => {
             let view = view_for(*wow64_32);
+            let key_existed = wa_win::reg::key_exists(*root, subkey, view);
             let prev = wa_win::reg::try_read_value(*root, subkey, name, view)
                 .map_err(|e| format!("读取原值失败（{subkey}\\{name}）：{e}"))?;
             wa_win::reg::delete_value(*root, subkey, name, view)
@@ -3809,13 +3835,25 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
                 name: (*name).to_string(),
                 wow64_32: *wow64_32,
                 existed: prev.is_some(),
+                key_existed,
                 data: prev.as_ref().map(SavedRegData::from),
             }))
         }
         ExtOp::DeleteKeyTree { root, subkey } => {
+            if !wa_win::reg::key_exists(*root, subkey, RegView::View64) {
+                return Ok(None);
+            }
+            let fname = format!("deleted-{op_idx:02}.reg");
+            let reg_path = backup_dir.join(&fname);
+            wa_win::reg::export_key_file(*root, subkey, RegView::View64, &reg_path)
+                .map_err(|e| format!("删除键前导出备份失败（{subkey}）：{e}"))?;
             wa_win::reg::delete_key_tree(*root, subkey, RegView::View64)
                 .map_err(|e| format!("删除键树失败（{subkey}）：{e}"))?;
-            Ok(None)
+            Ok(Some(ExtUndoStep::ImportRegFile {
+                root: root.name().to_string(),
+                subkey: (*subkey).to_string(),
+                rel_path: format!("{backup_rel}/{fname}"),
+            }))
         }
         ExtOp::BitwiseOr {
             root,
@@ -3841,6 +3879,7 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
                 name: (*name).to_string(),
                 wow64_32: *wow64_32,
                 existed: true,
+                key_existed: true,
                 data: Some(SavedRegData::Dword(cur)),
             }))
         }
@@ -3868,6 +3907,7 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
                 name: (*name).to_string(),
                 wow64_32: *wow64_32,
                 existed: true,
+                key_existed: true,
                 data: Some(SavedRegData::Dword(cur)),
             }))
         }
@@ -3945,6 +3985,7 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
                 name: (*name).to_string(),
                 wow64_32: false,
                 existed: true,
+                key_existed: true,
                 data: Some(SavedRegData::Binary(orig_bytes)),
             }))
         }
@@ -3970,7 +4011,7 @@ fn execute_op(op: &ExtOp) -> Result<Option<ExtUndoStep>, String> {
     }
 }
 
-fn restore_step(step: &ExtUndoStep) -> Result<(), String> {
+fn restore_step(step: &ExtUndoStep, data_dir: &Path) -> Result<(), String> {
     match step {
         ExtUndoStep::RegValue {
             root,
@@ -3978,18 +4019,82 @@ fn restore_step(step: &ExtUndoStep) -> Result<(), String> {
             name,
             wow64_32,
             existed,
+            key_existed,
             data,
         } => {
             let root = parse_root(root)?;
             let view = view_for(*wow64_32);
             if *existed {
                 if let Some(saved) = data {
+                    let reg = saved.to_reg_data();
                     let key = RegKey::create(root, subkey, view).map_err(|e| e.to_string())?;
-                    key.set_value(name, &saved.to_reg_data())
-                        .map_err(|e| e.to_string())?;
+                    key.set_value(name, &reg).map_err(|e| e.to_string())?;
+                    let actual = wa_win::reg::read_value(root, subkey, name, view);
+                    if actual != Some(reg) {
+                        return Err(format!("写回 {subkey}\\{name} 后回读校验不一致"));
+                    }
                 }
             } else {
                 wa_win::reg::delete_value(root, subkey, name, view).map_err(|e| e.to_string())?;
+                if wa_win::reg::read_value(root, subkey, name, view).is_some() {
+                    return Err(format!("删除新增值 {subkey}\\{name} 后回读仍存在"));
+                }
+                if !*key_existed
+                    || subkey
+                        .to_lowercase()
+                        .starts_with(r"software\classes\clsid\{")
+                {
+                    let is_empty = RegKey::open_read(root, subkey, view).ok().is_some_and(|k| {
+                        k.enum_subkeys().map(|s| s.is_empty()).unwrap_or(false)
+                            && k.enum_values().map(|v| v.is_empty()).unwrap_or(false)
+                    });
+                    if is_empty {
+                        let _ = wa_win::reg::delete_key_tree(root, subkey, view);
+                        if subkey
+                            .to_lowercase()
+                            .starts_with(r"software\classes\clsid\{")
+                            && let Some((parent, _)) = subkey.rsplit_once('\\')
+                            && parent
+                                .to_lowercase()
+                                .starts_with(r"software\classes\clsid\{")
+                        {
+                            let p_empty =
+                                RegKey::open_read(root, parent, view).ok().is_some_and(|k| {
+                                    k.enum_subkeys().map(|s| s.is_empty()).unwrap_or(false)
+                                        && k.enum_values().map(|v| v.is_empty()).unwrap_or(false)
+                                });
+                            if p_empty {
+                                let _ = wa_win::reg::delete_key_tree(root, parent, view);
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(())
+        }
+        ExtUndoStep::ImportRegFile {
+            root,
+            subkey,
+            rel_path,
+        } => {
+            let reg_file = data_dir.join(rel_path.replace('/', "\\"));
+            if !reg_file.is_file() {
+                return Err(format!(
+                    "缺少删除键的 .reg 备份文件：{}",
+                    reg_file.display()
+                ));
+            }
+            let st = Command::new("reg.exe")
+                .args(["import", &reg_file.to_string_lossy()])
+                .creation_flags(CREATE_NO_WINDOW)
+                .status()
+                .map_err(|e| format!("运行 reg.exe import 失败：{e}"))?;
+            if !st.success() {
+                return Err(format!("导入注册表备份失败（退出码 {:?}）", st.code()));
+            }
+            let r = parse_root(root)?;
+            if !wa_win::reg::key_exists(r, subkey, RegView::View64) {
+                return Err(format!("导入后未能回读注册表键 {root}\\{subkey}"));
             }
             Ok(())
         }
@@ -4012,8 +4117,10 @@ fn restore_step(step: &ExtUndoStep) -> Result<(), String> {
             original_name,
         } => {
             let root = parse_root(root)?;
-            let _ =
-                wa_win::reg::move_value(root, subkey, current_name, original_name, RegView::View64);
+            if wa_win::reg::read_value(root, subkey, current_name, RegView::View64).is_some() {
+                wa_win::reg::move_value(root, subkey, current_name, original_name, RegView::View64)
+                    .map_err(|e| format!("还原键名 {current_name} -> {original_name} 失败：{e}"))?;
+            }
             Ok(())
         }
         ExtUndoStep::NetshWfpNetEvents(enable) => {
@@ -4022,12 +4129,90 @@ fn restore_step(step: &ExtUndoStep) -> Result<(), String> {
             } else {
                 "NETEVENTS=OFF"
             };
-            let _ = Command::new("netsh.exe")
+            let st = Command::new("netsh.exe")
                 .args(["wfp", "set", "options", arg])
                 .creation_flags(CREATE_NO_WINDOW)
-                .status();
+                .status()
+                .map_err(|e| format!("还原 WFP 网络事件失败：{e}"))?;
+            if !st.success() {
+                return Err(format!(
+                    "netsh wfp set options {arg} 还原失败（退出码 {:?}）",
+                    st.code()
+                ));
+            }
             Ok(())
         }
+    }
+}
+
+#[cfg(test)]
+mod rollback_roundtrip_tests {
+    use super::*;
+
+    #[test]
+    fn ext_write_and_delete_key_tree_truly_rollback() {
+        let pid = std::process::id();
+        let dir = std::env::temp_dir().join(format!(
+            "wa-ext-rb-{pid}-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        ));
+        let bdir = dir.join("tweak-backups").join("test");
+        fs::create_dir_all(&bdir).unwrap();
+
+        let base = format!(r"Software\WinAtelierTest\ext-rb-{pid}");
+        let child = format!(r"{base}\Sub");
+        let _ = wa_win::reg::delete_key_tree(RegRoot::CurrentUser, &base, RegView::View64);
+
+        // 1. Write into a brand-new key -> rollback must delete both value AND newly created empty key.
+        let op_write = ExtOp::Write {
+            root: RegRoot::CurrentUser,
+            subkey: Box::leak(child.clone().into_boxed_str()),
+            name: "Flag",
+            data: RegData::Dword(42),
+            wow64_32: false,
+        };
+        let step = execute_op(&op_write, &bdir, "tweak-backups/test", 0)
+            .unwrap()
+            .expect("write must emit undo step");
+        assert_eq!(
+            wa_win::reg::read_u32(RegRoot::CurrentUser, &child, "Flag", RegView::View64),
+            Some(42)
+        );
+        restore_step(&step, &dir).unwrap();
+        assert!(!wa_win::reg::key_exists(
+            RegRoot::CurrentUser,
+            &child,
+            RegView::View64
+        ));
+
+        // 2. DeleteKeyTree on an existing key -> rollback must import .reg and restore values.
+        let k = RegKey::create(RegRoot::CurrentUser, &child, RegView::View64).unwrap();
+        k.set_string("Keep", "Original").unwrap();
+        drop(k);
+        let op_del = ExtOp::DeleteKeyTree {
+            root: RegRoot::CurrentUser,
+            subkey: Box::leak(child.clone().into_boxed_str()),
+        };
+        let del_step = execute_op(&op_del, &bdir, "tweak-backups/test", 1)
+            .unwrap()
+            .expect("delete_key_tree must emit ImportRegFile undo step");
+        assert!(!wa_win::reg::key_exists(
+            RegRoot::CurrentUser,
+            &child,
+            RegView::View64
+        ));
+        restore_step(&del_step, &dir).unwrap();
+        assert_eq!(
+            wa_win::reg::read_string(RegRoot::CurrentUser, &child, "Keep", RegView::View64)
+                .as_deref(),
+            Some("Original")
+        );
+
+        let _ = wa_win::reg::delete_key_tree(RegRoot::CurrentUser, &base, RegView::View64);
+        let _ = fs::remove_dir_all(&dir);
     }
 }
 

@@ -19,9 +19,10 @@ use crate::icons::{Glyph, icon};
 use crate::process_model::{
     DisplayItem, SortCol, build_display_items, cached_exe_icon, format_disk_rate, format_mem_mb,
 };
-use crate::theme::{hex, pal, with_alpha};
+use crate::theme::{pal, with_alpha};
 use crate::widgets::{
     CTRL_H, card, divider, inset_card, pill, small_button, stat_card, toolbar_button,
+    uniform_list_with_scrollbar,
 };
 use crate::{DETAIL_W, GAP, SIDEBAR_W, WinAtelierApp};
 
@@ -414,7 +415,8 @@ impl WinAtelierApp {
         let header = div()
             .w_full()
             .h(px(34.))
-            .px(px(12.))
+            .pl(px(12.))
+            .pr(px(20.))
             .gap(px(12.))
             .flex()
             .flex_row()
@@ -488,7 +490,7 @@ impl WinAtelierApp {
                 item_count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = if p.dark { p.surface_2 } else { hex(0xf4f4f8) };
+                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
                     let mut out = Vec::with_capacity(range.len());
                     for i in range {
                         let item = &items_arc[i];
@@ -496,7 +498,8 @@ impl WinAtelierApp {
                             DisplayItem::Section { cat, count } => div()
                                 .w_full()
                                 .h(px(34.))
-                                .px(px(12.))
+                                .pl(px(12.))
+                                .pr(px(20.))
                                 .flex()
                                 .flex_row()
                                 .items_center()
@@ -538,7 +541,8 @@ impl WinAtelierApp {
                                     .id(ElementId::Name(format!("grp-{i}-{gkey}").into()))
                                     .w_full()
                                     .h(px(34.))
-                                    .px(px(12.))
+                                    .pl(px(12.))
+                                    .pr(px(20.))
                                     .gap(px(12.))
                                     .flex()
                                     .flex_row()
@@ -677,7 +681,8 @@ impl WinAtelierApp {
                                     .id(ElementId::Name(format!("p-{}-{}", key.pid, i).into()))
                                     .w_full()
                                     .h(px(34.))
-                                    .px(px(12.))
+                                    .pl(px(12.))
+                                    .pr(px(20.))
                                     .gap(px(12.))
                                     .flex()
                                     .flex_row()
@@ -846,9 +851,16 @@ impl WinAtelierApp {
                 div()
                     .flex_1()
                     .min_h_0()
+                    .min_w_0()
                     .w_full()
                     .py(px(4.))
-                    .child(list_body),
+                    .flex()
+                    .flex_col()
+                    .child(uniform_list_with_scrollbar(
+                        "wa-proc-sb",
+                        list_body,
+                        &self.proc_scroll,
+                    )),
             );
 
         let mut split = div()

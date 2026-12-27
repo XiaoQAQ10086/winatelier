@@ -3,6 +3,7 @@ pub mod defender;
 pub mod detail;
 pub mod hardware;
 pub mod logs;
+pub mod memory;
 pub mod power;
 pub mod processes;
 pub mod rules;

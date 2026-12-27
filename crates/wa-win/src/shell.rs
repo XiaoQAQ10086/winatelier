@@ -176,6 +176,13 @@ pub fn open_folder(path: &Path) -> Result<(), WinError> {
     if !path.exists() {
         return Err(WinError(2));
     }
+    if path.is_dir() {
+        std::process::Command::new("explorer.exe")
+            .arg(path)
+            .spawn()
+            .map_err(|e| WinError(e.raw_os_error().unwrap_or(1) as u32))?;
+        return Ok(());
+    }
     crate::proc_exec::shell_execute_detached(
         &path.to_string_lossy(),
         "",
@@ -205,7 +212,10 @@ fn normalize_regedit_key(raw: &str) -> String {
     }
     s = s.trim_end_matches('\\');
     for prefix in ["计算机\\", "Computer\\", "My Computer\\"] {
-        if s.len() >= prefix.len() && s[..prefix.len()].eq_ignore_ascii_case(prefix) {
+        if s.len() >= prefix.len()
+            && s.is_char_boundary(prefix.len())
+            && s[..prefix.len()].eq_ignore_ascii_case(prefix)
+        {
             s = &s[prefix.len()..];
             break;
         }
@@ -290,9 +300,28 @@ pub fn reveal_in_explorer(path: &Path) -> Result<(), WinError> {
     Ok(())
 }
 
-/// Open a native Windows File Picker dialog (`GetOpenFileNameW`) and return
-/// the selected file path, or `None` if cancelled.
-pub fn pick_file_dialog(title: &str) -> Option<String> {
+fn encode_ofn_filter(pairs: &[(&str, &str)]) -> Vec<u16> {
+    let mut out = Vec::new();
+    for (label, pattern) in pairs {
+        out.extend(label.encode_utf16());
+        out.push(0);
+        out.extend(pattern.encode_utf16());
+        out.push(0);
+    }
+    if out.is_empty() {
+        out.extend("All Files (*.*)\0*.*\0".encode_utf16());
+    }
+    out.push(0);
+    out
+}
+
+/// Open a native Windows File Picker dialog (`GetOpenFileNameW`) with custom
+/// filter pairs `(label, pattern)` and return the selected file path, or `None`
+/// if cancelled.
+///
+/// IMPORTANT: Must be called on a background thread (never inside a GPUI UI
+/// callback), because `GetOpenFileNameW` runs a nested Win32 modal message loop.
+pub fn pick_file_dialog_filtered(title: &str, filter_pairs: &[(&str, &str)]) -> Option<String> {
     #[repr(C)]
     struct OpenFileNameW {
         l_struct_size: u32,
@@ -323,12 +352,14 @@ pub fn pick_file_dialog(title: &str) -> Option<String> {
     unsafe extern "system" {
         fn GetOpenFileNameW(lpofn: *mut OpenFileNameW) -> i32;
     }
+    const OFN_NOCHANGEDIR: u32 = 0x0000_0008;
     const OFN_PATHMUSTEXIST: u32 = 0x0000_0800;
     const OFN_FILEMUSTEXIST: u32 = 0x0000_1000;
-    const OFN_NOCHANGEDIR: u32 = 0x0000_0008;
+    const OFN_EXPLORER: u32 = 0x0008_0000;
 
+    let _com = ComGuard::new();
     let mut file_buf = vec![0u16; 32768];
-    let filter: Vec<u16> = "All Files (*.*)\0*.*\0\0".encode_utf16().collect();
+    let filter = encode_ofn_filter(filter_pairs);
     let title_w: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
     let mut ofn = OpenFileNameW {
         l_struct_size: std::mem::size_of::<OpenFileNameW>() as u32,
@@ -344,7 +375,7 @@ pub fn pick_file_dialog(title: &str) -> Option<String> {
         n_max_file_title: 0,
         lpstr_initial_dir: std::ptr::null(),
         lpstr_title: title_w.as_ptr(),
-        flags: OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR,
+        flags: OFN_EXPLORER | OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR,
         n_file_offset: 0,
         n_file_extension: 0,
         lpstr_def_ext: std::ptr::null(),
@@ -355,7 +386,7 @@ pub fn pick_file_dialog(title: &str) -> Option<String> {
         dw_reserved: 0,
         flags_ex: 0,
     };
-    // SAFETY: valid OPENFILENAMEW pointing to NUL-terminated UTF-16 buffers.
+    // SAFETY: valid OPENFILENAMEW pointing to NUL-terminated UTF-16 buffers with STA COM active.
     let ok = unsafe { GetOpenFileNameW(&mut ofn) };
     if ok == 0 {
         return None;
@@ -371,9 +402,23 @@ pub fn pick_file_dialog(title: &str) -> Option<String> {
     }
 }
 
-/// Open a native Windows Save File dialog (`GetSaveFileNameW`) with a
-/// suggested filename and return the chosen path, or `None` if cancelled.
-pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
+/// Open a native Windows File Picker dialog (`GetOpenFileNameW`) and return
+/// the selected file path, or `None` if cancelled.
+pub fn pick_file_dialog(title: &str) -> Option<String> {
+    pick_file_dialog_filtered(title, &[("All Files (*.*)", "*.*")])
+}
+
+/// Open a native Windows Save File dialog (`GetSaveFileNameW`) with custom
+/// filter pairs and default extension, returning the chosen path or `None`.
+///
+/// IMPORTANT: Must be called on a background thread (never inside a GPUI UI
+/// callback), because `GetSaveFileNameW` runs a nested Win32 modal message loop.
+pub fn save_file_dialog_filtered(
+    title: &str,
+    suggested_name: &str,
+    filter_pairs: &[(&str, &str)],
+    default_ext: &str,
+) -> Option<String> {
     #[repr(C)]
     struct OpenFileNameW {
         l_struct_size: u32,
@@ -407,7 +452,9 @@ pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
     const OFN_OVERWRITEPROMPT: u32 = 0x0000_0002;
     const OFN_NOCHANGEDIR: u32 = 0x0000_0008;
     const OFN_PATHMUSTEXIST: u32 = 0x0000_0800;
+    const OFN_EXPLORER: u32 = 0x0008_0000;
 
+    let _com = ComGuard::new();
     let mut file_buf = vec![0u16; 32768];
     for (i, unit) in suggested_name.encode_utf16().enumerate() {
         if i + 1 >= file_buf.len() {
@@ -415,11 +462,12 @@ pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
         }
         file_buf[i] = unit;
     }
-    let filter: Vec<u16> = "日志文件 (*.txt;*.log)\0*.txt;*.log\0All Files (*.*)\0*.*\0\0"
-        .encode_utf16()
-        .collect();
+    let filter = encode_ofn_filter(filter_pairs);
     let title_w: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
-    let def_ext: Vec<u16> = "txt\0".encode_utf16().collect();
+    let def_ext: Vec<u16> = default_ext
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
     let mut ofn = OpenFileNameW {
         l_struct_size: std::mem::size_of::<OpenFileNameW>() as u32,
         hwnd_owner: std::ptr::null_mut(),
@@ -434,10 +482,14 @@ pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
         n_max_file_title: 0,
         lpstr_initial_dir: std::ptr::null(),
         lpstr_title: title_w.as_ptr(),
-        flags: OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR,
+        flags: OFN_EXPLORER | OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR,
         n_file_offset: 0,
         n_file_extension: 0,
-        lpstr_def_ext: def_ext.as_ptr(),
+        lpstr_def_ext: if default_ext.is_empty() {
+            std::ptr::null()
+        } else {
+            def_ext.as_ptr()
+        },
         l_cust_data: 0,
         lpfn_hook: 0,
         lp_template_name: std::ptr::null(),
@@ -445,7 +497,7 @@ pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
         dw_reserved: 0,
         flags_ex: 0,
     };
-    // SAFETY: valid OPENFILENAMEW pointing to NUL-terminated UTF-16 buffers.
+    // SAFETY: valid OPENFILENAMEW pointing to NUL-terminated UTF-16 buffers with STA COM active.
     let ok = unsafe { GetSaveFileNameW(&mut ofn) };
     if ok == 0 {
         return None;
@@ -459,6 +511,20 @@ pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
     } else {
         Some(String::from_utf16_lossy(&file_buf[..len]))
     }
+}
+
+/// Open a native Windows Save File dialog (`GetSaveFileNameW`) with a
+/// suggested filename and return the chosen path, or `None` if cancelled.
+pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
+    save_file_dialog_filtered(
+        title,
+        suggested_name,
+        &[
+            ("日志文件 (*.txt;*.log)", "*.txt;*.log"),
+            ("All Files (*.*)", "*.*"),
+        ],
+        "txt",
+    )
 }
 
 /// Check whether a path looks like a shortcut handled by `resolve_shortcut`.
@@ -646,6 +712,11 @@ mod tests {
         assert_eq!(
             normalize_regedit_key(r"Computer\HKCR\*\shellex"),
             r"HKEY_CLASSES_ROOT\*\shellex"
+        );
+        // Must not panic when byte index 10 splits a multi-byte Chinese character.
+        assert_eq!(
+            normalize_regedit_key("你好世界测试\\Software"),
+            "你好世界测试\\Software"
         );
     }
 }

@@ -357,7 +357,9 @@ pub fn shell_execute_detached(
     let wverb = verb.map(wide);
     let mut info: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
     info.cbSize = size_of::<SHELLEXECUTEINFOW>() as u32;
-    info.fMask = SEE_MASK_FLAG_NO_UI | SEE_MASK_NOASYNC;
+    // Omit SEE_MASK_NOASYNC so detached launches (browser/Explorer/URL) never
+    // run a nested synchronous STA message pump on the GPUI UI thread.
+    info.fMask = SEE_MASK_FLAG_NO_UI;
     info.lpVerb = wverb.as_ref().map_or(ptr::null(), |v| v.as_ptr());
     info.lpFile = wt.as_ptr();
     info.lpParameters = wparams.as_ref().map_or(ptr::null(), |v| v.as_ptr());

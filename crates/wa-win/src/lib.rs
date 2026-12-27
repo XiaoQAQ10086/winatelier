@@ -27,10 +27,11 @@ use windows_sys::Win32::System::Threading::{
     PROCESS_SET_INFORMATION, QueryFullProcessImageNameW, SetPriorityClass, SetProcessAffinityMask,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    CallWindowProcW, DefWindowProcW, EnumWindows, GWLP_WNDPROC, GetClassNameW, GetSystemMetrics,
-    GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, IMAGE_ICON, IsIconic, IsWindow,
-    IsWindowVisible, IsZoomed, LoadImageW, SM_CXICON, SM_CXSMICON, SM_CYICON, SM_CYSMICON,
-    SendMessageW, SetWindowLongPtrW, WM_CLOSE, WNDPROC,
+    CallWindowProcW, DefWindowProcW, EnumWindows, GW_HWNDPREV, GWL_EXSTYLE, GWL_STYLE,
+    GWLP_WNDPROC, GetClassNameW, GetSystemMetrics, GetWindow, GetWindowLongPtrW, GetWindowRect,
+    GetWindowThreadProcessId, IMAGE_ICON, IsIconic, IsWindow, IsWindowVisible, IsZoomed,
+    LoadImageW, SM_CXICON, SM_CXSMICON, SM_CYICON, SM_CYSMICON, SendMessageW, SetWindowLongPtrW,
+    WM_CLOSE, WNDPROC, WS_EX_LAYERED, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT, WS_VISIBLE,
 };
 use windows_sys::core::BOOL;
 
@@ -75,6 +76,8 @@ pub mod crypto;
 pub mod defender;
 pub mod filemon;
 pub mod fs;
+pub mod hardware_native;
+pub mod memreduct;
 pub mod net;
 pub mod power;
 pub mod proc_exec;
@@ -263,12 +266,16 @@ fn read_io_bytes(handle: HANDLE) -> u64 {
 }
 
 /// Fill the queryable fields of a `WinProcess` from a live process handle.
-fn enrich(p: &mut WinProcess, handle: HANDLE) {
-    p.path = read_path(handle);
+/// When `cached_path` is provided (`Some(p)`), skips `QueryFullProcessImageNameW`.
+fn enrich(p: &mut WinProcess, handle: HANDLE, cached_path: Option<Option<String>>) {
     if let Some((created, cpu_time)) = read_times(handle) {
         p.created = created;
         p.cpu_time_100ns = cpu_time;
     }
+    p.path = match cached_path {
+        Some(path) => path,
+        None => read_path(handle),
+    };
     // SAFETY: `handle` is a valid process handle with query rights.
     let priority = unsafe { GetPriorityClass(handle) };
     if priority != 0 {
@@ -289,12 +296,15 @@ fn enrich(p: &mut WinProcess, handle: HANDLE) {
 }
 
 /// Enumerate every process in the system (Toolhelp snapshot + per-process detail).
+/// Caches `(pid, created_filetime) -> exe_path` across snapshots so
+/// `QueryFullProcessImageNameW` is only invoked once per newly-spawned process.
 pub fn snapshot_processes() -> Vec<WinProcess> {
+    type PathCacheMap = HashMap<(u32, u64), Option<String>>;
+    static PATH_CACHE: OnceLock<Mutex<PathCacheMap>> = OnceLock::new();
+    let cache = PATH_CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+
     // Enable SeDebugPrivilege / SeIncreaseBasePriorityPrivilege BEFORE the very
-    // first snapshot so all later snapshots see the same process set. Without
-    // this, SYSTEM service processes that could not be opened showed up without
-    // path/icon/memory at the bottom of "Background processes" and then jumped
-    // to "Windows processes" after the first click (which enabled privileges).
+    // first snapshot so all later snapshots see the same process set.
     sys::prepare_process_access();
     let mut out = Vec::new();
     // SAFETY: standard Toolhelp snapshot; INVALID_HANDLE_VALUE is checked.
@@ -303,6 +313,9 @@ pub fn snapshot_processes() -> Vec<WinProcess> {
         return out;
     }
     let _snapshot_guard = OwnedHandle(snapshot);
+
+    let prev_map = cache.lock().map(|g| g.clone()).unwrap_or_default();
+    let mut next_map = HashMap::with_capacity(prev_map.len().max(128));
 
     let mut entry = PROCESSENTRY32W {
         dwSize: size_of::<PROCESSENTRY32W>() as u32,
@@ -319,12 +332,25 @@ pub fn snapshot_processes() -> Vec<WinProcess> {
             ..Default::default()
         };
         if let Ok(handle) = open_process(p.pid, PROCESS_QUERY_LIMITED_INFORMATION) {
-            enrich(&mut p, handle.0);
+            if let Some((created, cpu_time)) = read_times(handle.0) {
+                p.created = created;
+                p.cpu_time_100ns = cpu_time;
+            }
+            let cached = (p.created != 0)
+                .then(|| prev_map.get(&(p.pid, p.created)).cloned())
+                .flatten();
+            enrich(&mut p, handle.0, cached);
+            if p.created != 0 {
+                next_map.insert((p.pid, p.created), p.path.clone());
+            }
         }
         out.push(p);
         entry.dwSize = size_of::<PROCESSENTRY32W>() as u32;
         // SAFETY: entry is a valid PROCESSENTRY32W.
         ok = unsafe { Process32NextW(snapshot, &mut entry) };
+    }
+    if let Ok(mut g) = cache.lock() {
+        *g = next_map;
     }
     out
 }
@@ -343,7 +369,7 @@ pub fn query_process(pid: u32) -> Option<WinProcess> {
         name,
         ..Default::default()
     };
-    enrich(&mut p, handle.0);
+    enrich(&mut p, handle.0, Some(path));
     Some(p)
 }
 
@@ -686,6 +712,110 @@ pub fn main_window_minimized() -> bool {
         Some(hwnd) => unsafe { IsIconic(hwnd) != 0 },
         None => false,
     }
+}
+
+/// True when the main window is on an inactive Virtual Desktop (`DWMWA_CLOAKED`)
+/// or completely covered by an opaque top-level window above it in Z-order
+/// (e.g. a full-screen game or maximized browser). Lets the UI hibernate
+/// polling & trim RAM automatically even when not minimized to tray.
+pub fn main_window_occluded() -> bool {
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmGetWindowAttribute(
+            hwnd: HWND,
+            dw_attribute: u32,
+            pv_attribute: *mut std::ffi::c_void,
+            cb_attribute: u32,
+        ) -> i32;
+    }
+    const DWMWA_CLOAKED: u32 = 14;
+    const DWMWA_EXTENDED_FRAME_BOUNDS: u32 = 9;
+
+    let Some(hwnd) = tray::main_window() else {
+        return false;
+    };
+    unsafe {
+        if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 {
+            return true;
+        }
+        let mut cloaked: u32 = 0;
+        if DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_CLOAKED,
+            (&mut cloaked as *mut u32).cast::<std::ffi::c_void>(),
+            size_of::<u32>() as u32,
+        ) == 0
+            && cloaked != 0
+        {
+            return true;
+        }
+        let mut self_rect = RECT {
+            left: 0,
+            top: 0,
+            right: 0,
+            bottom: 0,
+        };
+        if DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS,
+            (&mut self_rect as *mut RECT).cast::<std::ffi::c_void>(),
+            size_of::<RECT>() as u32,
+        ) != 0
+            && GetWindowRect(hwnd, &mut self_rect) == 0
+        {
+            return false;
+        }
+        if self_rect.right <= self_rect.left || self_rect.bottom <= self_rect.top {
+            return true;
+        }
+
+        // Walk Z-order strictly above our HWND (typically 1..20 top-level windows).
+        let mut cur = GetWindow(hwnd, GW_HWNDPREV);
+        let mut steps = 0usize;
+        while !cur.is_null() && steps < 64 {
+            steps += 1;
+            let style = GetWindowLongPtrW(cur, GWL_STYLE) as u32;
+            let ex = GetWindowLongPtrW(cur, GWL_EXSTYLE) as u32;
+            let is_vis =
+                (style & WS_VISIBLE) != 0 && IsWindowVisible(cur) != 0 && IsIconic(cur) == 0;
+            let is_opaque = (ex & (WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_TOOLWINDOW)) == 0;
+            if is_vis && is_opaque {
+                let mut c_cloak: u32 = 0;
+                let not_cloaked = DwmGetWindowAttribute(
+                    cur,
+                    DWMWA_CLOAKED,
+                    (&mut c_cloak as *mut u32).cast::<std::ffi::c_void>(),
+                    size_of::<u32>() as u32,
+                ) != 0
+                    || c_cloak == 0;
+                if not_cloaked {
+                    let mut r = RECT {
+                        left: 0,
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                    };
+                    let got = DwmGetWindowAttribute(
+                        cur,
+                        DWMWA_EXTENDED_FRAME_BOUNDS,
+                        (&mut r as *mut RECT).cast::<std::ffi::c_void>(),
+                        size_of::<RECT>() as u32,
+                    ) == 0
+                        || GetWindowRect(cur, &mut r) != 0;
+                    if got
+                        && r.left <= self_rect.left
+                        && r.top <= self_rect.top
+                        && r.right >= self_rect.right
+                        && r.bottom >= self_rect.bottom
+                    {
+                        return true;
+                    }
+                }
+            }
+            cur = GetWindow(cur, GW_HWNDPREV);
+        }
+    }
+    false
 }
 
 pub fn ensure_close_guard() -> bool {

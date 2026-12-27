@@ -17,7 +17,7 @@ use std::sync::OnceLock;
 
 use wa_engine::ActionLog;
 
-pub const APP_VERSION: &str = "v61-rc";
+pub const APP_VERSION: &str = "v68-rc";
 
 pub fn logs_root(data_dir: &Path) -> PathBuf {
     data_dir.join("logs")

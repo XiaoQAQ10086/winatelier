@@ -38,6 +38,7 @@ use crate::icons::{Glyph, brand_mark, icon, nav_rail};
 use crate::m2::{M2State, M2Tab, SysView};
 use crate::pages::backup::BackupUiState;
 use crate::pages::defender::DefenderUiState;
+use crate::pages::memory::MemoryCleanerUiState;
 use crate::pages::power::PowerUiState;
 use crate::pages::rules::AdvRuleCat;
 use crate::pages::tweaks::TweakUiState;
@@ -61,7 +62,9 @@ actions!(winatelier, [OpenCommandPalette, DismissOverlays]);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
     Processes,
+    Memory,
     Uninstaller,
+    SysManager,
     WebView2,
     Tweaks,
     Power,
@@ -76,7 +79,9 @@ impl Page {
     pub fn title(self) -> &'static str {
         match self {
             Page::Processes => tr("进程管理", "Processes"),
+            Page::Memory => tr("内存整理", "Memory Cleaner"),
             Page::Uninstaller => tr("卸载器", "Uninstaller"),
+            Page::SysManager => tr("系统管理", "System Manager"),
             Page::WebView2 => tr("WebView2在线下载与精简", "WebView2 Online & Lite"),
             Page::Tweaks => tr("系统调优", "System Tuning"),
             Page::Power => tr("电源计划", "Power Plans"),
@@ -151,6 +156,9 @@ pub struct WinAtelierApp {
     pub notice_gen: u64,
     pub menu_gen: u64,
     pub hidden: bool,
+    pub occluded_since: Option<Instant>,
+    pub proc_refreshing: bool,
+    pub hw_live_refreshing: bool,
     pub focus_handle: FocusHandle,
 
     // Processes state
@@ -174,6 +182,7 @@ pub struct WinAtelierApp {
     // Overlays & modals
     pub undo_modal_open: bool,
     pub palette_open: bool,
+    pub palette_opening: bool,
     pub palette_gen: u64,
     pub palette_blur_bg: Option<Arc<RenderImage>>,
     pub palette_input: Entity<InputState>,
@@ -226,6 +235,7 @@ pub struct WinAtelierApp {
     pub adv_overview_only_selected: bool,
 
     // System Tuning & Defender state
+    pub mem_ui: MemoryCleanerUiState,
     pub tweaks: TweakUiState,
     pub defender: DefenderUiState,
     pub backup: BackupUiState,
@@ -529,22 +539,53 @@ impl WinAtelierApp {
             }
         });
 
-        // 1.2s periodic refresh (strictly paused while hidden/minimized or off Processes page)
+        // 1.2s periodic refresh:
+        // - Pauses automatically when minimized, hidden in tray, OR completely
+        //   covered by another window / on an inactive Virtual Desktop (0% UI CPU/GPU)
+        // - Collects process snapshots & live hardware sensors on `background_executor`
+        //   so the GPUI UI thread never stalls on Win32 enumeration.
         cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor()
                     .timer(Duration::from_millis(1200))
                     .await;
                 let alive = this.update(cx, |app, cx| {
+                    // Auto-clean memory guard runs even when minimized to tray
+                    // (60s anti-thrash cooldown inside `maybe_run_auto_memory_clean`).
+                    app.maybe_run_auto_memory_clean(cx);
+
                     let visible = wa_app::main_window_visible() && !wa_app::main_window_minimized();
                     if !visible {
+                        app.occluded_since = None;
                         if !app.hidden {
                             app.hidden = true;
+                            crate::process_model::clear_exe_icon_cache();
+                            crate::m2::clear_m2_icon_caches();
                             wa_app::trim_self_working_set();
                         }
                         return;
                     }
                     app.hidden = false;
+
+                    // Occluded behind a full-screen game / maximized app or inactive virtual desktop:
+                    // pause all UI polling & GPU repaints immediately; trim RAM after 15s continuous occlusion.
+                    if wa_app::main_window_occluded() {
+                        match app.occluded_since {
+                            None => {
+                                app.occluded_since = Some(Instant::now());
+                            }
+                            Some(t) if t.elapsed() >= Duration::from_secs(15) => {
+                                // Trim once per occlusion episode by advancing marker far into the future.
+                                if t.elapsed() < Duration::from_secs(18) {
+                                    wa_app::trim_self_working_set();
+                                }
+                            }
+                            _ => {}
+                        }
+                        return;
+                    }
+                    app.occluded_since = None;
+
                     // Flush debounced window resize persistence once drag settles (>=400ms)
                     if let Some((sz, at)) = app.pending_save_size
                         && at.elapsed() >= Duration::from_millis(400)
@@ -557,12 +598,70 @@ impl WinAtelierApp {
                             let _ = app.ctx.save_settings();
                         }
                     }
+
                     if app.page == Page::Processes {
-                        app.ctx.processes_mut().refresh();
-                        app.mem_stats = wa_app::system_memory_stats();
-                        app.disk_stats = wa_app::system_disk_stats();
-                        app.window_pids = wa_app::visible_window_pids();
+                        if !app.proc_refreshing {
+                            app.proc_refreshing = true;
+                            cx.spawn(async move |this, cx| {
+                                let (snap, mem, disk, wpids) = cx
+                                    .background_executor()
+                                    .spawn(async move {
+                                        let snap = wa_app::snapshot_processes_raw();
+                                        let mem = wa_app::system_memory_stats();
+                                        let disk = wa_app::system_disk_stats();
+                                        let wpids = wa_app::visible_window_pids();
+                                        (snap, mem, disk, wpids)
+                                    })
+                                    .await;
+                                let _ = this.update(cx, |app, cx| {
+                                    app.proc_refreshing = false;
+                                    app.ctx.processes_mut().apply_snapshot(snap);
+                                    app.mem_stats = mem;
+                                    app.disk_stats = disk;
+                                    app.window_pids = wpids;
+                                    cx.notify();
+                                });
+                            })
+                            .detach();
+                        }
+                    } else if app.page == Page::Memory {
+                        app.mem_ui.snap = wa_app::query_memory_snapshot();
                         cx.notify();
+                    } else if app.page == Page::Hardware
+                        && matches!(
+                            app.hw_tab,
+                            crate::pages::hardware::HardwareTab::Cpu
+                                | crate::pages::hardware::HardwareTab::Gpu
+                        )
+                        && app.tweaks.hw_info.is_some()
+                        && !app.hw_live_refreshing
+                    {
+                        app.hw_live_refreshing = true;
+                        let need_gpu = app.hw_tab == crate::pages::hardware::HardwareTab::Gpu;
+                        cx.spawn(async move |this, cx| {
+                            let (cpu_cur, cpu_freqs, nv_live) = cx
+                                .background_executor()
+                                .spawn(async move {
+                                    let (cur, _max, freqs) = wa_app::query_cpu_live_freqs();
+                                    let nv = if need_gpu {
+                                        wa_app::probe_nvidia_live()
+                                    } else {
+                                        Vec::new()
+                                    };
+                                    (cur, freqs, nv)
+                                })
+                                .await;
+                            let _ = this.update(cx, |app, cx| {
+                                app.hw_live_refreshing = false;
+                                if let Some(ref mut hw) = app.tweaks.hw_info {
+                                    wa_app::tweak::hardware::apply_live_hw_sensors(
+                                        hw, cpu_cur, cpu_freqs, &nv_live,
+                                    );
+                                    cx.notify();
+                                }
+                            });
+                        })
+                        .detach();
                     } else if app.page == Page::Logs {
                         let sizes = app.ctx.log_sizes();
                         if sizes != app.last_log_sizes {
@@ -598,9 +697,7 @@ impl WinAtelierApp {
                             cx.notify();
                         }
                         wa_app::TrayEvent::TrimMemoryNow => {
-                            app.ctx.trim_now(128);
-                            app.set_notice(true, tr("已执行系统内存整理", "Memory trim triggered"));
-                            cx.notify();
+                            app.trigger_memory_clean(None, "托盘", cx);
                         }
                         wa_app::TrayEvent::PowerPlanSwitched => {
                             app.set_notice(
@@ -652,6 +749,9 @@ impl WinAtelierApp {
             notice_gen: 0,
             menu_gen: 0,
             hidden: false,
+            occluded_since: None,
+            proc_refreshing: false,
+            hw_live_refreshing: false,
             focus_handle,
             proc_query_input,
             query: String::new(),
@@ -671,6 +771,7 @@ impl WinAtelierApp {
             proc_scroll: UniformListScrollHandle::new(),
             undo_modal_open: false,
             palette_open: false,
+            palette_opening: false,
             palette_gen: 0,
             palette_blur_bg: None,
             palette_input,
@@ -715,6 +816,7 @@ impl WinAtelierApp {
             adv_disable_eco: true,
             adv_keep_display: false,
             adv_overview_only_selected: false,
+            mem_ui: MemoryCleanerUiState::new(),
             tweaks: TweakUiState::new(),
             defender: DefenderUiState::new(),
             backup: BackupUiState::new(),
@@ -757,6 +859,13 @@ impl WinAtelierApp {
                 .log_event("导航", &format!("切换页面：{from} → {}", page.title()));
             if page == Page::Logs {
                 self.refresh_logs();
+            } else if page == Page::Memory {
+                self.mem_ui.snap = wa_app::query_memory_snapshot();
+            } else if page == Page::SysManager {
+                let v = self.m2.sys_view;
+                if !self.m2.sys_loaded.contains(&v) {
+                    self.m2_load_sys_view(v, cx);
+                }
             } else if page == Page::Hardware {
                 if self.tweaks.hw_info.is_none() && !self.tweaks.hw_loading {
                     self.load_hardware_overview(cx);
@@ -1373,12 +1482,8 @@ impl WinAtelierApp {
                 subtitle: sub.into(),
                 run: Rc::new(move |app, _, cx| app.set_page(p, cx)),
             };
-        let m2_cmd = |cat: &'static str,
-                      title: &'static str,
-                      sub: &'static str,
-                      tab: M2Tab,
-                      sv: Option<SysView>| {
-            CommandItem {
+        let m2_cmd =
+            |cat: &'static str, title: &'static str, sub: &'static str, tab: M2Tab| CommandItem {
                 category: cat,
                 title: title.into(),
                 subtitle: sub.into(),
@@ -1388,21 +1493,33 @@ impl WinAtelierApp {
                     if tab == M2Tab::Cleaners {
                         m2::warm_browser_icons_async(cx);
                     }
-                    if let Some(v) = sv {
-                        app.m2.sys_view = v;
-                        if !app.m2.sys_loaded.contains(&v) {
-                            app.m2_load_sys_view(v, cx);
-                        }
+                }),
+            };
+        let sys_cmd =
+            |cat: &'static str, title: &'static str, sub: &'static str, sv: SysView| CommandItem {
+                category: cat,
+                title: title.into(),
+                subtitle: sub.into(),
+                run: Rc::new(move |app, _, cx| {
+                    app.m2.sys_view = sv;
+                    app.set_page(Page::SysManager, cx);
+                    if !app.m2.sys_loaded.contains(&sv) {
+                        app.m2_load_sys_view(sv, cx);
                     }
                 }),
-            }
-        };
+            };
         let mut all = vec![
             nav_cmd(
                 "页面",
                 tr("进程管理", "Processes"),
                 "实时 CPU / 磁盘 / 内存监控与优先级/亲和性/效能模式调优",
                 Page::Processes,
+            ),
+            nav_cmd(
+                "页面",
+                tr("内存整理", "Memory Cleaner"),
+                "系统内存释放（工作集 / 备用列表 / 系统文件缓存 / 物理页合并 / 自动清理）",
+                Page::Memory,
             ),
             nav_cmd(
                 "页面",
@@ -1413,7 +1530,7 @@ impl WinAtelierApp {
             nav_cmd(
                 "页面",
                 tr("WebView2在线下载与精简", "WebView2 Online & Lite"),
-                "在线下载微软官方最新版 WebView2 并 1:1 精简安装，含实时清理与彻底卸载 Edge / WebView2",
+                "在线下载微软官方 WebView2 并精简部署，含残留清理与彻底卸载 Edge / WebView2",
                 Page::WebView2,
             ),
             nav_cmd(
@@ -1440,82 +1557,86 @@ impl WinAtelierApp {
                 "查看本机操作系统、处理器、主板、内存条、显卡、磁盘与网络适配器",
                 Page::Hardware,
             ),
+            nav_cmd(
+                "页面",
+                tr("系统管理", "System Manager"),
+                "启动项（含已开启/未开启、UWP 与开机任务）、系统服务、计划任务、右键菜单、商店应用、系统更新与浏览器扩展",
+                Page::SysManager,
+            ),
             m2_cmd(
                 "清理",
                 tr("程序卸载器", "Program Uninstaller"),
                 "卸载程序并深度扫描清理文件与注册表残留",
                 M2Tab::Programs,
-                None,
             ),
             m2_cmd(
                 "清理",
                 tr("垃圾与注册表清理", "Junk & Registry Cleaners"),
                 "Windows 清理、Web 浏览器缓存、16 大注册表失效项扫描",
                 M2Tab::Cleaners,
-                None,
             ),
-            m2_cmd(
+            sys_cmd(
+                "管理",
+                tr("启动管理器", "Startup Manager"),
+                "统一开关管理注册表、启动文件夹、UWP 商店应用与登录计划任务（含已开启/未开启）",
+                SysView::Startup,
+            ),
+            sys_cmd(
                 "管理",
                 tr("Windows 商店应用管理", "Store Apps Manager"),
                 "卸载、重置或定位 UWP / Store 应用",
-                M2Tab::Backups,
-                Some(SysView::StoreApps),
+                SysView::StoreApps,
             ),
-            m2_cmd(
+            sys_cmd(
                 "管理",
-                tr("启动管理器", "Startup Manager"),
-                "管理注册表与启动文件夹开机自启项",
-                M2Tab::Backups,
-                Some(SysView::Startup),
+                tr("程序组件管理", "Program Components"),
+                "查看系统运行库、组件与注册表定位",
+                SysView::Components,
             ),
-            m2_cmd(
+            sys_cmd(
                 "管理",
                 tr("系统服务管理", "Services Manager"),
-                "启停、禁用或查看 Windows 系统服务",
-                M2Tab::Backups,
-                Some(SysView::Services),
+                "开关启用/禁用、启停或删除 Windows 系统服务",
+                SysView::Services,
             ),
-            m2_cmd(
+            sys_cmd(
                 "管理",
-                tr("计划任务管理器", "Task Scheduler"),
-                "启用、停用、运行或删除 Windows 计划任务",
-                M2Tab::Backups,
-                Some(SysView::Tasks),
+                tr("计划程序任务管理", "Scheduled Tasks"),
+                "开关启用/停用、查看说明与触发条件、隐藏 Microsoft 条目、运行或删除 Windows 计划任务",
+                SysView::Tasks,
             ),
-            m2_cmd(
+            sys_cmd(
                 "管理",
                 tr("上下文菜单管理器", "Context Menu Manager"),
-                "清理资源管理器 Shell / ShellEx 右键菜单项",
-                M2Tab::Backups,
-                Some(SysView::ContextMenu),
+                "开关启用/禁用或删除资源管理器 Shell / ShellEx 右键菜单项",
+                SysView::ContextMenu,
             ),
-            m2_cmd(
+            sys_cmd(
                 "管理",
                 tr("Windows 更新管理器", "Windows Updates Manager"),
                 "查看或卸载已安装的 KB 系统更新",
-                M2Tab::Backups,
-                Some(SysView::Updates),
+                SysView::Updates,
             ),
-            m2_cmd(
+            sys_cmd(
                 "管理",
                 tr("浏览器扩展管理器", "Browser Extensions Manager"),
                 "查看或移除 Edge / Chrome / Firefox 等浏览器扩展",
-                M2Tab::Backups,
-                Some(SysView::BrowserExt),
+                SysView::BrowserExt,
             ),
-            m2_cmd(
-                "管理",
-                tr("清理备份恢复", "Cleanup Backups"),
-                "一键恢复清理前自动备份的文件与注册表",
-                M2Tab::Backups,
-                Some(SysView::Backups),
-            ),
+            CommandItem {
+                category: "备份",
+                title: tr("清理备份恢复", "Cleanup Backups").into(),
+                subtitle: "一键恢复清理前自动备份的文件与注册表".into(),
+                run: Rc::new(|app, _w, cx| {
+                    app.backup.section = pages::backup::BackupSection::Cleanup;
+                    app.set_page(Page::BackupRestore, cx);
+                }),
+            },
             m2_cmd(
                 "工具",
                 tr("哈希与签名 / 安全粉碎", "Hash & Shredder"),
                 "校验文件 SHA-256 / 数字签名，或多轮安全粉碎文件",
                 M2Tab::Tools,
-                None,
             ),
             nav_cmd(
                 "页面",
@@ -1531,17 +1652,34 @@ impl WinAtelierApp {
             ),
             CommandItem {
                 category: "动作",
-                title: tr("立即整理系统内存", "Trim Memory Now").into(),
-                subtitle: "立刻释放高占用进程的空闲工作集内存".into(),
-                run: Rc::new(|app, _, _| {
-                    app.ctx.trim_now(128);
-                    app.set_notice(
-                        true,
-                        tr("已触发全系统内存工作集整理", "Trimmed working sets"),
-                    );
+                title: tr("立即清理系统内存（按当前策略）", "Clean System Memory Now").into(),
+                subtitle: "按「内存整理」页面勾选的清理区域立即释放内存".into(),
+                run: Rc::new(|app, _, cx| {
+                    app.trigger_memory_clean(None, "快捷搜索", cx);
+                }),
+            },
+            CommandItem {
+                category: "动作",
+                title: tr("游戏防卡顿 · 清理备用内存列表", "Gaming Standby List Clean").into(),
+                subtitle:
+                    "仅清备用列表 Standby List + 低优先级备用列表 + 无损合并内存页，不动游戏工作集"
+                        .into(),
+                run: Rc::new(|app, _, cx| {
+                    app.trigger_memory_clean(Some(wa_app::PRESET_GAMING), "游戏快清", cx);
                 }),
             },
         ];
+        // Index all 8 Mem Reduct kernel memory regions for Spotlight search
+        for region in wa_app::MemoryRegion::ALL {
+            all.push(CommandItem {
+                category: "内存",
+                title: format!("{}（{}）", region.title_zh(), region.title_en()),
+                subtitle: format!("{} · {}", region.risk().label_zh(), region.summary_zh()),
+                run: Rc::new(|app, _, cx| {
+                    app.set_page(Page::Memory, cx);
+                }),
+            });
+        }
         if !q.is_empty() {
             // 1. All core system tweaks (excluding hidden UacProtection replaced by 4-level UAC)
             for tid in wa_app::tweak::TweakId::ALL {
@@ -1650,7 +1788,7 @@ impl WinAtelierApp {
                 (
                     "WebView2",
                     "在线下载微软官方版并精简安装",
-                    "从微软官方 CDN 下载最新签名版 WebView2 并按核心白名单 1:1 精简部署",
+                    "从微软官方源下载安装包并精简部署 WebView2",
                     Page::WebView2,
                 ),
                 (
@@ -1824,8 +1962,8 @@ impl WinAtelierApp {
                     pages::tweaks::TuneSection::EdgeTools,
                 ),
                 (
-                    "Windows Defender 防护与移除",
-                    "查看 Defender 实时状态，或执行带备份的彻底移除与还原",
+                    "Windows Defender 防护与卸载",
+                    "查看 Defender 实时状态，或执行彻底卸载（不提供还原）",
                     pages::tweaks::TuneSection::Defender,
                 ),
             ] {
@@ -1935,8 +2073,8 @@ impl WinAtelierApp {
         // Quick Jump (30) + gap(3) + spacer(4) + gap(3) = 40
         let mut y = 40.0_f32;
         let groups: [(usize, &[Page]); 4] = [
-            (0, &[Page::Processes, Page::Rules]),
-            (1, &[Page::Uninstaller, Page::WebView2]),
+            (0, &[Page::Processes, Page::Memory, Page::Rules]),
+            (1, &[Page::Uninstaller, Page::SysManager, Page::WebView2]),
             (2, &[Page::Tweaks, Page::Power, Page::BackupRestore]),
             (3, &[Page::Hardware, Page::Logs, Page::Settings]),
         ];
@@ -1977,9 +2115,9 @@ impl WinAtelierApp {
             let close_press = crate::theme::mix(p.danger, hex(0x000000), 0.16);
             div()
                 .id(id)
-                .w(px(38.))
+                .w(px(36.))
                 .h(px(28.))
-                .rounded(px(7.))
+                .rounded(px(8.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -2013,9 +2151,10 @@ impl WinAtelierApp {
 
         div()
             .w_full()
-            .h(px(44.))
+            .h(px(46.))
             .pl(px(14.))
-            .pr(px(14.))
+            .pr(px(22.))
+            .pt(px(2.))
             .flex()
             .flex_row()
             .items_center()
@@ -2056,7 +2195,7 @@ impl WinAtelierApp {
                     .flex()
                     .flex_row()
                     .items_center()
-                    .gap(px(4.))
+                    .gap(px(6.))
                     .child(cap_btn(
                         "cap-min",
                         Glyph::Minimize,
@@ -2248,6 +2387,12 @@ impl WinAtelierApp {
                     Page::Processes,
                 ))
                 .child(nav_item(
+                    "nav-mem",
+                    Glyph::Memory,
+                    tr("内存整理", "Memory Cleaner"),
+                    Page::Memory,
+                ))
+                .child(nav_item(
                     "nav-rules",
                     Glyph::Rules,
                     tr("规则中心", "Rules"),
@@ -2267,6 +2412,12 @@ impl WinAtelierApp {
                     Glyph::Uninstall,
                     tr("卸载与清理", "Uninstaller"),
                     Page::Uninstaller,
+                ))
+                .child(nav_item(
+                    "nav-sysmgr",
+                    Glyph::Startup,
+                    tr("系统管理", "System Manager"),
+                    Page::SysManager,
                 ))
                 .child(nav_item(
                     "nav-wv2",
@@ -2789,21 +2940,41 @@ impl WinAtelierApp {
     }
 
     pub fn open_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // Capture real Gaussian-blurred snapshot of current window client area (~2 ms)
-        // for authentic Apple frosted-glass backdrop behind Spotlight.
-        self.palette_blur_bg = wa_app::capture_blurred_backdrop(self.dark)
-            .and_then(|(w, h, rgba)| icons::rgba_to_render_image(w, h, rgba));
-        self.palette_open = true;
-        self.palette_gen = self.palette_gen.wrapping_add(1);
-        self.palette_query.clear();
-        self.palette_input.update(cx, |s, cx| {
-            s.set_value("", window, cx);
-            s.focus(window, cx);
-        });
+        if self.palette_open || self.palette_opening {
+            return;
+        }
+        // Capture blurred client-area snapshot on the background pool (~2 ms) so
+        // `PrintWindow` never runs inside an active mutable GPUI `App` borrow.
+        self.palette_opening = true;
+        let dark = self.dark;
+        let win_handle = window.window_handle();
+        cx.spawn(async move |this, cx| {
+            let captured = cx
+                .background_executor()
+                .spawn(async move { wa_app::capture_blurred_backdrop(dark) })
+                .await;
+            let _ = cx.update_window(win_handle, |_, window, cx| {
+                let _ = this.update(cx, |app, cx| {
+                    app.palette_opening = false;
+                    app.palette_blur_bg =
+                        captured.and_then(|(w, h, rgba)| icons::rgba_to_render_image(w, h, rgba));
+                    app.palette_open = true;
+                    app.palette_gen = app.palette_gen.wrapping_add(1);
+                    app.palette_query.clear();
+                    app.palette_input.update(cx, |s, cx| {
+                        s.set_value("", window, cx);
+                        s.focus(window, cx);
+                    });
+                    cx.notify();
+                });
+            });
+        })
+        .detach();
     }
 
     pub fn close_palette(&mut self) {
         self.palette_open = false;
+        self.palette_opening = false;
         self.palette_blur_bg = None;
     }
 
@@ -2923,20 +3094,6 @@ impl WinAtelierApp {
                 spread_radius: px(0.),
                 inset: false,
             },
-            BoxShadow {
-                color: with_alpha(hex(0xffffff), if p.dark { 0.18 } else { 0.94 }),
-                offset: point(px(0.), px(1.5)),
-                blur_radius: px(2.),
-                spread_radius: px(0.),
-                inset: true,
-            },
-            BoxShadow {
-                color: with_alpha(hex(0x000000), if p.dark { 0.28 } else { 0.06 }),
-                offset: point(px(0.), px(-1.)),
-                blur_radius: px(2.),
-                spread_radius: px(0.),
-                inset: true,
-            },
         ];
 
         let dialog = div()
@@ -2952,11 +3109,12 @@ impl WinAtelierApp {
             .flex_col()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
+                // Keep header background transparent over `glass_bg` (GPUI scissor clips
+                // rectangularly, so an inner rectangular bg would poke past the 20px top corners).
                 div()
                     .w_full()
                     .px(px(18.))
                     .py(px(14.))
-                    .bg(with_alpha(hex(0xffffff), if p.dark { 0.03 } else { 0.38 }))
                     .flex()
                     .flex_row()
                     .items_center()
@@ -3224,7 +3382,9 @@ impl Render for WinAtelierApp {
 
         let page_content: AnyElement = match self.page {
             Page::Processes => self.render_processes_page(window, cx).into_any_element(),
+            Page::Memory => self.render_memory_page(cx),
             Page::Uninstaller => self.render_m2_page(cx).into_any_element(),
+            Page::SysManager => self.render_sys_manager_page(cx).into_any_element(),
             Page::WebView2 => self.render_webview2_page(cx),
             Page::Tweaks => self.render_tweaks_page(cx).into_any_element(),
             Page::Power => self.render_power_page(cx).into_any_element(),
@@ -3236,6 +3396,8 @@ impl Render for WinAtelierApp {
         };
 
         // Calm Apple fluid page settle: 180ms quartic ease-out fade + 6px vertical glide.
+        // Wrap `with_animation(...)` inside a non-animated `min_w_0().overflow_hidden()` shell
+        // so `AnimationElement` can never defeat Taffy flexbox width constraints on any page.
         let tgen = self.page_transition_gen;
         let anim_content = div()
             .relative()
@@ -3255,15 +3417,25 @@ impl Render for WinAtelierApp {
                     .overflow_hidden()
                     .flex()
                     .flex_col()
-                    .child(page_content)
-                    .with_animation(
-                        ElementId::Name(format!("page-slide-{tgen}").into()),
-                        Animation::new(Duration::from_millis(180)),
-                        |el, u| {
-                            let e = icons::apple_ease_out(u);
-                            el.opacity(0.35 + 0.65 * e)
-                                .pt(px(((1.0 - e) * 6.0).round()))
-                        },
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_h_0()
+                            .min_w_0()
+                            .w_full()
+                            .overflow_hidden()
+                            .flex()
+                            .flex_col()
+                            .child(page_content)
+                            .with_animation(
+                                ElementId::Name(format!("page-slide-{tgen}").into()),
+                                Animation::new(Duration::from_millis(180)),
+                                |el, u| {
+                                    let e = icons::apple_ease_out(u);
+                                    el.opacity(0.35 + 0.65 * e)
+                                        .pt(px(((1.0 - e) * 6.0).round()))
+                                },
+                            ),
                     ),
             )
             .child(status);
@@ -3302,7 +3474,7 @@ impl Render for WinAtelierApp {
                     .min_w_0()
                     .w_full()
                     .pl(px(14.))
-                    .pr(px(18.))
+                    .pr(px(22.))
                     .pb(px(12.))
                     .overflow_hidden()
                     .flex()

@@ -23,7 +23,10 @@ use crate::i18n::tr;
 use crate::icons::{Glyph, icon, scan_radar, sliding_segmented_toned};
 use crate::m2::{WizardState, WizardStep, cached_app_icon, format_bytes};
 use crate::theme::{hex, pal, with_alpha};
-use crate::widgets::{action_button, card, danger_button, divider, inset_card, pill, small_button};
+use crate::widgets::{
+    action_button, card, danger_button, divider, inset_card, pill, small_button,
+    uniform_list_with_scrollbar,
+};
 use crate::{ContextAction, ContextMenuEntry, ContextMenuState, GAP, WinAtelierApp};
 
 impl WinAtelierApp {
@@ -240,7 +243,7 @@ impl WinAtelierApp {
                     wiz.summary = summary.clone();
                     wiz.step = WizardStep::Done;
                 }
-                app.m2.sys_loaded.remove(&crate::m2::SysView::Backups);
+                app.load_backup_entries(cx);
                 app.set_notice(true, summary);
                 app.m2_load_apps(cx);
                 cx.notify();
@@ -361,11 +364,17 @@ impl WinAtelierApp {
 
         let toolbar = div()
             .w_full()
+            .min_w_0()
             .flex()
             .flex_row()
             .items_center()
             .gap(px(8.))
-            .child(div().flex_1().child(Input::new(&self.m2_query_input)))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .child(Input::new(&self.m2_query_input)),
+            )
             .child(mode_seg)
             .child(action_button(
                 "m2-refresh",
@@ -456,8 +465,10 @@ impl WinAtelierApp {
 
         let table_hdr = div()
             .w_full()
+            .min_w_0()
             .h(px(34.))
-            .px(px(12.))
+            .pl(px(12.))
+            .pr(px(18.))
             .gap(px(10.))
             .flex()
             .flex_row()
@@ -519,7 +530,7 @@ impl WinAtelierApp {
                 count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = if p.dark { p.surface_2 } else { hex(0xf4f4f8) };
+                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
                     let mut out = Vec::with_capacity(range.len());
                     for i in range {
                         let a = &apps_arc[i];
@@ -543,7 +554,7 @@ impl WinAtelierApp {
                             .estimated_kb
                             .map(|kb| format_bytes(kb as u64 * 1024))
                             .unwrap_or_else(|| "—".into());
-                        let date_txt = if a.install_date.len() == 8 {
+                        let date_txt = if a.install_date.len() == 8 && a.install_date.is_ascii() {
                             format!(
                                 "{}-{}-{}",
                                 &a.install_date[0..4],
@@ -557,8 +568,10 @@ impl WinAtelierApp {
                             div()
                                 .id(ElementId::Name(format!("m2a-{i}").into()))
                                 .w_full()
+                                .min_w_0()
                                 .h(px(36.))
-                                .px(px(12.))
+                                .pl(px(12.))
+                                .pr(px(18.))
                                 .gap(px(10.))
                                 .flex()
                                 .flex_row()
@@ -759,6 +772,8 @@ impl WinAtelierApp {
 
             card()
                 .w_full()
+                .min_w_0()
+                .overflow_hidden()
                 .p(px(14.))
                 .flex()
                 .flex_row()
@@ -875,7 +890,11 @@ impl WinAtelierApp {
         };
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .flex()
             .flex_col()
             .gap(px(GAP))
@@ -884,13 +903,18 @@ impl WinAtelierApp {
                 card()
                     .flex_1()
                     .min_h_0()
+                    .min_w_0()
                     .w_full()
                     .flex()
                     .flex_col()
                     .overflow_hidden()
                     .child(table_hdr)
                     .child(divider())
-                    .child(div().flex_1().min_h_0().w_full().child(list_body)),
+                    .child(uniform_list_with_scrollbar(
+                        "m2-apps-sb",
+                        list_body,
+                        &self.m2.app_scroll,
+                    )),
             )
             .child(detail_card)
     }

@@ -172,6 +172,43 @@ fn no_daemon_or_bloated_tray_regressions() {
 }
 
 #[test]
+fn modal_file_dialogs_must_run_on_background_thread() {
+    let ui_src = workspace_root().join("crates/wa-ui/src");
+    let mut files = Vec::new();
+    collect_rs_files(&ui_src, &mut files);
+    let mut violations = Vec::new();
+
+    for file in files {
+        let content = fs::read_to_string(&file).expect("read ui rs");
+        let lines: Vec<&str> = content.lines().collect();
+        for (idx, line) in lines.iter().enumerate() {
+            let code = strip_line_comment(line);
+            if code.contains("save_file_dialog") || code.contains("pick_file_dialog") {
+                // Every Win32 modal file dialog in wa-ui MUST be wrapped inside
+                // `background_executor().spawn(...)` (never on the GPUI UI thread,
+                // otherwise its nested Win32 message pump triggers `RefCell already borrowed`).
+                let start = idx.saturating_sub(10);
+                let window_ctx = lines[start..=idx].join("\n");
+                if !window_ctx.contains("background_executor") {
+                    violations.push(format!(
+                        "{}:{}: modal file dialog called without `background_executor()` ({})",
+                        file.display(),
+                        idx + 1,
+                        line.trim()
+                    ));
+                }
+            }
+        }
+    }
+
+    assert!(
+        violations.is_empty(),
+        "Modal Win32 file dialogs MUST run on background_executor to prevent GPUI RefCell re-entrancy crashes:\n{}",
+        violations.join("\n")
+    );
+}
+
+#[test]
 fn source_file_size_ceilings() {
     let main_rs = workspace_root().join("crates/wa-ui/src/main.rs");
     let main_lines = fs::read_to_string(&main_rs)

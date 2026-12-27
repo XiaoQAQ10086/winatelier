@@ -20,8 +20,8 @@ use crate::WinAtelierApp;
 use crate::i18n::{self, tr};
 use crate::icons::{Glyph, icon, scan_radar, sliding_tabs};
 use crate::m2::{CleanerKind, cached_browser_icon, format_bytes};
-use crate::theme::{hex, pal, with_alpha};
-use crate::widgets::{action_button, card, divider, inset_card, pill};
+use crate::theme::{pal, with_alpha};
+use crate::widgets::{action_button, card, divider, inset_card, pill, uniform_list_with_scrollbar};
 
 impl WinAtelierApp {
     pub fn run_cleaner_scan(&mut self, kind: CleanerKind, cx: &mut Context<Self>) {
@@ -30,6 +30,7 @@ impl WinAtelierApp {
         }
         self.m2.cleaner_busy = true;
         self.m2.cleaner_cleaning = false;
+        self.m2.cleaner_scanned = false;
         self.m2.cleaner_items.clear();
         self.m2.cleaner_warning = None;
 
@@ -57,10 +58,15 @@ impl WinAtelierApp {
                 })
                 .await;
             let _ = this.update(cx, |app, cx| {
+                let mut items = items;
+                for it in &mut items {
+                    it.checked = true;
+                }
                 let n = items.len();
                 let bytes: u64 = items.iter().map(|i| i.size_bytes).sum();
                 app.m2.cleaner_items = items;
                 app.m2.cleaner_busy = false;
+                app.m2.cleaner_scanned = true;
                 app.set_notice(
                     true,
                     if n == 0 {
@@ -141,7 +147,8 @@ impl WinAtelierApp {
                 match res {
                     Ok((ok, fail, bk)) => {
                         app.m2.cleaner_items.clear();
-                        app.m2.sys_loaded.remove(&crate::m2::SysView::Backups);
+                        app.m2.cleaner_scanned = false;
+                        app.load_backup_entries(cx);
                         app.set_notice(
                             true,
                             format!("清理完成：成功 {ok} 项，跳过/失败 {fail} 项{bk}"),
@@ -179,12 +186,21 @@ impl WinAtelierApp {
                     CleanerKind::Registry
                 };
                 this.m2.cleaner_items.clear();
+                this.m2.cleaner_scanned = false;
                 this.m2.cleaner_warning = None;
                 cx.notify();
             }),
         );
 
         let checked_cnt = self.m2.cleaner_items.iter().filter(|i| i.checked).count();
+        let has_selected_cats = match kind {
+            CleanerKind::Junk => !self.m2.junk_cats.is_empty(),
+            CleanerKind::Registry => !self.m2.reg_cats.is_empty(),
+        };
+        let can_scan = !self.m2.cleaner_busy
+            && !self.m2.cleaner_scanned
+            && self.m2.cleaner_items.is_empty()
+            && has_selected_cats;
         let scan_btn = action_button(
             "m2-clean-scan",
             if self.m2.cleaner_busy && !self.m2.cleaner_cleaning {
@@ -194,7 +210,7 @@ impl WinAtelierApp {
             },
             Some(Glyph::Search),
             true,
-            (!self.m2.cleaner_busy).then(|| {
+            can_scan.then(|| {
                 let e = cx.entity();
                 move |_w: &mut Window, cx: &mut App| {
                     e.update(cx, |this, cx| {
@@ -224,8 +240,10 @@ impl WinAtelierApp {
         // Persistent backup & recycle bin checkboxes
         let options_bar = div()
             .w_full()
+            .min_w_0()
             .flex()
             .flex_row()
+            .flex_wrap()
             .items_center()
             .justify_between()
             .gap(px(12.))
@@ -370,6 +388,7 @@ impl WinAtelierApp {
                                 move |_w: &mut Window, cx: &mut App| {
                                     e.update(cx, |this, cx| {
                                         this.m2.cleaner_items.clear();
+                                        this.m2.cleaner_scanned = false;
                                         cx.notify();
                                     });
                                 }
@@ -382,7 +401,7 @@ impl WinAtelierApp {
                 count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = if p.dark { p.surface_2 } else { hex(0xf4f4f8) };
+                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
                     let mut out = Vec::with_capacity(range.len());
                     for i in range {
                         let it = &items_arc[i];
@@ -392,7 +411,8 @@ impl WinAtelierApp {
                                 .id(ElementId::Name(format!("cl-res-{i}").into()))
                                 .w_full()
                                 .h(px(32.))
-                                .px(px(10.))
+                                .pl(px(10.))
+                                .pr(px(18.))
                                 .gap(px(8.))
                                 .flex()
                                 .flex_row()
@@ -453,16 +473,29 @@ impl WinAtelierApp {
             .size_full();
 
             div()
-                .size_full()
+                .flex_1()
+                .min_h_0()
+                .min_w_0()
+                .w_full()
                 .flex()
                 .flex_col()
                 .gap(px(8.))
                 .child(results_bar)
-                .child(div().flex_1().min_h_0().w_full().child(list))
+                .child(uniform_list_with_scrollbar(
+                    "m2-cleaner-sb",
+                    list,
+                    &self.m2.cleaner_scroll,
+                ))
                 .into_any_element()
         } else {
             // Category selector cards (Windows + 17 Web Browsers with real icons, or 16 Registry cats)
-            let mut body_col = div().w_full().flex().flex_col().gap(px(12.));
+            let mut body_col = div()
+                .w_full()
+                .min_w_0()
+                .pr(px(16.))
+                .flex()
+                .flex_col()
+                .gap(px(12.));
             if kind == CleanerKind::Junk {
                 let win_sel = JunkCategory::WINDOWS
                     .iter()
@@ -506,6 +539,7 @@ impl WinAtelierApp {
                                 div()
                                     .id(ElementId::Name(format!("jcat-{cat:?}").into()))
                                     .flex_1()
+                                    .min_w_0()
                                     .min_h(px(40.))
                                     .px(px(10.))
                                     .py(px(6.))
@@ -522,12 +556,15 @@ impl WinAtelierApp {
                                         if !this.m2.junk_cats.remove(&cat) {
                                             this.m2.junk_cats.insert(cat);
                                         }
+                                        this.m2.cleaner_scanned = false;
                                         cx.notify();
                                     }))
                                     .when_some(icon_el, |el, ic| el.child(ic))
                                     .child(
                                         div()
                                             .flex_1()
+                                            .min_w_0()
+                                            .truncate()
                                             .text_size(px(12.5))
                                             .when(sel, |el| el.font_semibold())
                                             .text_color(if sel { p.accent } else { p.fg })
@@ -581,6 +618,7 @@ impl WinAtelierApp {
                                                     {
                                                         this.m2.junk_cats.insert(*c);
                                                     }
+                                                    this.m2.cleaner_scanned = false;
                                                     cx.notify();
                                                 });
                                             }
@@ -596,6 +634,7 @@ impl WinAtelierApp {
                                             move |_w: &mut Window, cx: &mut App| {
                                                 e.update(cx, |this, cx| {
                                                     this.m2.junk_cats.clear();
+                                                    this.m2.cleaner_scanned = false;
                                                     cx.notify();
                                                 });
                                             }
@@ -631,6 +670,7 @@ impl WinAtelierApp {
                             div()
                                 .id(ElementId::Name(format!("rcat-{cat:?}").into()))
                                 .flex_1()
+                                .min_w_0()
                                 .min_h(px(40.))
                                 .px(px(10.))
                                 .py(px(6.))
@@ -645,10 +685,14 @@ impl WinAtelierApp {
                                     if !this.m2.reg_cats.remove(&cat) {
                                         this.m2.reg_cats.insert(cat);
                                     }
+                                    this.m2.cleaner_scanned = false;
                                     cx.notify();
                                 }))
                                 .child(
                                     div()
+                                        .flex_1()
+                                        .min_w_0()
+                                        .truncate()
                                         .text_size(px(12.5))
                                         .when(sel, |el| el.font_semibold())
                                         .text_color(if sel { p.accent } else { p.fg })
@@ -697,6 +741,7 @@ impl WinAtelierApp {
                                                     for c in RegCategory::ALL {
                                                         this.m2.reg_cats.insert(c);
                                                     }
+                                                    this.m2.cleaner_scanned = false;
                                                     cx.notify();
                                                 });
                                             }
@@ -717,6 +762,7 @@ impl WinAtelierApp {
                                                             this.m2.reg_cats.insert(c);
                                                         }
                                                     }
+                                                    this.m2.cleaner_scanned = false;
                                                     cx.notify();
                                                 });
                                             }
@@ -728,15 +774,21 @@ impl WinAtelierApp {
             }
 
             div()
-                .size_full()
+                .flex_1()
+                .min_h_0()
+                .min_w_0()
+                .w_full()
                 .overflow_y_scrollbar()
-                .pr(px(16.))
                 .child(body_col)
                 .into_any_element()
         };
 
         card()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .p(px(14.))
             .flex()
             .flex_col()
@@ -744,6 +796,7 @@ impl WinAtelierApp {
             .child(
                 div()
                     .w_full()
+                    .min_w_0()
                     .flex()
                     .flex_row()
                     .items_center()
@@ -755,6 +808,7 @@ impl WinAtelierApp {
                 el.child(
                     inset_card()
                         .w_full()
+                        .min_w_0()
                         .px(px(12.))
                         .py(px(7.))
                         .border_color(with_alpha(p.warn, 0.5))
@@ -764,6 +818,16 @@ impl WinAtelierApp {
                 )
             })
             .child(divider())
-            .child(div().flex_1().min_h_0().w_full().child(main_area))
+            .child(
+                div()
+                    .flex_1()
+                    .min_h_0()
+                    .min_w_0()
+                    .w_full()
+                    .overflow_hidden()
+                    .flex()
+                    .flex_col()
+                    .child(main_area),
+            )
     }
 }

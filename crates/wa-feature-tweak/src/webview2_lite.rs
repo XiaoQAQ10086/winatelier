@@ -1434,22 +1434,122 @@ where
             sig.signer.as_deref().unwrap_or("Microsoft")
         ));
 
-        if opts.force_close_hosts {
-            on_progress(0.62, "正在关闭占用 WebView2 的运行库进程…");
+        let install_root = wv2_install_root();
+
+        // If an existing WebView2 runtime or registry registration is already present,
+        // perform a thorough zero-leftover uninstall AFTER download & signature verification
+        // succeeds, so the new Lite runtime deploys into a completely clean state (while
+        // leaving existing WebView2 untouched if download/verification failed).
+        let existing_dirs = [
+            pf32_dir().join("Microsoft").join("EdgeWebView"),
+            pf64_dir().join("Microsoft").join("EdgeWebView"),
+        ];
+        let user_wv2_dir = std::env::var("LOCALAPPDATA")
+            .ok()
+            .map(|l| PathBuf::from(l).join("Microsoft").join("EdgeWebView"));
+        let has_existing_dir = existing_dirs.iter().any(|d| d.is_dir())
+            || user_wv2_dir.as_ref().is_some_and(|d| d.is_dir());
+        let has_existing_reg = read_str_view(
+            RegRoot::LocalMachine,
+            &format!(r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{WV2_CLIENT_GUID}"),
+            "pv",
+            RegView::View32,
+        )
+        .is_some()
+            || read_str_view(
+                RegRoot::LocalMachine,
+                r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft EdgeWebView",
+                "UninstallString",
+                RegView::View64,
+            )
+            .is_some();
+
+        if has_existing_dir || has_existing_reg {
+            on_progress(0.61, "检测到本机已安装 WebView2，正在彻底卸载旧版本及残留…");
+            for proc_name in [
+                "msedgewebview2.exe",
+                "Widgets.exe",
+                "WidgetService.exe",
+                "MicrosoftEdgeUpdate.exe",
+            ] {
+                let _ = run_hidden("taskkill.exe", &["/F", "/IM", proc_name]);
+            }
+            for (root, key) in [
+                (
+                    RegRoot::LocalMachine,
+                    r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft EdgeWebView",
+                ),
+                (
+                    RegRoot::CurrentUser,
+                    r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft EdgeWebView",
+                ),
+            ] {
+                if let Some(uninst) = read_str_view(root, key, "UninstallString", RegView::View64) {
+                    let full = format!("{uninst} --force-uninstall");
+                    let _ = run_hidden("cmd.exe", &["/C", &full]);
+                }
+            }
+            for d in existing_dirs.iter().chain(user_wv2_dir.iter()) {
+                if d.is_dir() && fs::remove_dir_all(d).is_err() {
+                    let _ = wa_win::fs::schedule_delete_on_reboot(d);
+                }
+            }
+            for (root, sub, view) in [
+                (
+                    RegRoot::LocalMachine,
+                    format!(r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{WV2_CLIENT_GUID}"),
+                    RegView::View32,
+                ),
+                (
+                    RegRoot::LocalMachine,
+                    format!(r"SOFTWARE\Microsoft\EdgeUpdate\ClientState\{WV2_CLIENT_GUID}"),
+                    RegView::View32,
+                ),
+                (
+                    RegRoot::LocalMachine,
+                    format!(r"SOFTWARE\Microsoft\EdgeUpdate\ClientStateMedium\{WV2_CLIENT_GUID}"),
+                    RegView::View32,
+                ),
+                (
+                    RegRoot::LocalMachine,
+                    r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft EdgeWebView"
+                        .to_string(),
+                    RegView::View32,
+                ),
+                (
+                    RegRoot::CurrentUser,
+                    format!(r"Software\Microsoft\EdgeUpdate\Clients\{WV2_CLIENT_GUID}"),
+                    RegView::Native,
+                ),
+                (
+                    RegRoot::CurrentUser,
+                    format!(r"Software\Microsoft\EdgeUpdate\ClientState\{WV2_CLIENT_GUID}"),
+                    RegView::Native,
+                ),
+                (
+                    RegRoot::CurrentUser,
+                    r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft EdgeWebView"
+                        .to_string(),
+                    RegView::Native,
+                ),
+            ] {
+                let _ = wa_win::reg::delete_key_tree(root, &sub, view);
+            }
+            steps
+                .push("下载校验完成后已彻底卸载旧版 WebView2 并清除残留目录与注册表项".to_string());
+        } else if opts.force_close_hosts {
+            on_progress(0.62, "正在关闭占用 WebView2 的进程…");
             let _ = run_hidden("taskkill.exe", &["/F", "/IM", "msedgewebview2.exe"]);
         }
 
-        let install_root = wv2_install_root();
-        on_progress(0.68, "正在直接解包官方镜像…");
+        on_progress(0.68, "正在解包官方安装包…");
 
         let (version, kept, skipped, freed_bytes, reboot_sched) =
             if let Some((ver, extracted_ver_dir)) =
                 try_extract_installer_cleanly(&installer_exe, &stage_dir)
             {
-                steps.push(format!(
-                    "已纯净解包官方核心镜像 {ver}，未触发 EdgeUpdate 安装"
-                ));
-                on_progress(0.80, "正在按 28 文件白名单部署核心运行库…");
+                steps.push(format!("已解包官方安装包 {ver}，未触发 EdgeUpdate 安装"));
+                on_progress(0.80, "正在部署核心运行库文件…");
                 let dst_ver_dir = install_root.join("Application").join(&ver);
                 let (k, s, sb, rb) = deploy_whitelist_from_stage(
                     &extracted_ver_dir,
@@ -1459,8 +1559,7 @@ where
                 )?;
                 (ver, k, s, sb, rb)
             } else {
-                steps
-                    .push("内置解包器不支持该封装格式，自动切换官方静默安装后原地精简".to_string());
+                steps.push("内置解包器不支持该封装格式，切换为官方静默安装后执行精简".to_string());
                 on_progress(0.72, "正在运行微软官方静默安装程序…");
                 let (code, _, err) =
                     run_hidden(&installer_exe.to_string_lossy(), &["/silent", "/install"])?;
@@ -1469,7 +1568,7 @@ where
                 }
                 let (ver, ver_dir) = find_version_dir(&install_root.join("Application"))
                     .ok_or_else(|| "官方安装完成后未找到 WebView2 版本目录".to_string())?;
-                on_progress(0.84, "正在按 28 文件白名单原地精简…");
+                on_progress(0.84, "正在精简冗余文件…");
                 let (k, d, fb, rb) = trim_version_dir_in_place(&ver_dir, &ver, opts.keep_widevine);
                 (ver, k, d, fb, rb)
             };

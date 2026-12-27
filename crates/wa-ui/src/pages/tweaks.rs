@@ -391,8 +391,10 @@ impl WinAtelierApp {
         let svc = TweakService::new(&dir);
         self.tweaks.core_statuses = svc.list_status();
         self.tweaks.ext_statuses = read_extended_statuses();
-        self.tweaks.pending_rollback =
-            svc.pending_count().unwrap_or(0) + ExtTweakService::new(&dir).pending_count();
+        self.tweaks.pending_rollback = wa_app::tweak::backup::list_all_tweak_backups(&dir)
+            .iter()
+            .filter(|e| !e.restored)
+            .count();
     }
 
     /// Background parallel subprocess probe for command-backed switches (MMAgent / BCD / BBR2).
@@ -444,22 +446,24 @@ impl WinAtelierApp {
         .detach();
     }
 
-    fn apply_core_tweak(&mut self, id: TweakId, choice: TweakChoice, _cx: &mut Context<Self>) {
+    fn apply_core_tweak(&mut self, id: TweakId, choice: TweakChoice, cx: &mut Context<Self>) {
         let dir = self.ctx.data_dir().to_path_buf();
         match TweakService::new(dir).apply(id, choice) {
             Ok(out) => self.set_notice(true, out.message),
             Err(e) => self.set_notice(false, e),
         }
         self.reload_fast_tweaks();
+        self.load_backup_entries(cx);
     }
 
-    fn apply_ext_tweak(&mut self, rule_id: &'static str, opt_idx: usize, _cx: &mut Context<Self>) {
+    fn apply_ext_tweak(&mut self, rule_id: &'static str, opt_idx: usize, cx: &mut Context<Self>) {
         let dir = self.ctx.data_dir().to_path_buf();
         match ExtTweakService::new(dir).apply_with_scope(rule_id, opt_idx, false) {
             Ok(m) => self.set_notice(true, m),
             Err(e) => self.set_notice(false, e),
         }
         self.reload_fast_tweaks();
+        self.load_backup_entries(cx);
     }
 
     fn apply_sys_switch_async(
@@ -595,25 +599,21 @@ impl WinAtelierApp {
                 move |_w: &mut Window, cx: &mut App| {
                     entity.update(cx, |this, cx| {
                         let dir = this.ctx.data_dir().to_path_buf();
-                        let ext = ExtTweakService::new(&dir);
-                        let core = TweakService::new(&dir);
-                        let ext_ts = ext.latest_timestamp();
-                        let core_ts = core.latest_pending_timestamp();
-                        let rollback_ext = match (ext_ts, core_ts) {
-                            (Some(e), Some(c)) => e >= c,
-                            (Some(_), None) => true,
-                            _ => false,
-                        };
-                        let res = if rollback_ext {
-                            ext.rollback_last()
-                        } else {
-                            core.rollback_last().map(|o| o.message)
+                        let latest = wa_app::tweak::backup::list_all_tweak_backups(&dir)
+                            .into_iter()
+                            .find(|e| !e.restored);
+                        let res = match latest {
+                            Some(entry) => {
+                                wa_app::tweak::backup::restore_tweak_backup(&dir, entry.target)
+                            }
+                            None => Err("没有可还原的调优记录".to_string()),
                         };
                         match res {
                             Ok(m) => this.set_notice(true, m),
                             Err(e) => this.set_notice(false, e),
                         }
-                        this.reload_fast_tweaks();
+                        this.reload_tweaks(cx);
+                        this.load_backup_entries(cx);
                         cx.notify();
                     });
                 }
@@ -644,8 +644,8 @@ impl WinAtelierApp {
                             .text_size(px(12.5))
                             .text_color(p.muted)
                             .child(tr(
-                                "6 大功能场景合一 · 写入前自动备份并支持一键还原，二元项均采用胶囊开关实时切换",
-                                "6 unified tuning sections with auto-backup & one-click rollback",
+                                "按分类管理 Windows 系统调优项，修改前自动保存原值并支持还原",
+                                "Manage Windows tuning options by category with automatic pre-change backup",
                             )),
                     ),
             )
@@ -1212,7 +1212,11 @@ impl WinAtelierApp {
         }
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .flex()
             .flex_col()
             .gap(px(10.))
@@ -1224,9 +1228,9 @@ impl WinAtelierApp {
                     .flex_1()
                     .min_h_0()
                     .min_w_0()
+                    .w_full()
                     .overflow_y_scrollbar()
-                    .pr(px(16.))
-                    .child(list),
+                    .child(list.pr(px(16.))),
             )
     }
 

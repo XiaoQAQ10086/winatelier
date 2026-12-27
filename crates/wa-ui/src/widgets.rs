@@ -245,6 +245,173 @@ pub fn small_button(
     btn.into_any_element()
 }
 
+/// Compact red vector Trash Can icon button (32×32) replacing bulky text
+/// "删除 / 卸载 / 移除" buttons across System Manager with consistent alignment.
+pub fn trash_icon_button(
+    id: impl Into<ElementId>,
+    tip: &'static str,
+    on_click: Option<impl Fn(&mut Window, &mut App) + 'static>,
+) -> AnyElement {
+    let p = pal();
+    let enabled = on_click.is_some();
+    let bg = if enabled {
+        with_alpha(p.danger, if p.dark { 0.16 } else { 0.09 })
+    } else if p.dark {
+        p.surface_2
+    } else {
+        hex(0xececf1)
+    };
+    let border = if enabled {
+        with_alpha(p.danger, if p.dark { 0.40 } else { 0.28 })
+    } else {
+        hairline_border(p)
+    };
+    let hover_bg = with_alpha(p.danger, if p.dark { 0.26 } else { 0.16 });
+    let active_bg = with_alpha(p.danger, if p.dark { 0.34 } else { 0.22 });
+    let fg = if enabled { p.danger } else { p.muted };
+
+    let mut btn = div()
+        .id(id)
+        .w(px(32.))
+        .h(px(32.))
+        .rounded(px(9.))
+        .bg(bg)
+        .border_1()
+        .border_color(border)
+        .flex()
+        .items_center()
+        .justify_center()
+        .flex_shrink_0()
+        .when(enabled, |el| {
+            el.cursor_pointer()
+                .hover(move |s| s.bg(hover_bg))
+                .active(move |s| s.bg(active_bg).opacity(0.92))
+        })
+        .when(!enabled, |el| el.opacity(0.48))
+        .tooltip(move |_w, cx| {
+            tooltip_view(
+                if enabled {
+                    tip
+                } else {
+                    "此项不可直接删除"
+                },
+                if enabled {
+                    "点击执行删除/卸载操作（右键行可查看更多详细选项）"
+                } else {
+                    "该条目受系统保护或由商店包清单管理，请使用开关停用或右键操作"
+                },
+                cx,
+            )
+        })
+        .child(icon(Glyph::Trash, 16.0, fg));
+    if let Some(cb) = on_click {
+        btn = btn.on_click(move |_, w, cx| cb(w, cx));
+    }
+    btn.into_any_element()
+}
+
+/// Red vector Trash Can + explicit text label button (e.g. Store Apps "卸载")
+/// so destructive uninstall actions are visually unmistakable and aligned.
+pub fn trash_label_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    tip: &'static str,
+    width: f32,
+    on_click: Option<impl Fn(&mut Window, &mut App) + 'static>,
+) -> AnyElement {
+    let p = pal();
+    let enabled = on_click.is_some();
+    let bg = if enabled {
+        with_alpha(p.danger, if p.dark { 0.16 } else { 0.09 })
+    } else if p.dark {
+        p.surface_2
+    } else {
+        hex(0xececf1)
+    };
+    let border = if enabled {
+        with_alpha(p.danger, if p.dark { 0.40 } else { 0.28 })
+    } else {
+        hairline_border(p)
+    };
+    let hover_bg = with_alpha(p.danger, if p.dark { 0.26 } else { 0.16 });
+    let active_bg = with_alpha(p.danger, if p.dark { 0.34 } else { 0.22 });
+    let fg = if enabled { p.danger } else { p.muted };
+
+    let mut btn = div()
+        .id(id)
+        .w(px(width))
+        .h(px(32.))
+        .rounded(px(9.))
+        .bg(bg)
+        .border_1()
+        .border_color(border)
+        .flex()
+        .flex_row()
+        .items_center()
+        .justify_center()
+        .gap(px(5.))
+        .flex_shrink_0()
+        .when(enabled, |el| {
+            el.cursor_pointer()
+                .hover(move |s| s.bg(hover_bg))
+                .active(move |s| s.bg(active_bg).opacity(0.92))
+        })
+        .when(!enabled, |el| el.opacity(0.48))
+        .tooltip(move |_w, cx| {
+            tooltip_view(
+                if enabled {
+                    tip
+                } else {
+                    "此项不可直接卸载"
+                },
+                if enabled {
+                    "点击执行彻底卸载并清理应用配置与残留文件"
+                } else {
+                    "该条目受系统保护，无法直接卸载"
+                },
+                cx,
+            )
+        })
+        .child(icon(Glyph::Trash, 14.0, fg))
+        .child(
+            div()
+                .text_size(px(12.5))
+                .font_semibold()
+                .text_color(fg)
+                .child(label.into()),
+        );
+    if let Some(cb) = on_click {
+        btn = btn.on_click(move |_, w, cx| cb(w, cx));
+    }
+    btn.into_any_element()
+}
+
+/// Wrap any GPUI `uniform_list` inside a relative viewport with an always-visible,
+/// draggable vertical scrollbar so long tables can be dragged smoothly without
+/// relying solely on slow wheel scrolling.
+pub fn uniform_list_with_scrollbar(
+    id: impl Into<ElementId>,
+    list: impl IntoElement,
+    handle: &UniformListScrollHandle,
+) -> Div {
+    div()
+        .relative()
+        .flex_1()
+        .min_h_0()
+        .min_w_0()
+        .w_full()
+        .overflow_hidden()
+        .child(list)
+        .child(
+            div().absolute().inset_0().child(
+                gpui_kit::component::scroll::Scrollbar::vertical(handle)
+                    .id(id)
+                    .mode(gpui_kit::component::scroll::ScrollbarMode::Always)
+                    .viewport_from_layout(),
+            ),
+        )
+}
+
 pub fn toolbar_button(
     id: impl Into<ElementId>,
     glyph: Glyph,

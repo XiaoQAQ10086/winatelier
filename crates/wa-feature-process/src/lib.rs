@@ -165,7 +165,12 @@ impl ProcessService {
 
     /// Take a new snapshot of all processes and update CPU%.
     pub fn refresh(&mut self) -> usize {
-        let snapshot = wa_win::snapshot_processes();
+        self.apply_snapshot(wa_win::snapshot_processes())
+    }
+
+    /// Apply a pre-collected process snapshot (allows UI to collect Win32
+    /// snapshots off the UI thread with zero main-thread stalls).
+    pub fn apply_snapshot(&mut self, snapshot: Vec<wa_win::WinProcess>) -> usize {
         let times: Vec<(ProcessKey, u64)> = snapshot
             .iter()
             .map(|p| (p.key(), p.cpu_time_100ns))

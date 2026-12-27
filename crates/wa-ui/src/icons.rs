@@ -45,6 +45,7 @@ pub enum Glyph {
     Disk,
     Network,
     Audio,
+    Trash,
 }
 
 impl Glyph {
@@ -77,7 +78,8 @@ impl Glyph {
             | Glyph::Monitor
             | Glyph::Disk
             | Glyph::Network
-            | Glyph::Audio => "",
+            | Glyph::Audio
+            | Glyph::Trash => "",
         }
     }
 }
@@ -576,6 +578,63 @@ fn draw_hw_vector_icon(glyph: Glyph, s: f32, c: Hsla) -> AnyElement {
                 )
                 .into_any_element()
         }
+        Glyph::Trash => {
+            // Crisp Apple SF-Symbols geometric Trash Can (handle + lid + bin + 2 vertical ribs)
+            let w_lid = (s * 0.78).round().max(11.0);
+            let w_handle = (s * 0.34).round().max(5.0);
+            let w_bin = (s * 0.64).round().max(9.0);
+            let h_bin = (s * 0.60).round().max(8.0);
+            let h_rib = (h_bin * 0.56).round().max(4.0);
+            div()
+                .w(px(s))
+                .h(px(s))
+                .flex()
+                .flex_col()
+                .items_center()
+                .justify_center()
+                .gap(px(0.5))
+                .child(
+                    div()
+                        .w(px(w_handle))
+                        .h(px(2.4))
+                        .rounded_t(px(1.5))
+                        .border_t_1()
+                        .border_l_1()
+                        .border_r_1()
+                        .border_color(c),
+                )
+                .child(div().w(px(w_lid)).h(px(1.8)).rounded_full().bg(c))
+                .child(
+                    div()
+                        .mt(px(0.5))
+                        .w(px(w_bin))
+                        .h(px(h_bin))
+                        .rounded_b(px(2.2))
+                        .bg(soft)
+                        .border_1()
+                        .border_color(c)
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .justify_center()
+                        .gap(px((w_bin * 0.22).max(2.0)))
+                        .child(
+                            div()
+                                .w(px(1.2))
+                                .h(px(h_rib))
+                                .rounded_full()
+                                .bg(with_alpha(c, 0.85)),
+                        )
+                        .child(
+                            div()
+                                .w(px(1.2))
+                                .h(px(h_rib))
+                                .rounded_full()
+                                .bg(with_alpha(c, 0.85)),
+                        ),
+                )
+                .into_any_element()
+        }
         _ => div().w(px(s)).h(px(s)).into_any_element(),
     }
 }
@@ -594,6 +653,7 @@ pub fn icon(glyph: Glyph, size_px: f32, color: Hsla) -> AnyElement {
             | Glyph::Disk
             | Glyph::Network
             | Glyph::Audio
+            | Glyph::Trash
     ) {
         return draw_hw_vector_icon(glyph, size_px, color);
     }

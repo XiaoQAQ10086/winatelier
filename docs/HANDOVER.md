@@ -1,18 +1,170 @@
-# WinAtelier 完整交接文档（v61-rc · 轻柔可见毛玻璃调校 + 新增独立「备份与还原」时间线页 + 电源计划默认 DC 列与跨设备配置导入导出 + GitHub 源码同步）
+# WinAtelier 完整交接文档（v68-rc · 系统管理全 8 页「卸载」与服务/驱动分离 + 全站淡蓝悬停 + 关闭按钮边距 + 遮挡休眠/后台进程采样/图标缓存上限 + 纯用户态 CPUID/NVML/PCIe/SMBIOS/NVMe 硬件深度探测）
 
-> **接力第一句话**：动手前请通读本文、[UI-规范与设计检查清单.md](UI-规范与设计检查清单.md)、[ROADMAP-v2.0.md](ROADMAP-v2.0.md)，以及历史附录 [v46-rc 工作台去 M 标识/卸载详情/系统清理重排](v46-rc-交接附录-工作台改名与卸载详情及系统清理重排.md)、[v45-rc 规则中心高级规则分组/说明/预览](v45-rc-交接附录-高级规则分组帮助说明与预览.md)、[v44-rc 回退 v43 分组恢复 v42 排版](v44-rc-交接附录-回退v43分组恢复v42排版.md)、[v42-rc 高级调优分段标签修复](v42-rc-交接附录-高级调优分段标签截断修复.md)、[v41-rc 右侧详情溢出与文案精简](v41-rc-交接附录-右侧详情溢出与文案精简.md)、[v40-rc 能效模式探测修正](v40-rc-交接附录-能效模式探测修正.md)、[v39-rc 能效模式与后台进程修复](v39-rc-交接附录-能效模式与后台进程修复.md)、[v35-rc 修复清单与验收](v35-rc-交接附录-修复清单与验收.md) 与 [M3-系统调优-实现与验收.md](M3-系统调优-实现与验收.md)。
+> **接力第一句话**：动手前请通读仓库根目录 [AGENTS.md](../AGENTS.md)、本文、[UI-规范与设计检查清单.md](UI-规范与设计检查清单.md)、[ROADMAP-v2.0.md](ROADMAP-v2.0.md)，以及历史附录 [v46-rc 工作台去 M 标识/卸载详情/系统清理重排](v46-rc-交接附录-工作台改名与卸载详情及系统清理重排.md)、[v45-rc 规则中心高级规则分组/说明/预览](v45-rc-交接附录-高级规则分组帮助说明与预览.md)、[v44-rc 回退 v43 分组恢复 v42 排版](v44-rc-交接附录-回退v43分组恢复v42排版.md)、[v42-rc 高级调优分段标签修复](v42-rc-交接附录-高级调优分段标签截断修复.md)、[v41-rc 右侧详情溢出与文案精简](v41-rc-交接附录-右侧详情溢出与文案精简.md)、[v40-rc 能效模式探测修正](v40-rc-交接附录-能效模式探测修正.md)、[v39-rc 能效模式与后台进程修复](v39-rc-交接附录-能效模式与后台进程修复.md)、[v35-rc 修复清单与验收](v35-rc-交接附录-修复清单与验收.md) 与 [M3-系统调优-实现与验收.md](M3-系统调优-实现与验收.md)。
 
-- **文档更新时间**：2026-12-27 00:12（Asia/Shanghai）
+- **文档更新时间**：2026-12-27 11:00（Asia/Shanghai）
 - **项目根目录**：`D:\AI Work\WinAtelier`
+- **仓库级永久规范**：`D:\AI Work\WinAtelier\AGENTS.md`（已建立，供后续所有 Agent/模型自动加载遵守）
 - **镜像交接文档**：`D:\AI Work\ProcessLasso\WinAtelier-交接文档.md`（与本文件逐字节同步）
 - **GitHub 仓库**：<https://github.com/XiaoQAQ10086/winatelier>
 - **当前版本与状态**：
-  - **`v61-rc`（全量 GPUI · Apple macOS 风格版）已构建、验证并部署到 `dist\WinAtelier-Portable\winatelier.exe`**（2026-12-27 00:12 覆盖：`22,571,520` 字节、SHA-256 `12DE04307DD802C814D55782457E2BC86B07E3AA443980845EC94CB1EA72178C`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`Microsoft.Windows.Common-Controls 6.0.0.0 = True`，`SegmentHeap=True`，静态 CRT `VCRUNTIME140.dll=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
-  - **已按用户要求同步最新源码与 `README.md` 至 GitHub（仅推源码、不推 Release 资产包）**；后续改动继续遵守：**每改动一次必须同步更新交接文档；每新增页面或选项必须同步接入 `Ctrl+K` 快捷搜索索引。**
+  - **`v68-rc`（全量 GPUI · Apple macOS 风格版）已构建、验证并部署到 `dist\WinAtelier-Portable\winatelier.exe`**（2026-12-27 11:00 覆盖：`23,136,768` 字节、SHA-256 `CA9B94CFEA27C8C3C78A6280274EA4C75F71A08A92340020C5E95A2D3E73C131`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，静态 CRT `VCRUNTIME140.dll=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
+  - **工具链**：Rustup `1.29.4`、Rust Nightly **`rustc 1.103.0-nightly (6f5af70d5 2026-12-25)`** / `cargo 1.103.0-nightly (09f5d233d 2026-12-22)` / `clippy 0.1.103` / `rustfmt 1.13.0-nightly`。
+  - **侧边栏结构**：4 组完美对称 `3 / 3 / 3 / 3`——`性能调度`（进程管理 / 内存整理 / 规则中心）、`清理与管理`（卸载与清理 / 系统管理 / WebView2在线下载与精简）、`系统调优`（系统调优 / 电源计划 / 备份与还原）、`系统与设置`（硬件概览 / 日志 / 设置）。
 
 ---
 
-## 0. 最新进展：v61-rc 轻柔毛玻璃调校 + 新增「备份与还原」独立板块 + 电源计划默认 DC 列与便携配置导入导出 + README 与 GitHub 源码同步（2026-12-27 00:12）
+## 0. 最新进展：v68-rc 系统管理全 8 页「卸载」与服务/驱动分离 + 全站淡蓝悬停 + 关闭按钮边距 + 选项 C（遮挡休眠/后台采样/图标上限 + CPUID/NVML/PCIe/SMBIOS/NVMe 硬件深度探测）（2026-12-27 11:00）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,136,768 字节**，SHA-256 `CA9B94CFEA27C8C3C78A6280274EA4C75F71A08A92340020C5E95A2D3E73C131`（`EXE_MATCH=True`）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v68-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **189/189 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与新增 `native_cpuid_and_smbios_smoke` 实机探测单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 系统管理全部 8 页垃圾桶按钮统一补齐「卸载」文字（`m2/managers.rs`）**：
+  - 将启动项、程序组件、系统服务、计划程序任务管理、右键菜单、系统更新、浏览器扩展 7 个页签原本的纯图标按钮全部升级为 `trash_label_button(..., "卸载", ..., 74.0, ...)`，与商店应用完全对齐统一。
+- **2 系统服务区分「系统服务」与「驱动程序」+ 全站列表淡蓝底悬停高亮（`m2/mod.rs` + `m2/managers.rs` + `pages/processes.rs` + `m2/programs.rs` + `m2/cleaners.rs` + `pages/power.rs`）**：
+  - `ServiceRow` 新增 `is_driver` 与 `service_type_label`（`内核驱动` / `文件系统驱动` / `独立进程服务` / `共享进程服务`）；
+  - `系统服务` 页顶部新增 **`全部 (N)` / `系统服务 (S)` / `驱动程序 (D)`** 三段切换条并在每行展示类型徽章；
+  - 全站进程列表、系统管理全部 8 页、程序卸载列表、清理结果列表与电源计划行悬停统一呈现柔和蓝色底反馈（`with_alpha(p.accent, dark ? 0.14 : 0.08)`）。
+- **3 标题栏关闭按钮边距优化（`main.rs`）**：
+  - 标题栏右侧留白由 `14px` 增至 `22px`（与下方内容卡片右缘垂直对齐），增高至 `46px`、按钮间距 `6px`、圆角 `8px`，消除关闭按钮贴边感。
+- **4 性能与资源占用深度优化（选项 A：`wa-win/src/lib.rs` + `wa-feature-process/src/lib.rs` + `wa-app/src/lib.rs` + `process_model.rs` + `m2/mod.rs` + `main.rs`）**：
+  - **窗口遮挡与虚拟桌面自动休眠**：新增 `wa_win::main_window_occluded()`（检测 `DWMWA_CLOAKED` 虚拟桌面 + Z 序 `GetWindow(GW_HWNDPREV)` 上层不透明全屏/最大化窗口覆盖），未最小化但完全不可见时立即停止 1.2s UI 轮询与重绘，持续遮挡 15 秒后执行一次 `EmptyWorkingSet`；
+  - **进程采样彻底移出 UI 线程 + PID 路径缓存**：`snapshot_processes()` 内置 `(pid, created_filetime) -> exe_path` 缓存（仅对新进程查一次路径）；`main.rs` 将 1.2s 进程/内存/磁盘/可见窗口采集全部移入 `cx.background_executor()` 后台线程并通过 `ProcessService::apply_snapshot` 零卡顿更新 UI；
+  - **图标缓存 256 上限 + 休眠自动释放**：`EXE_ICON_CACHE`、`APP_ICONS`、`PNG_ICONS` 均设 256 项上限，最小化/托盘休眠时自动清空释放纹理内存。
+- **5 纯用户态 CPU-Z / GPU-Z / NVMe 级别硬件深度探测（选项 B：新增 `crates/wa-win/src/hardware_native.rs` + `wa-feature-tweak/src/hardware.rs` + `pages/hardware.rs`）**：
+  - **CPU**：原生 x86_64 `CPUID` 读取厂商、Family/Model/Stepping、完整指令集徽章（MMX/SSE4.2/AVX/AVX2/AVX-512/FMA3/AES-NI/SHA/BMI2/VT-x/AMD-V/x86-64）、L1d/L1i/L2/L3 缓存与关联度（ways）；`CallNtPowerInformation(ProcessorInformation)` 读取**逻辑核心实时频率**并在 CPU 页每 1.2s 实时更新；
+  - **GPU**：`cfgmgr32.dll` 通用读取任意品牌显卡的 **PCIe 总线接口（如 `PCIe 4.0 x16 @ 4.0 x16`）**；动态加载驱动自带 `nvml.dll` 读取 NVIDIA **实时核心频率 / 最大加速频率、显存频率、温度、风扇转速、实时功耗 / 功耗上限、GPU 负载、实时显存占用、VBIOS 与 CUDA 计算能力**，在显卡页每 1.2s 实时刷新；
+  - **主板 / 内存**：原生 `GetSystemFirmwareTable('RSMB')` 解析 SMBIOS Type 0/2/4/16/17 固件表作为零子进程极速补全；
+  - **NVMe 硬盘**：原生 `DeviceIoControl(IOCTL_STORAGE_QUERY_PROPERTY)` 直读 NVMe SMART/Health Log Page 0x02（实时温度、磨损与剩余寿命%、可用备用块%、累计读写 TB/GB、通电小时、通电次数、异常断电次数）。
+
+---
+
+## 0.0 历史进展：v67-rc WebView2 先下后卸再装 + 去检查按钮 + 内存整理「自定义」预设 + 全站去 AI 味/第三方文案（2026-12-27 10:43）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,047,168 字节**，SHA-256 `1B27555E4F8833A6DFC704644F6AD17CAB1EB3ED8CA79BF4D9A0D5B96312E499`；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v67-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **188/188 全通过（0 失败，1 ignored）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 WebView2 升级（`wa-feature-tweak/src/webview2_lite.rs` + `pages/webview2.rs`）**：
+  - 移除右上角「检查微软最新版」按钮与冗余在线检查状态；
+  - 调整 `download_and_install_lite` 流程：先从微软官方源下载并校验 Microsoft 数字签名 → 若本机已安装 WebView2，则**先彻底卸载旧版并清除目录与注册表残留**（下载或验签失败则绝不触动原安装）→ 再解包精简部署新版本；
+  - 移除顶部「1:1」等多余描述。
+- **2 内存整理新增「自定义」预设（`pages/memory.rs`）**：
+  - 顶部预设栏升级为 4 档：`游戏防卡顿` / `日常均衡` / `深度释放` / **`自定义`**，手动切换任意 8 项清理区域开关时自动切到并记忆「自定义」组合。
+- **3 全站去 AI 味、去口语化、去第三方工具名（`pages/webview2.rs` + `pages/memory.rs` + `pages/hardware.rs` + `pages/tweaks.rs` + `pages/backup.rs` + `pages/logs.rs` + `pages/rules.rs` + `m2/mod.rs` + `main.rs`）**：
+  - 清除界面与 `Ctrl+K` 搜索中残留的 `Mem Reduct`、`ISLC`、`1:1`、`智能自动守护`、硬件页口语化表述（如「一眼看清…深挖…」），统一改为克制、准确的技术中文。
+
+---
+
+## 0.0 历史进展：v66-rc 注册表清理 ACL 预检与全站常显滚动条 + 商店应用深层零残留卸载 + 系统管理精简 + 备份与还原统一及真实回滚加固 + Defender 移除还原（2026-12-27 10:37）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,056,384 字节**，SHA-256 `DE954AB4D0089EF5D257BE00A4314B363E1BCAC2E3A789E989D6E639FF2B7AD6`；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v66-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **188/188 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与新增扩展调优真实注册表写删回滚单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 注册表清理失败根因根治 + 全选默认 + 扫描后置灰 + 全站 `uniform_list` 常显滚动条（`wa-win/src/reg.rs` + `wa-feature-uninstall/src/cleaners.rs` + `m2/cleaners.rs` + `m2/programs.rs` + `pages/power.rs` + `pages/processes.rs` + `widgets.rs`）**：
+  - **实机报告定位根因**：实测 `Report_20261227_101228.txt` / `Report_20261227_101238.txt` 揭示失败项几乎全为 `NT SERVICE\TrustedInstaller` 锁定的 Windows 内置 COM/CLSID（如 ADO/OLEDB）与受保护系统服务键（如 `wuappupsvc\Parameters|ServiceDll`），扫描阶段仅用只读 `RegKey::open_read` 导致产生大量清理时必然报 `ERROR_ACCESS_DENIED (5)` 的假阳性；
+  - **彻底修复**：在 `wa-win/src/reg.rs` 新增无损权限探测 `can_delete_key_tree`（递归校验 `KEY_READ | DELETE`）与 `can_write_value`（校验 `KEY_SET_VALUE`），扫描阶段直接跳过不可写/不可删的系统保护键（本机实测全量扫描 429 条假阳性归零，仅保留真实可清理项）；
+  - **默认全选 & 扫描后置灰**：垃圾清理与注册表清理扫描出的全部条目一律默认全选；新增 `M2State::cleaner_scanned` 状态，扫描完成后「立即扫描」置灰不可点，直到切换分类、更改勾选类别、返回类别选择或清理完成；
+  - **举一反三全站补齐常显可拖拽滚动条**：新增 `widgets::uniform_list_with_scrollbar`（挂载 `Scrollbar::vertical(handle).mode(ScrollbarMode::Always).viewport_from_layout()`），一次性补齐全站全部 4 个 `uniform_list` 虚拟列表（`m2/cleaners.rs` 清理结果、`m2/programs.rs` 程序列表、`pages/power.rs` 电源计划参数表、`pages/processes.rs` 进程列表）并预留 `pr(px(18.))`~`pr(px(20.))` 右侧通道。
+- **2 商店应用移除「重置」+ 红色垃圾桶旁补「卸载」+ 彻底零残留卸载（`wa-win/src/appx.rs` + `widgets.rs` + `m2/managers.rs`）**：
+  - 移除「重置」行内按钮及右键「重置商店应用数据」；新增 `widgets::trash_label_button`（红色矢量垃圾桶 + 粗体「卸载」文字，`74×32px`）；
+  - `wa-win/src/appx.rs::remove_store_app` 升级为 4 步深层彻底卸载：自动结束包安装目录下仍在运行的进程 → 执行 `Remove-AppxPackage -AllUsers` + 当前用户兜底 + `Remove-AppxProvisionedPackage -Online` 防止系统静默重装 → 清理 `%LOCALAPPDATA%\Packages\<Family>` 与 `%PROGRAMDATA%\Packages\<Family>` 残留目录 → 清理 `AppModel\Repository\Packages` / `AppModel\SystemAppData` / `ActivatableClasses\Package` 注册表残留。
+- **3 系统管理精简统一（`m2/managers.rs` + `m2/mod.rs`）**：
+  - **计划程序任务管理**：移除行内「运行」按钮，右侧操作栏与启动项严格保持 4 列对齐；
+  - **右键菜单**：移除「隐藏 Microsoft 条目」按钮及过滤，避免误隐藏；
+  - **移除「清理备份」页签**：系统管理精简为 8 个纯系统管理视图，清理备份统一归口「备份与还原」。
+- **4 统一「备份与还原」页面 + 真实回滚链路全面审计与修复（`pages/backup.rs` + `pages/tweaks.rs` + `wa-feature-tweak/src/lib.rs` + `ext_rules.rs` + `main.rs`）**：
+  - 「备份与还原」升级为全站统一备份中心，顶部提供 **`全部备份` / `系统调优` / `清理备份`** 三段视图（默认「全部备份」按时间倒序混合展示所有系统调优快照与 `data\m2\backups\` 清理备份包），当清理前自动备份未开启时直接给出提示与一键开启按钮；`Ctrl+K`「清理备份恢复」同步路由至此；
+  - **修复 4 处真实回滚缺口**：
+    1. 核心调优 `ClassicContextMenu`（Win11 经典右键菜单）回滚时若原不存在，补删空 `InprocServer32` 与父 `CLSID\{guid}` 键树（Windows 判键存在而非仅判默认值），并补齐 `rollback_last` 刷新外壳通知；
+    2. 扩展调优 `ExtOp::DeleteKeyTree` 删键前导出 `deleted-NN.reg` 并写入 `ExtUndoStep::ImportRegFile`，回滚时真正执行 `reg.exe import` 并回读验证；
+    3. 扩展调优 `ExtOp::Write` 新增 `key_existed` 字段，回滚新增值后自动清理新建空键（及空 CLSID 父键），并补齐写回回读校验、`MoveValueBack` 与 `NetshWfpNetEvents` 错误检查；
+    4. 「系统调优」页顶部「一键还原」计数与动作补齐 `SysSwitch` 系统开关记录，并在执行任意核心/扩展调优后立即同步刷新备份列表。
+- **5 Defender 卸载移除还原功能（`pages/defender.rs` + `wa-feature-defender/src/lib.rs` + `main.rs`）**：
+  - 移除「一键还原 Defender」按钮、`stage == 3` 还原入口及备份目录展示，文案统一明确标注「Defender 卸载属于不可逆操作，不提供还原功能」。
+- **6 同步更新永久规范**：更新 [`AGENTS.md`](../AGENTS.md) 固化 `uniform_list_with_scrollbar`、注册表 ACL 预检、商店应用彻底卸载、统一备份归口与 Defender 去还原规则。
+
+---
+
+## 0.0 历史进展：v65-rc 全站右侧防贴边根治 + 系统管理统一矢量垃圾桶/固定对齐操作栏/全行右键菜单 + 「计划程序任务管理」重排与「隐藏 Microsoft 条目」 + 永久 `AGENTS.md`（2026-12-27 10:08）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,033,344 字节**，SHA-256 `83E6D4254895DAAC706548E6987247B37BD08D7F49F8F7786ECF7D4D3D35D01C`；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v65-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **187/187 全通过（0 失败，1 ignored，含 `arch_guard` 5/5）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 全站右侧贴边/裁切举一反三彻底根治（`main.rs` + `m2/mod.rs` + `m2/programs.rs` + `m2/cleaners.rs` + `m2/tools.rs` + `m2/managers.rs` + `pages/tweaks.rs` + `pages/power.rs` + `pages/rules.rs` + `pages/logs.rs`）**：
+  - 根因：`main.rs` 的 `.with_animation(...)` 直接挂在 `flex_1()` 节点上（GPUI `AnimationElement` 不透传 `min_w_0()`）；同时卸载与清理及其余页面多处根容器使用裸 `.size_full()`、多列网格卡片与输入框缺 `.min_w_0()`、滚动条 `pr(px(16.))` 挂在外层而非内部滚动子容器上；
+  - 修复：`main.rs` 在 `.with_animation(...)` 外层再套一层非动画 `.flex_1().min_h_0().min_w_0().w_full().overflow_hidden()` 并将外层右侧留白扩至 `pr(px(22.))`；全站所有页面/子 Tab/卡片根容器改用 `.flex_1().min_h_0().min_w_0().w_full().overflow_hidden()`，全部网格格子与输入框补 `.min_w_0().truncate()`，滚动留白统一加在内部子容器 `pr(px(16.))`，`uniform_list` 表格右侧预留 `pr(px(18.))`。
+- **2 系统管理全 9 页统一升级（`icons.rs` + `widgets.rs` + `m2/managers.rs` + `m2/mod.rs`）**：
+  - **纯代码红色矢量垃圾桶图标按钮**：新增 `Glyph::Trash` 纯代码矢量绘制与 `widgets::trash_icon_button`（32×32px 柔和红底+红色矢量垃圾桶+悬浮提示，不可删除项显式置灰），全面替换系统管理 9 页中的文字「删除 / 卸载 / 移除」按钮；
+  - **固定列宽对齐按钮**：将「位置」更名为 **`打开文件位置`（固定 `96px`）**、「注册表」更名为 **`打开注册表条目`（固定 `108px`）**，无对应文件或注册表条目时**保持置灰不可点击占位**，确保上下行按钮与胶囊开关竖直严格对齐；
+  - **全行右键详细菜单**：系统管理全部 9 个标签的每一行均接入 `MouseButton::Right` 右键菜单，支持启停/开关/运行/服务启动类型（自动/手动/禁用）、打开文件位置、打开注册表条目、**定位并卸载所属程序**（自动匹配已安装程序跳转卸载向导）、复制路径/命令行与删除/卸载。
+- **3 计划任务更名「计划程序任务管理」+ 说明与触发条件 + 「隐藏 Microsoft 条目」（`m2/mod.rs` + `m2/managers.rs` + `main.rs`）**：
+  - `SysView::Tasks` 与 `Ctrl+K` 快捷搜索统一更名为 **`计划程序任务管理`**；
+  - 采用固定 2 行零换行排版：第 1 行「任务名 + 状态徽章 + 触发条件徽章（如 `触发：用户登录时 / 每天定时`）」，第 2 行固定 18px 高度展示**程序说明**（无说明则干净留白，绝不输出占位废话），排序优先第三方任务、已启用在前、名称有序；
+  - 工具栏新增 **`隐藏 Microsoft 条目`** 复选过滤按钮，覆盖「计划程序任务管理」「系统服务」「启动项」「商店应用」「右键菜单」五大标签，一键排查用户自身应用条目。
+- **4 固化永久防回归规范**：新建仓库根目录 [`AGENTS.md`](../AGENTS.md) 并同步更新 [`docs/UI-规范与设计检查清单.md`](UI-规范与设计检查清单.md)，确保后续任何接力 Agent/模型自动遵守全部架构与 UI 铁律。
+
+---
+
+## 0.0 历史进展：v64-rc 「系统管理」左侧独立板块 + HiBit 同源全量启动项检测（含已开启/未开启/UWP/开机任务）+ 全标签真实软件图标与胶囊开关（2026-12-27 09:53）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **22,886,912 字节**，SHA-256 `987FFD8CFB39286CE98E3F65C09059CD38007AE7F38D55E97C4287CB71695BFA`；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v64-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **187/187 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与启动项路径解析/实机枚举单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 「系统管理」从「卸载与清理」抽离为左侧独立一级页面（`main.rs` + `m2/mod.rs`）**：
+  - 新增 `Page::SysManager`（`系统管理`），置于侧边栏「清理与管理」组内（`卸载与清理` / `系统管理` / `WebView2在线下载与精简`）；`卸载与清理` 顶部精简为 `程序卸载`、`系统清理`、`实用工具` 3 枚清晰标签；
+  - `Ctrl+K` 快捷搜索同步新增 `系统管理` 页面直达，并将全部 9 项管理器入口（启动项、商店应用、程序组件、系统服务、计划任务、右键菜单、系统更新、浏览器扩展、清理备份）全部路由至 `Page::SysManager`。
+- **2 HiBit 同源全量启动项检测 + 真实开启/关闭状态切换（`wa-win/src/appx.rs` + `wa-feature-uninstall/src/managers.rs`）**：
+  - **查明原检测为空根因**：旧版仅读 `Run`/`RunOnce` 与启动文件夹，既未读取 `StartupApproved` 禁用状态，也完全遗漏了 **UWP 商店应用 `StartupTask`**（如本机 `ChatGPT / OpenAI.Codex`，`State=0` 未开启）与 **登录/开机触发的第三方计划任务**（如本机 `MSIAfterburner`，`LogonTrigger` 已开启），导致本机列表直接为空；
+  - **4 大来源全覆盖**：
+    1. 注册表 `Run` / `RunOnce` / `Policies\Explorer\Run`（HKCU + HKLM 64/32 位）联合读取 `StartupApproved\Run` / `Run32` 判定已开启（首字节偶数）与未开启（首字节奇数），并支持通过写入 `StartupApproved` 无损切换开关；
+    2. 当前用户与所有用户启动文件夹（`.lnk` 自动解析目标与图标）联合 `StartupApproved\StartupFolder` 读写状态；
+    3. `wa-win/src/appx.rs` 增强 `AppxManifest.xml` 解析，直接提取 `<uap5:StartupTask>` / `<desktop:StartupTask>` 与缩放 PNG Logo（`Square44x44Logo` / `Logo`），并读写 `AppModel\SystemAppData\<Family>\<TaskId>\State`（`2`=已开启，`1`=用户已禁用）；
+    4. 第三方非 `\Microsoft\Windows\` 登录/开机触发计划任务（与任务计划 `set_task_enabled` 联动开关）。
+  - 启动项页顶部新增 **`全部 / 已开启 / 未开启`** 三段实时计数筛选条。
+- **3 系统管理全 9 项标签统一升级为「真实软件图标 + 苹果胶囊开关」（`m2/managers.rs` + `m2/mod.rs`）**：
+  - 新增 `cached_any_icon` 支持同时解码 PNG（商店应用 Logo、浏览器扩展 `manifest.json` 图标）与 PE/ICO（`.exe`/`.dll`/`.ico`），统一渲染 30×30 圆角图标底座（无图标时优雅回退矢量图标）；
+  - 启动项、系统服务（`Disabled` ↔ `Demand`）、计划任务（启用 ↔ 停用）、右键菜单（新增非破坏性 `set_context_menu_enabled`：`LegacyDisable` / ShellEx CLSID `-` 前缀）全部改为苹果胶囊 `switch_toggle` 开关控制。
+
+---
+
+## 0.0 历史进展：v63-rc 新增「内存整理」独立板块（1:1 Rust 实现 Mem Reduct 8 项内核区域）+ 快捷搜索顶部圆角露直角修复（2026-12-27 00:48）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **22,786,560 字节**，SHA-256 `5D82479A1F6693567B718651C8C4437CEB9736D80DE5565D6598936F92C362B0`；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v63-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **185/185 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与 3 项 NT 内存结构 ABI/实时快照/预设掩码单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 纯 Rust 1:1 实现 Mem Reduct 内核级内存整理引擎（新增 `crates/wa-win/src/memreduct.rs`，经 `wa-app` 导出）**：
+  - 完整覆盖全部 **8 项 Windows 内核清理区域**（自动提权 `SeProfileSingleProcessPrivilege` + `SeIncreaseQuotaPrivilege`）：
+    1. `进程工作集`（`MemoryEmptyWorkingSets`）
+    2. `系统文件缓存`（`SystemFileCacheInformation` 64 字节 ABI 精确对齐）
+    3. `低优先级备用列表`（`MemoryPurgeLowPriorityStandbyList`）
+    4. `备用内存列表 Standby List`（`MemoryPurgeStandbyList`，等效 ISLC 解决 Win10/11 游戏微卡顿）
+    5. `合并重复物理内存页`（`SystemCombinePhysicalMemoryInformation`，Win10+ 写时复制无损去重，返回实际合并页数与 MB）
+    6. `注册表缓存`（`SystemRegistryReconciliationInformation`，Win8.1+）
+    7. `已修改页面列表`（`MemoryFlushModifiedList`）
+    8. `已修改文件缓存刷盘`（遍历本地固定卷执行 `FlushFileBuffers`）
+  - 通过 `GlobalMemoryStatusEx` + `GetPerformanceInfo` 实时采集物理内存、提交/页面文件、系统文件缓存、分页/非分页内核池全维数据。
+- **2 新增侧边栏独立页面「内存整理」（新增 `crates/wa-ui/src/pages/memory.rs`，置于「性能调度」组 `进程管理` 旁）**：
+  - 顶部提供 **「立即清理内存」** 与 **「游戏清备用」**（一键执行 `PRESET_GAMING` 不改动用户默认配置）两个快捷按钮；
+  - 3 卡实时内存仪表盘（带 GPU 动态进度条与负载色温）+ 上次清理结果逐项徽章 + 3 档滑动分段预设（`游戏防卡顿（推荐 · 等效 ISLC）` / `日常均衡（默认）` / `深度释放（全部 8 项）`）+ 8 项双列开关卡片（含风险等级徽章与 `?` 悬浮 NT 内核说明）+ 智能自动清理（超阈值 `%` 与固定分钟间隔，内置 60 秒冷却防抖，最小化到托盘仍静默生效）+ 本次会话清理历史；
+  - 所有开关/阈值/间隔持久化到 `data\settings.json`（`AppSettings`），**托盘右键「整理内存」** 与 **`Ctrl+K` 快捷搜索**（已完整索引页面、即时动作及全部 8 项内核区域）均同步沿用用户选定策略；保留进程管理页单进程精准整理与其互补。
+- **3 修复快捷搜索弹窗顶部圆角旁露出直角（`crates/wa-ui/src/main.rs`）**：
+  - 根因：GPUI 0.3 的 `.overflow_hidden()` 仅执行矩形裁剪，而原 `palette-dialog`（`.rounded(px(20.))`）内部顶部搜索栏子元素设置了独立无圆角 `.bg(...)` 及两个 `inset: true` 阴影，导致子元素顶角超出外层圆角；
+  - 修复：移除顶部搜索栏子容器的独立矩形背景（让外层液态玻璃渐变无缝过渡到 20px 圆角）并清除 `inset: true` 阴影，保留纯净双层外景深阴影与高光描边。
+
+---
+
+## 0.0 历史进展：v62-rc 工具链升级 + `TextInputHost` 误归类根治 + 导出/导入/选文件等全站闪退彻查（2026-12-27 00:34）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **22,586,880 字节**，SHA-256 `0B059BA19C288A5FDB32CA547BB0495216B55B91C21401E432678D353C9D713D`；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v62-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **182/182 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与 `TextInputHost` / UTF-8 回归单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **0 工具链与依赖更新**：升级 `nightly-x86_64-pc-windows-msvc` 至最新每夜版 `rustc 1.103.0-nightly (6f5af70d5 2026-12-25)`、`cargo`/`clippy`/`rustfmt` 全套组件同步更新；`cargo update` 更新 15 项兼容依赖（`gpui-kit` 保持最新 `1.1.0`）。
+- **1 根治 `TextInputHost.exe` 始终出现在「应用」分类末尾（`wa-win/src/icons.rs` + `wa-ui/src/process_model.rs`）**：
+  - **实机抓证根因**：Windows 10/11 的 `TextInputHost.exe`（Windows 输入体验）常驻拥有 `Windows.UI.Core.CoreWindow` 顶层窗口，且 `IsWindowVisible=true`、`GW_OWNER=null`、`!WS_EX_TOOLWINDOW`、带标题 `"Windows 输入体验"`，但被 DWM 隐身标记为 **`DWMWA_CLOAKED = 2 (DWM_CLOAKED_SHELL)`**；原 `visible_window_pids()` 未检测 `DWMWA_CLOAKED`，导致所有 Win10/11 机器均误判其为可见应用；
+  - **双层彻底修复**：`wa-win/src/icons.rs::visible_window_pids()` 增加 `DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED = 14)` 过滤、跳过 `WS_EX_NOACTIVATE`（无 `WS_EX_APPWINDOW`）及 `<=1×1` 非最小化隐藏窗口；`process_model.rs` 增加 `process_is_shell_overlay_host()`（覆盖 `TextInputHost`、`StartMenuExperienceHost`、`SearchHost`、`ShellExperienceHost`、`LockApp`、`Widgets` 等 SystemApps 壳宿主），即使输入法/表情面板弹出瞬间也稳定归类在「后台进程」。
+- **2 全站闪退彻查与彻底修复（根因日志实锤 + 全代码库排查 8 处崩溃隐患）**：
+  - **实锤崩溃日志**：`dist\WinAtelier-Portable\data\logs\current\actions.log` 与 `previous\actions.log` 均精准捕获 `[PANIC] RefCell already borrowed: attempted mutable App borrow at crates\wa-ui\src\main.rs:538:34; existing mutable borrow group began at gpui-0.3.0\src\window.rs:2586:22`；
+  - **根本机理**：在 GPUI 点击回调中直接同步调用 Win32 模态文件对话框（`GetSaveFileNameW` / `GetOpenFileNameW`）会在主 UI 线程启动嵌套 Win32 消息循环；而点击事件外层仍持有 `App` 的 `RefCell` 可变借用，当 1.2s 定时刷新或异步任务唤醒执行 `this.update(cx, ...)` 时立刻触发二次可变借用 Panic（Release `panic = "abort"` 直接闪退）；
+  - **全部已修复的 8 类隐患**：
+    1. `pages/power.rs` **电源计划「导出配置」**：改移至 `cx.background_executor().spawn(...)` 后台线程弹出保存对话框，同时新增 `save_file_dialog_filtered` 修正原先硬编码 `.txt` 过滤器的问题，默认过滤 `*.json`；
+    2. `pages/power.rs` **电源计划「导入配置」**：同源闪退，移至 `background_executor` 并使用 `pick_file_dialog_filtered`（`*.json;*.xml`）；
+    3. `m2/tools.rs` **哈希与签名「选择文件…」**：同源闪退，移至 `background_executor` 并通过 `cx.update_window(win_handle, ...)` 安全回写输入框；
+    4. `m2/tools.rs` **安全粉碎「选择文件…」**：同源闪退，移至 `background_executor` 并通过 `update_window` 安全回写；
+    5. `wa-win/src/shell.rs`：`pick_file_dialog*` / `save_file_dialog*` 统一增加 RAII `ComGuard`（STA COM 初始化）与 `OFN_EXPLORER`，避免后台线程调用 ComCtl32 v6 通用对话框触发第三方 Shell 扩展异常；
+    6. `wa-win/src/proc_exec.rs` + `shell.rs`：`shell_execute_detached` 移除 `SEE_MASK_NOASYNC`、`open_folder` 目录直启 `explorer.exe`，杜绝打开目录/网页时在 UI 线程触发同步 STA 消息泵重入；
+    7. `wa-ui/src/main.rs::open_palette`：`capture_blurred_backdrop`（`PrintWindow`）移出同步 `cx.listener` 借用，改在 `background_executor`（~2ms）捕获后再通过 `update_window` 打开 Spotlight，杜绝极端无 DWM 场景 `WM_PRINTCLIENT` 重入风险；
+    8. 修复 3 处潜在 UTF-8 非字符边界切片 Panic（`m2/programs.rs` `install_date.is_ascii()`、`wa-win/src/shell.rs` `normalize_regedit_key` `is_char_boundary`、`wa-feature-tweak/src/hardware.rs` PCI 字段 `as_bytes().get(..)`）；
+  - **自动化防回归门禁**：`crates/wa-ui/tests/arch_guard.rs` 新增第 5 项强制测试 `modal_file_dialogs_must_run_on_background_thread`，从测试层彻底锁死 UI 线程同步调对话框的回归可能。
+
+---
+
+## 0.0 历史进展：v61-rc 轻柔毛玻璃调校 + 新增「备份与还原」独立板块 + 电源计划默认 DC 列与便携配置导入导出 + README 与 GitHub 源码同步（2026-12-27 00:12）
 
 - **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **22,571,520 字节**，SHA-256 `12DE04307DD802C814D55782457E2BC86B07E3AA443980845EC94CB1EA72178C`；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v61-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **180/180 全通过（0 失败，1 ignored，含 `arch_guard` 4/4 与系统开关时间线排序单测）**、`cargo build --release --offline --bin winatelier` PASS。
 - **1 快捷搜索毛玻璃模糊度精细调校（`wa-win/src/tray.rs` + `wa-ui/src/main.rs`）**：将捕获分辨率提升至 `480px`、模糊核收轻为 2 遍 `radius=3`（约 9–10px 轻柔毛玻璃），降低叠加幕布不透明度（浅色 `0.14 + 0.08` / 深色 `0.20 + 0.18`），保留隐隐约约可见的后层界面轮廓。

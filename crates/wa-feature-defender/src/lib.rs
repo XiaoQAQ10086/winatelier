@@ -183,11 +183,9 @@ impl DefenderService {
             None => false,
         };
         if blocking_session {
-            blockers_zh.push(
-                "已有进行中或已完成但尚未还原的移除会话；请先继续阶段 2、重试还原，或一键还原"
-                    .into(),
-            );
-            blockers_en.push("A removal session is already awaiting reboot/continuation or restore; finish or restore it first".into());
+            blockers_zh
+                .push("已有进行中或已完成的 Defender 卸载会话；若待重启请重启后继续阶段 2".into());
+            blockers_en.push("A removal session is already in progress or completed; reboot and continue stage 2 if pending".into());
         }
         if status.is_tamper_protected == Some(true) {
             warnings_zh.push("篡改防护当前为开启：Windows 可能拒绝停用服务/驱动或修改策略。请自行在安全中心按官方流程处理；WinAtelier 不会绕过".into());

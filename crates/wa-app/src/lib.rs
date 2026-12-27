@@ -64,14 +64,41 @@ pub fn system_memory_stats() -> (u32, u64, u64) {
     (m.load_percent, used, m.total_bytes)
 }
 
+pub use wa_win::memreduct::{
+    CleanRisk, MemoryCleanReport, MemoryRegion, MemorySnapshot, PRESET_BALANCED, PRESET_DEEP,
+    PRESET_GAMING, REDUCT_COMBINE_MEMORY_LISTS, REDUCT_MODIFIED_FILE_CACHE, REDUCT_MODIFIED_LIST,
+    REDUCT_REGISTRY_CACHE, REDUCT_STANDBY_LIST, REDUCT_STANDBY_PRIORITY0_LIST,
+    REDUCT_SYSTEM_FILE_CACHE, REDUCT_WORKING_SET, RegionCleanOutcome, clean_memory,
+    query_memory_snapshot,
+};
+
 /// Open a native Windows file chooser dialog.
+/// MUST be invoked on a background thread (never synchronously on the GPUI UI thread).
 pub fn pick_file_dialog(title: &str) -> Option<String> {
     wa_win::shell::pick_file_dialog(title)
 }
 
+/// Open a native Windows file chooser dialog with custom `(label, pattern)` filters.
+/// MUST be invoked on a background thread (never synchronously on the GPUI UI thread).
+pub fn pick_file_dialog_filtered(title: &str, filter_pairs: &[(&str, &str)]) -> Option<String> {
+    wa_win::shell::pick_file_dialog_filtered(title, filter_pairs)
+}
+
 /// Native Save dialog used by the Logs page export action.
+/// MUST be invoked on a background thread (never synchronously on the GPUI UI thread).
 pub fn save_file_dialog(title: &str, suggested_name: &str) -> Option<String> {
     wa_win::shell::save_file_dialog(title, suggested_name)
+}
+
+/// Native Save dialog with custom `(label, pattern)` filters and default extension.
+/// MUST be invoked on a background thread (never synchronously on the GPUI UI thread).
+pub fn save_file_dialog_filtered(
+    title: &str,
+    suggested_name: &str,
+    filter_pairs: &[(&str, &str)],
+    default_ext: &str,
+) -> Option<String> {
+    wa_win::shell::save_file_dialog_filtered(title, suggested_name, filter_pairs, default_ext)
 }
 
 /// Export previous + current session logs into `destination`.
@@ -794,6 +821,25 @@ pub fn main_window_visible() -> bool {
 pub fn main_window_minimized() -> bool {
     wa_win::main_window_minimized()
 }
+
+/// True when the main window is completely covered by another opaque window or
+/// lives on an inactive Virtual Desktop (allows zero-CPU hibernation even when
+/// not minimized to tray).
+pub fn main_window_occluded() -> bool {
+    wa_win::main_window_occluded()
+}
+
+/// Collect a raw process snapshot on a background thread (paired with
+/// `ProcessService::apply_snapshot`).
+pub fn snapshot_processes_raw() -> Vec<wa_win::WinProcess> {
+    wa_win::snapshot_processes()
+}
+
+/// Fast (<2ms) live CPU per-core frequencies & NVIDIA GPU telemetry for live
+/// sensor updates on the Hardware Overview page.
+pub use wa_win::hardware_native::{
+    GpuLiveTelemetry, GpuPcieLink, probe_nvidia_live, query_cpu_live_freqs,
+};
 
 /// Remove the tray icon before a real exit.
 pub fn remove_tray_icon() {

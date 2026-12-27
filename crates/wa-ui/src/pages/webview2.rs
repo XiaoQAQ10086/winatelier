@@ -11,12 +11,11 @@ use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use wa_app::tweak::webview2_lite::{
-    EdgeUpdateLocalState, EdgeUpdatePolicy, OnlineWebView2Info, WebView2ActionReport,
-    WebView2LiteOptions, WebView2LiteSnapshot, apply_edge_update_action, clean_crashpad_now,
-    delete_edge_core_now, download_and_install_lite, probe_webview2_lite,
-    query_latest_online_version, remove_widevine_now, set_block_edge_reinstall_now,
-    set_edge_telemetry_disabled_now, trim_installed_in_place, uninstall_edge_completely,
-    uninstall_webview2_completely,
+    EdgeUpdateLocalState, EdgeUpdatePolicy, WebView2ActionReport, WebView2LiteOptions,
+    WebView2LiteSnapshot, apply_edge_update_action, clean_crashpad_now, delete_edge_core_now,
+    download_and_install_lite, probe_webview2_lite, remove_widevine_now,
+    set_block_edge_reinstall_now, set_edge_telemetry_disabled_now, trim_installed_in_place,
+    uninstall_edge_completely, uninstall_webview2_completely,
 };
 
 use crate::i18n::tr;
@@ -45,11 +44,9 @@ pub enum Wv2ConfirmTarget {
 
 pub struct WebView2UiState {
     pub snap: Option<WebView2LiteSnapshot>,
-    pub online: Option<OnlineWebView2Info>,
     pub opts: WebView2LiteOptions,
     pub opts_initialized: bool,
     pub loading: bool,
-    pub checking_online: bool,
     pub busy: bool,
     pub quick_busy: bool,
     pub progress_val: f32,
@@ -62,11 +59,9 @@ impl WebView2UiState {
     pub fn new() -> Self {
         Self {
             snap: None,
-            online: None,
             opts: WebView2LiteOptions::default(),
             opts_initialized: false,
             loading: false,
-            checking_online: false,
             busy: false,
             quick_busy: false,
             progress_val: 0.0,
@@ -117,37 +112,6 @@ impl WinAtelierApp {
                 app.wv2.opts.disable_telemetry = snap.edge_telemetry_disabled;
                 app.wv2.snap = Some(snap);
                 app.wv2.loading = false;
-                cx.notify();
-            });
-        })
-        .detach();
-    }
-
-    fn check_wv2_online(&mut self, cx: &mut Context<Self>) {
-        if self.wv2.checking_online {
-            return;
-        }
-        self.wv2.checking_online = true;
-        cx.notify();
-        cx.spawn(async move |this, cx| {
-            let res = cx
-                .background_executor()
-                .spawn(async move { query_latest_online_version() })
-                .await;
-            let _ = this.update(cx, |app, cx| {
-                app.wv2.checking_online = false;
-                match res {
-                    Ok(info) => {
-                        let msg = format!(
-                            "微软官方最新稳定版 WebView2：{} · 安装包约 {}",
-                            info.version,
-                            fmt_mb(info.size_bytes)
-                        );
-                        app.wv2.online = Some(info);
-                        app.set_notice(true, msg);
-                    }
-                    Err(e) => app.set_notice(false, e),
-                }
                 cx.notify();
             });
         })
@@ -292,25 +256,6 @@ impl WinAtelierApp {
         let st = &self.wv2;
         let locked_busy = st.busy || st.quick_busy;
 
-        let check_btn = action_button(
-            "wv2-check-online",
-            if st.checking_online {
-                tr("检查中…", "Checking…")
-            } else {
-                tr("检查微软最新版", "Check Latest")
-            },
-            Some(Glyph::Browser),
-            false,
-            (!st.checking_online && !locked_busy).then(|| {
-                let e = cx.entity();
-                move |_w: &mut Window, cx: &mut App| {
-                    e.update(cx, |this, cx| {
-                        this.check_wv2_online(cx);
-                    });
-                }
-            }),
-        );
-
         let header = div()
             .w_full()
             .flex()
@@ -334,11 +279,10 @@ impl WinAtelierApp {
                             .child(tr("WebView2在线下载与精简", "WebView2 Online & Lite")),
                     )
                     .child(div().whitespace_normal().text_size(px(12.5)).text_color(p.muted).child(tr(
-                        "从微软官方源下载原版签名安装包并按核心白名单 1:1 精简安装，所有清理策略与本机状态实时同步生效",
-                        "Download Microsoft signed WebView2 and deploy clean Lite runtime with live local hygiene controls",
+                        "从微软官方源下载安装包，若本机已安装则在下载校验后彻底卸载旧版再精简部署",
+                        "Download official Microsoft WebView2; cleanly removes any existing install before deploying Lite runtime",
                     ))),
-            )
-            .child(check_btn);
+            );
 
         // Hero Status Card
         let snap = st.snap.as_ref();
@@ -391,14 +335,6 @@ impl WinAtelierApp {
                 p.surface_2,
             )
         };
-
-        let online_badge = st.online.as_ref().map(|o| {
-            pill(
-                format!("微软最新：{}", o.version),
-                p.ok,
-                with_alpha(p.ok, 0.14),
-            )
-        });
 
         let download_btn = action_button(
             "wv2-dl-install",
@@ -485,8 +421,7 @@ impl WinAtelierApp {
                                             .child(format!("WebView2 {ver_text}")),
                                     )
                                     .child(status_badge)
-                                    .child(edge_badge)
-                                    .when_some(online_badge, |el, b| el.child(b)),
+                                    .child(edge_badge),
                             )
                             .child(
                                 div()

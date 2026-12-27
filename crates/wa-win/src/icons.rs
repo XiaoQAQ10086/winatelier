@@ -8,16 +8,29 @@ use std::mem::size_of;
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
 
-use windows_sys::Win32::Foundation::{HWND, LPARAM};
+use windows_sys::Win32::Foundation::{HWND, LPARAM, RECT};
 use windows_sys::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS,
     DeleteDC, DeleteObject, SelectObject,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     DI_NORMAL, DestroyIcon, DrawIconEx, EnumWindows, GW_OWNER, GWL_EXSTYLE, GetWindow,
-    GetWindowLongW, GetWindowTextLengthW, GetWindowThreadProcessId, HICON, IMAGE_ICON,
-    IsWindowVisible, LR_LOADFROMFILE, LoadImageW, PrivateExtractIconsW, WS_EX_TOOLWINDOW,
+    GetWindowLongW, GetWindowRect, GetWindowTextLengthW, GetWindowThreadProcessId, HICON,
+    IMAGE_ICON, IsIconic, IsWindowVisible, LR_LOADFROMFILE, LoadImageW, PrivateExtractIconsW,
+    WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
+
+#[link(name = "dwmapi")]
+unsafe extern "system" {
+    fn DwmGetWindowAttribute(
+        hwnd: HWND,
+        dw_attribute: u32,
+        pv_attribute: *mut std::ffi::c_void,
+        cb_attribute: u32,
+    ) -> i32;
+}
+
+const DWMWA_CLOAKED: u32 = 14;
 
 const SHGFI_ICON: u32 = 0x0000_0100;
 const SHGFI_SMALLICON: u32 = 0x0000_0001;
@@ -64,8 +77,39 @@ pub fn visible_window_pids() -> HashSet<u32> {
             if (ex & WS_EX_TOOLWINDOW) != 0 {
                 return 1;
             }
+            if (ex & WS_EX_NOACTIVATE) != 0 && (ex & WS_EX_APPWINDOW) == 0 {
+                return 1;
+            }
             if GetWindowTextLengthW(hwnd) <= 0 {
                 return 1;
+            }
+            // Exclude DWM-cloaked UWP / Shell host windows (e.g. TextInputHost.exe,
+            // StartMenuExperienceHost, SearchHost, suspended UWP frames) just like
+            // Windows Task Manager does.
+            let mut cloaked: u32 = 0;
+            let hr = DwmGetWindowAttribute(
+                hwnd,
+                DWMWA_CLOAKED,
+                (&mut cloaked as *mut u32).cast(),
+                size_of::<u32>() as u32,
+            );
+            if hr == 0 && cloaked != 0 {
+                return 1;
+            }
+            // Exclude zero/1px hidden helper windows unless minimized (real minimized
+            // apps still belong under Apps).
+            if IsIconic(hwnd) == 0 {
+                let mut rc = RECT {
+                    left: 0,
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                };
+                if GetWindowRect(hwnd, &mut rc) != 0
+                    && ((rc.right - rc.left) <= 1 || (rc.bottom - rc.top) <= 1)
+                {
+                    return 1;
+                }
             }
             let mut pid = 0u32;
             GetWindowThreadProcessId(hwnd, &mut pid);

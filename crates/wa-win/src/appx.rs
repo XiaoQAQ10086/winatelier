@@ -62,6 +62,15 @@ pub struct AppEntry {
     pub executable: String,
 }
 
+/// One `<uap5:StartupTask>` / `<desktop:StartupTask>` declared in `AppxManifest.xml`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ManifestStartupTask {
+    pub task_id: String,
+    pub display_name: String,
+    pub enabled_default: bool,
+    pub executable: String,
+}
+
 /// Facts extracted from an `AppxManifest.xml`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ManifestInfo {
@@ -73,7 +82,12 @@ pub struct ManifestInfo {
     pub display_name_raw: String,
     /// Raw `<PublisherDisplayName>` (often a `ms-resource:` reference).
     pub publisher_display_raw: String,
+    /// Relative `<Logo>` path from `<Properties>`.
+    pub logo: String,
+    /// Relative `Square44x44Logo` from `<uap:VisualElements>`.
+    pub square44_logo: String,
     pub applications: Vec<AppEntry>,
+    pub startup_tasks: Vec<ManifestStartupTask>,
 }
 
 impl ManifestInfo {
@@ -170,7 +184,7 @@ pub fn parse_manifest(xml: &str) -> ManifestInfo {
         info.version = attr_value(tag, "Version").unwrap_or_default();
         info.architecture = attr_value(tag, "ProcessorArchitecture").unwrap_or_default();
     }
-    // <Properties> block: display names live there.
+    // <Properties> block: display names & package logo live there.
     if let Some(pstart) = xml.find("<Properties") {
         let pend = xml[pstart..]
             .find("</Properties>")
@@ -180,6 +194,16 @@ pub fn parse_manifest(xml: &str) -> ManifestInfo {
         info.display_name_raw = element_text(block, "DisplayName").unwrap_or_default();
         info.publisher_display_raw =
             element_text(block, "PublisherDisplayName").unwrap_or_default();
+        info.logo = element_text(block, "Logo").unwrap_or_default();
+    }
+    // Extract first Square44x44Logo from VisualElements.
+    if let Some(vstart) = xml.find("VisualElements")
+        && let Some(rel_end) = xml[vstart..].find('>')
+    {
+        let tag = &xml[vstart..vstart + rel_end];
+        if let Some(sq) = attr_value(tag, "Square44x44Logo") {
+            info.square44_logo = sq;
+        }
     }
     // Applications: take Id + Executable attributes from each <Application ...>.
     let mut search_from = 0usize;
@@ -205,6 +229,50 @@ pub fn parse_manifest(xml: &str) -> ManifestInfo {
         }
         search_from = abs + end_rel + 1;
     }
+    // StartupTask entries (`<uap5:StartupTask ...>` or `<desktop:StartupTask ...>`).
+    let mut st_from = 0usize;
+    while let Some(rel) = xml[st_from..].find("StartupTask")
+        && info.startup_tasks.len() < 16
+    {
+        let abs = st_from + rel;
+        // Ensure this is an opening XML tag (`<...StartupTask `).
+        let tag_start = xml[..abs].rfind('<');
+        let Some(tstart) = tag_start else {
+            st_from = abs + "StartupTask".len();
+            continue;
+        };
+        let prefix = &xml[tstart + 1..abs];
+        let valid_prefix = prefix.is_empty() || prefix.ends_with(':');
+        let Some(end_rel) = xml[abs..].find('>') else {
+            break;
+        };
+        if valid_prefix && !prefix.starts_with('/') {
+            let tag = &xml[tstart..abs + end_rel];
+            if let Some(task_id) = attr_value(tag, "TaskId")
+                && !task_id.is_empty()
+            {
+                let display_name = attr_value(tag, "DisplayName")
+                    .and_then(|v| resolve_text(&v))
+                    .unwrap_or_default();
+                let enabled_default =
+                    attr_value(tag, "Enabled").is_some_and(|v| v.eq_ignore_ascii_case("true"));
+                // Look backwards slightly for the enclosing Extension's Executable attr.
+                let lookback_start = tstart.saturating_sub(320);
+                let lookback = &xml[lookback_start..tstart];
+                let ext_exec = lookback
+                    .rfind("windows.startupTask")
+                    .and_then(|p| attr_value(&lookback[p..], "Executable"))
+                    .unwrap_or_default();
+                info.startup_tasks.push(ManifestStartupTask {
+                    task_id,
+                    display_name,
+                    enabled_default,
+                    executable: ext_exec,
+                });
+            }
+        }
+        st_from = abs + end_rel + 1;
+    }
     info
 }
 
@@ -227,8 +295,46 @@ pub struct StoreApp {
     pub publisher_display: String,
     /// First application executable from the manifest (relative to root).
     pub executable: String,
+    /// Relative logo paths from `AppxManifest.xml`.
+    pub logo: String,
+    pub square44_logo: String,
+    /// Startup tasks declared in `AppxManifest.xml`.
+    pub startup_tasks: Vec<ManifestStartupTask>,
     /// Manifest path when the manifest was readable.
     pub manifest_path: Option<PathBuf>,
+}
+
+fn resolve_scaled_asset(root: &Path, rel: &str) -> Option<PathBuf> {
+    let clean = rel.trim().replace('/', "\\");
+    if clean.is_empty() {
+        return None;
+    }
+    let direct = root.join(&clean);
+    if direct.is_file() {
+        return Some(direct);
+    }
+    let parent = direct.parent()?;
+    let stem = direct.file_stem()?.to_string_lossy();
+    let ext = direct
+        .extension()
+        .map(|e| e.to_string_lossy().to_string())
+        .unwrap_or_else(|| "png".into());
+    for suffix in [
+        "targetsize-48",
+        "targetsize-32",
+        "targetsize-48_altform-unplated",
+        "targetsize-32_altform-unplated",
+        "scale-200",
+        "scale-150",
+        "scale-125",
+        "scale-100",
+    ] {
+        let candidate = parent.join(format!("{stem}.{suffix}.{ext}"));
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
 }
 
 impl StoreApp {
@@ -237,18 +343,43 @@ impl StoreApp {
         !self.executable.is_empty()
     }
 
-    /// Public icon path derived from the manifest root (e.g. an image asset
-    /// exists) — returns the first plausible logo path when found.
-    pub fn icon_path(&self) -> Option<PathBuf> {
-        let assets = self.root_folder.join("Assets");
-        if !assets.is_dir() {
-            return None;
+    /// Package Family Name (`<Name>_<PublisherId>`), used under `AppModel\SystemAppData`.
+    pub fn package_family_name(&self) -> String {
+        if self.publisher_id.is_empty() {
+            self.name.clone()
+        } else {
+            format!("{}_{}", self.name, self.publisher_id)
         }
-        let wanted = ["Square44x44Logo.png", "Square150x150Logo.png", "Logo.png"];
-        for name in wanted {
-            let p = assets.join(name);
-            if p.is_file() {
-                return Some(p);
+    }
+
+    /// Best display icon path (manifest logo PNG / scaled asset / executable fallback).
+    pub fn icon_path(&self) -> Option<PathBuf> {
+        if let Some(p) = resolve_scaled_asset(&self.root_folder, &self.square44_logo) {
+            return Some(p);
+        }
+        if let Some(p) = resolve_scaled_asset(&self.root_folder, &self.logo) {
+            return Some(p);
+        }
+        for folder in ["Assets", "assets"] {
+            let assets = self.root_folder.join(folder);
+            if !assets.is_dir() {
+                continue;
+            }
+            for name in [
+                "Square44x44Logo.png",
+                "icon.png",
+                "Square150x150Logo.png",
+                "Logo.png",
+            ] {
+                if let Some(p) = resolve_scaled_asset(&assets, name) {
+                    return Some(p);
+                }
+            }
+        }
+        if !self.executable.is_empty() {
+            let exe = self.root_folder.join(self.executable.replace('/', "\\"));
+            if exe.is_file() {
+                return Some(exe);
             }
         }
         None
@@ -311,6 +442,18 @@ pub fn list_store_apps() -> Result<Vec<StoreApp>, WinError> {
             .and_then(|m| m.applications.first())
             .map(|a| a.executable.clone())
             .unwrap_or_default();
+        let logo = manifest
+            .as_ref()
+            .map(|m| m.logo.clone())
+            .unwrap_or_default();
+        let square44_logo = manifest
+            .as_ref()
+            .map(|m| m.square44_logo.clone())
+            .unwrap_or_default();
+        let startup_tasks = manifest
+            .as_ref()
+            .map(|m| m.startup_tasks.clone())
+            .unwrap_or_default();
         out.push(StoreApp {
             name,
             full_name: full_name.clone(),
@@ -338,6 +481,9 @@ pub fn list_store_apps() -> Result<Vec<StoreApp>, WinError> {
             publisher,
             publisher_display,
             executable,
+            logo,
+            square44_logo,
+            startup_tasks,
             manifest_path: root
                 .join("AppxManifest.xml")
                 .is_file()
@@ -356,15 +502,57 @@ fn ps_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "''"))
 }
 
-/// Remove a Store package for the current user (`Remove-AppxPackage` through a
-/// hidden PowerShell helper). User-initiated only; never called by scans.
+/// Deeply uninstall a Store (Appx/MSIX) package with zero leftovers:
+/// 1. Terminates any running processes launched from the package's install root.
+/// 2. Removes the Appx package (`-AllUsers` + current user fallback) and any
+///    matching provisioned package (`Remove-AppxProvisionedPackage -Online`) so
+///    Windows will not silently reinstall it.
+/// 3. Deletes residual app data directories (`%LOCALAPPDATA%\Packages\<Family>`
+///    and `%PROGRAMDATA%\Packages\<Family>`) and per-user AppModel registry
+///    leftovers for that exact package.
 pub fn remove_store_app(full_name: &str) -> Result<(), WinError> {
-    if parse_package_full_name(full_name).is_none() {
-        return Err(WinError(87));
+    let parsed = parse_package_full_name(full_name).ok_or(WinError(87))?;
+    let family_name = format!("{}_{}", parsed.name, parsed.publisher_id);
+
+    // 1. Read install location before uninstalling so we can stop running app processes.
+    let pkg_subkey = format!("{PACKAGES_KEY}\\{full_name}");
+    let install_root = RegKey::open_read(RegRoot::CurrentUser, &pkg_subkey, RegView::Native)
+        .ok()
+        .and_then(|k| k.get_string("PackageRootFolder"))
+        .map(|s| s.trim().trim_end_matches('\\').to_lowercase())
+        .filter(|s| s.len() > 10 && !s.contains("\\system32"));
+    if let Some(ref root_dir) = install_root {
+        let prefix = format!("{root_dir}\\");
+        let self_pid = std::process::id();
+        for pr in crate::snapshot_processes() {
+            if pr.pid == self_pid || pr.pid <= 4 {
+                continue;
+            }
+            if let Some(ref ep) = pr.path
+                && ep.to_lowercase().starts_with(&prefix)
+            {
+                let _ = crate::proc_exec::terminate_pid(pr.pid, 1);
+            }
+        }
     }
+
+    // 2. Uninstall for all users + current user + remove provisioned package.
+    let ps_script = format!(
+        concat!(
+            "$full = {full}; $name = {name}; ",
+            "$err = $null; ",
+            "try {{ Remove-AppxPackage -Package $full -AllUsers -ErrorAction SilentlyContinue }} catch {{}} ",
+            "$still = Get-AppxPackage -Name $name -ErrorAction SilentlyContinue | Where-Object {{ $_.PackageFullName -eq $full }}; ",
+            "if ($still) {{ try {{ $still | Remove-AppxPackage -ErrorAction Stop }} catch {{ $err = $_.Exception.Message }} }} ",
+            "try {{ Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object {{ $_.DisplayName -eq $name }} | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null }} catch {{}} ",
+            "if ($err) {{ Write-Error $err; exit 1 }}"
+        ),
+        full = ps_quote(full_name),
+        name = ps_quote(&parsed.name),
+    );
     let cmd = format!(
-        "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"try {{ Remove-AppxPackage -Package {} -ErrorAction Stop }} catch {{ Write-Error $_; exit 1 }}\"",
-        ps_quote(full_name)
+        "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"{}\"",
+        ps_script.replace('"', "\\\"")
     );
     let opts = RunOptions {
         show: ShowMode::Hidden,
@@ -374,10 +562,34 @@ pub fn remove_store_app(full_name: &str) -> Result<(), WinError> {
     };
     let res = run_exe("powershell.exe", &cmd, &opts)?;
     match res.exit_code {
-        Some(0) => Ok(()),
-        Some(code) => Err(WinError(code)),
-        None => Err(WinError(if res.timed_out { 258 } else { 1223 })),
+        Some(0) => {}
+        Some(code) => return Err(WinError(code)),
+        None => return Err(WinError(if res.timed_out { 258 } else { 1223 })),
     }
+
+    // 3. Remove residual package data folders (`%LOCALAPPDATA%\Packages\<Family>` & `%PROGRAMDATA%\Packages\<Family>`).
+    if !family_name.is_empty() && !family_name.contains(['\\', '/', ':', '*']) {
+        for base_var in ["%LOCALAPPDATA%", "%PROGRAMDATA%"] {
+            let expanded = crate::fs::expand_env(base_var);
+            if !expanded.is_empty() && !expanded.contains('%') {
+                let dir = PathBuf::from(&expanded).join("Packages").join(&family_name);
+                if dir.exists() {
+                    let _ = crate::fs::delete_path(&dir, crate::fs::DeleteMode::PermanentOrReboot);
+                }
+            }
+        }
+    }
+
+    // 4. Clean residual per-user AppModel / ActivatableClasses registry entries for this exact package.
+    let _ = crate::reg::delete_key_tree(RegRoot::CurrentUser, &pkg_subkey, RegView::Native);
+    let sys_app_data = format!(
+        r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\{family_name}"
+    );
+    let _ = crate::reg::delete_key_tree(RegRoot::CurrentUser, &sys_app_data, RegView::Native);
+    let activatable = format!(r"Software\Classes\ActivatableClasses\Package\{full_name}");
+    let _ = crate::reg::delete_key_tree(RegRoot::CurrentUser, &activatable, RegView::Native);
+
+    Ok(())
 }
 
 #[cfg(test)]

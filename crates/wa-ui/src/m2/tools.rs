@@ -52,15 +52,31 @@ impl WinAtelierApp {
                     (!self.m2.tool_busy).then(|| {
                         let e = cx.entity();
                         move |w: &mut Window, cx: &mut App| {
-                            if let Some(chosen) = wa_app::pick_file_dialog("选择要校验的文件")
-                            {
-                                e.update(cx, |this, cx| {
-                                    this.m2.inspect_path = chosen.clone();
-                                    this.m2_inspect_input
-                                        .update(cx, |s, cx| s.set_value(chosen, w, cx));
-                                    cx.notify();
-                                });
-                            }
+                            let win_handle = w.window_handle();
+                            e.update(cx, |this, cx| {
+                                this.m2.tool_busy = true;
+                                cx.notify();
+                                cx.spawn(async move |this, cx| {
+                                    let chosen = cx
+                                        .background_executor()
+                                        .spawn(async move {
+                                            wa_app::pick_file_dialog("选择要校验的文件")
+                                        })
+                                        .await;
+                                    let _ = cx.update_window(win_handle, |_, w, cx| {
+                                        let _ = this.update(cx, |app, cx| {
+                                            app.m2.tool_busy = false;
+                                            if let Some(path) = chosen {
+                                                app.m2.inspect_path = path.clone();
+                                                app.m2_inspect_input
+                                                    .update(cx, |s, cx| s.set_value(path, w, cx));
+                                            }
+                                            cx.notify();
+                                        });
+                                    });
+                                })
+                                .detach();
+                            });
                         }
                     }),
                 );
@@ -169,7 +185,12 @@ impl WinAtelierApp {
                             .flex_row()
                             .items_center()
                             .gap(px(8.))
-                            .child(div().flex_1().child(Input::new(&self.m2_inspect_input)))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .child(Input::new(&self.m2_inspect_input)),
+                            )
                             .child(browse_btn)
                             .child(run_btn),
                     )
@@ -191,16 +212,32 @@ impl WinAtelierApp {
                     (!self.m2.tool_busy).then(|| {
                         let e = cx.entity();
                         move |w: &mut Window, cx: &mut App| {
-                            if let Some(chosen) = wa_app::pick_file_dialog("选择要安全粉碎的文件")
-                            {
-                                e.update(cx, |this, cx| {
-                                    this.m2.shred_path = chosen.clone();
-                                    this.m2.shred_confirm = false;
-                                    this.m2_shred_input
-                                        .update(cx, |s, cx| s.set_value(chosen, w, cx));
-                                    cx.notify();
-                                });
-                            }
+                            let win_handle = w.window_handle();
+                            e.update(cx, |this, cx| {
+                                this.m2.tool_busy = true;
+                                cx.notify();
+                                cx.spawn(async move |this, cx| {
+                                    let chosen = cx
+                                        .background_executor()
+                                        .spawn(async move {
+                                            wa_app::pick_file_dialog("选择要安全粉碎的文件")
+                                        })
+                                        .await;
+                                    let _ = cx.update_window(win_handle, |_, w, cx| {
+                                        let _ = this.update(cx, |app, cx| {
+                                            app.m2.tool_busy = false;
+                                            if let Some(path) = chosen {
+                                                app.m2.shred_path = path.clone();
+                                                app.m2.shred_confirm = false;
+                                                app.m2_shred_input
+                                                    .update(cx, |s, cx| s.set_value(path, w, cx));
+                                            }
+                                            cx.notify();
+                                        });
+                                    });
+                                })
+                                .detach();
+                            });
                         }
                     }),
                 );
@@ -268,7 +305,7 @@ impl WinAtelierApp {
                             .flex_row()
                             .items_center()
                             .gap(px(8.))
-                            .child(div().flex_1().child(Input::new(&self.m2_shred_input)))
+                            .child(div().flex_1().min_w_0().child(Input::new(&self.m2_shred_input)))
                             .child(browse_btn),
                     )
                     .child(
@@ -314,7 +351,11 @@ impl WinAtelierApp {
         };
 
         card()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .p(px(14.))
             .flex()
             .flex_col()
@@ -326,9 +367,9 @@ impl WinAtelierApp {
                     .flex_1()
                     .min_h_0()
                     .min_w_0()
+                    .w_full()
                     .overflow_y_scrollbar()
-                    .pr(px(16.))
-                    .child(body),
+                    .child(body.pr(px(14.))),
             )
     }
 }

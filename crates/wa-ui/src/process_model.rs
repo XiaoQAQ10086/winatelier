@@ -105,8 +105,41 @@ fn process_is_system(row: &ProcessRow) -> bool {
     false
 }
 
+/// Windows UWP/Shell overlay & input hosts that own a persistent top-level
+/// `CoreWindow` (often DWM-cloaked, or briefly uncloaked while IME/Start/Search
+/// is open). Task Manager never classifies these under "Apps".
+fn process_is_shell_overlay_host(row: &ProcessRow) -> bool {
+    let lower_name = row.name.to_ascii_lowercase();
+    if matches!(
+        lower_name.as_str(),
+        "textinputhost.exe"
+            | "startmenuexperiencehost.exe"
+            | "shellexperiencehost.exe"
+            | "searchhost.exe"
+            | "searchapp.exe"
+            | "searchui.exe"
+            | "lockapp.exe"
+            | "shellhost.exe"
+            | "peopleexperiencehost.exe"
+            | "screenclippinghost.exe"
+            | "widgets.exe"
+            | "widgetservice.exe"
+            | "crossdeviceresume.exe"
+            | "systemsettingsbroker.exe"
+    ) {
+        return true;
+    }
+    if let Some(path) = row.path.as_deref() {
+        let lp = path.to_ascii_lowercase();
+        if lp.contains(r"\windows\systemapps\") && lower_name.ends_with("host.exe") {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn classify_process(row: &ProcessRow, window_pids: &HashSet<u32>) -> ProcCategory {
-    if window_pids.contains(&row.key.pid) {
+    if !process_is_shell_overlay_host(row) && window_pids.contains(&row.key.pid) {
         return ProcCategory::Apps;
     }
     if process_is_system(row) {
@@ -318,24 +351,89 @@ pub fn format_disk_rate(bps: u64) -> String {
     }
 }
 
-/// Process-lifetime icon cache (survives page switches; extracts once per exe path).
+thread_local! {
+    static EXE_ICON_CACHE: RefCell<HashMap<String, Option<Arc<RenderImage>>>> =
+        RefCell::new(HashMap::new());
+}
+
+const MAX_EXE_ICON_CACHE: usize = 256;
+
+/// Bounded process icon cache (evicts when exceeding 256 entries; cleared on
+/// minimize/tray hibernation to keep idle RAM flat over long sessions).
 pub fn cached_exe_icon(path: &str, _size: u32) -> Option<Arc<RenderImage>> {
     if path.is_empty() {
         return None;
     }
-    thread_local! {
-        static CACHE: RefCell<HashMap<String, Option<Arc<RenderImage>>>> =
-            RefCell::new(HashMap::new());
-    }
     let key = path.to_ascii_lowercase();
-    CACHE.with(|c| {
+    EXE_ICON_CACHE.with(|c| {
         let mut map = c.borrow_mut();
         if let Some(cached) = map.get(&key) {
             return cached.clone();
+        }
+        if map.len() >= MAX_EXE_ICON_CACHE {
+            map.clear();
         }
         let img = wa_app::extract_process_icon_rgba(path)
             .and_then(|(w, h, rgba)| rgba_to_render_image(w, h, rgba));
         map.insert(key, img.clone());
         img
     })
+}
+
+/// Release cached process icon textures when minimizing/hiding into tray.
+pub fn clear_exe_icon_cache() {
+    EXE_ICON_CACHE.with(|c| c.borrow_mut().clear());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fake_row(pid: u32, name: &str, path: Option<&str>) -> ProcessRow {
+        ProcessRow {
+            key: ProcessKey { pid, created: 1 },
+            name: name.to_string(),
+            path: path.map(|s| s.to_string()),
+            priority: None,
+            affinity_mask: None,
+            cpu_percent: 0.0,
+            disk_bytes_per_sec: 0,
+            private_bytes: 0,
+            working_set_bytes: 0,
+            threads: 1,
+            io_priority: None,
+            memory_priority: None,
+            efficiency_mode: None,
+            gpu_priority: None,
+            thread_boost_disabled: None,
+            cpu_sets: None,
+            session_id: Some(1),
+        }
+    }
+
+    #[test]
+    fn shell_overlay_hosts_are_never_classified_as_apps() {
+        let mut window_pids = HashSet::new();
+        window_pids.insert(8900);
+        window_pids.insert(11664);
+
+        let tih = fake_row(
+            8900,
+            "TextInputHost.exe",
+            Some(
+                r"C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe",
+            ),
+        );
+        assert_eq!(
+            classify_process(&tih, &window_pids),
+            ProcCategory::Background
+        );
+
+        let chrome = fake_row(
+            11664,
+            "chrome.exe",
+            Some(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+        );
+        assert_eq!(classify_process(&chrome, &window_pids), ProcCategory::Apps);
+    }
 }
