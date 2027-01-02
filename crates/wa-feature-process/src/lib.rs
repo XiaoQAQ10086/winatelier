@@ -786,14 +786,18 @@ mod tests {
         let original_priority = wa_win::get_priority_class(pid).unwrap();
         let original_affinity = wa_win::get_process_affinity(pid).unwrap();
 
-        // 1) PriorityClass -> BelowNormal, read back.
-        let msg = service
-            .apply_priority(&key, PriorityClass::BelowNormal)
-            .unwrap();
-        assert!(msg.contains("低于正常"), "{msg}");
+        // 1) PriorityClass -> pick a value distinct from original_priority
+        //    (CI runners may launch child processes at BelowNormal).
+        let target_priority = if original_priority == PriorityClass::BelowNormal.win32_value() {
+            PriorityClass::Normal
+        } else {
+            PriorityClass::BelowNormal
+        };
+        let msg = service.apply_priority(&key, target_priority).unwrap();
+        assert!(msg.contains(target_priority.label_zh()), "{msg}");
         assert_eq!(
             wa_win::get_priority_class(pid).unwrap(),
-            PriorityClass::BelowNormal.win32_value()
+            target_priority.win32_value()
         );
 
         // 2) Affinity -> pick a single-core mask distinct from original_affinity
