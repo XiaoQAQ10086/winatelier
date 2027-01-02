@@ -30,6 +30,7 @@ mod logging;
 mod profiles;
 mod settings;
 mod startup;
+mod update;
 pub use daemon::{
     hold_gui_singleton, spawn_show_listener, try_claim_gui_singleton, wake_existing_gui,
 };
@@ -39,6 +40,10 @@ use profiles::ProfileFile;
 pub use settings::{AppSettings, LanguageMode, SettingsError, ThemeMode, settings_path};
 pub use startup::{
     STARTUP_ARG, STARTUP_SCRIPT_NAME, autostart_enabled, set_autostart, startup_script_path,
+};
+pub use update::{
+    BAIDU_PAN_PWD, BAIDU_PAN_URL, GITHUB_RELEASES_URL, QUARK_PAN_URL, SemVer, UpdateCheckOutcome,
+    UpdateRelease, check_for_updates, parse_semver,
 };
 
 pub struct AppCtx {
@@ -261,6 +266,21 @@ impl AppCtx {
         )
         .map(|u| format!(".{u}"))
         .unwrap_or_default();
+        let os_edition = wa_win::reg::try_read_value(
+            wa_win::reg::RegRoot::LocalMachine,
+            r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+            "EditionID",
+            wa_win::reg::RegView::View64,
+        )
+        .ok()
+        .flatten()
+        .and_then(|d| match d {
+            wa_win::reg::RegData::String(s) if !s.trim().is_empty() => {
+                Some(format!(" [{}]", s.trim()))
+            }
+            _ => None,
+        })
+        .unwrap_or_default();
         let cpu_name = wa_win::reg::try_read_value(
             wa_win::reg::RegRoot::LocalMachine,
             r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
@@ -288,8 +308,8 @@ impl AppCtx {
                 wa_win::proc_exec::current_process_elevated()
             ),
             format!(
-                "系统={} {} (Build {}{}) | CPU={} ({} 线程) | 内存={:.1} GB",
-                os_prod, os_disp, os_build, os_ubr, cpu_name, threads, ram_gb
+                "系统={} {}{} (Build {}{}) | CPU={} ({} 线程) | 内存={:.1} GB",
+                os_prod, os_disp, os_edition, os_build, os_ubr, cpu_name, threads, ram_gb
             ),
             format!(
                 "设置：主题={:?} 语言={:?} 关闭到托盘={} 窗口={:?}x{:?}",
@@ -582,17 +602,103 @@ impl AppCtx {
         }
     }
 
-    /// Prepare a real uninstall: remove Startup & Start Menu shortcuts, then
-    /// spawn a detached `cmd` rooted in `%TEMP%` (no CWD handle lock) that
-    /// deletes the exe, `data\`, and — ONLY when located inside a dedicated
-    /// `WinAtelier*` folder — removes that folder safely.
+    /// Prepare a thorough zero-residue uninstall:
+    /// 1. Remove user & all-users Startup entries, Start Menu & Desktop shortcuts,
+    ///    and any legacy user-profile/temp traces.
+    /// 2. Remove WinAtelier-owned registry autostart / StartupApproved / app keys
+    ///    and any legacy scheduled tasks (never touching other software).
+    /// 3. Spawn a hidden PowerShell helper rooted in `%TEMP%` that waits for this
+    ///    PID to exit cleanly, then retries deleting the exe, `data\`, and — when
+    ///    inside a dedicated `WinAtelier` folder — the folder itself.
     pub fn uninstall_prepare(&self) -> Result<(), String> {
+        // 1. Autostart launcher + Startup / Start Menu / Desktop shortcuts
         let _ = set_autostart(false);
         if let Some(appdata) = std::env::var_os("APPDATA") {
-            let lnk = PathBuf::from(appdata)
-                .join(r"Microsoft\Windows\Start Menu\Programs\WinAtelier.lnk");
-            let _ = std::fs::remove_file(lnk);
+            let base = PathBuf::from(&appdata);
+            let _ = std::fs::remove_file(
+                base.join(r"Microsoft\Windows\Start Menu\Programs\Startup\WinAtelier.lnk"),
+            );
+            let _ = std::fs::remove_file(
+                base.join(r"Microsoft\Windows\Start Menu\Programs\WinAtelier.lnk"),
+            );
+            let _ = std::fs::remove_dir_all(base.join("WinAtelier"));
         }
+        if let Some(progdata) = std::env::var_os("ProgramData") {
+            let startup =
+                PathBuf::from(progdata).join(r"Microsoft\Windows\Start Menu\Programs\Startup");
+            let _ = std::fs::remove_file(startup.join("WinAtelier.vbs"));
+            let _ = std::fs::remove_file(startup.join("WinAtelier.lnk"));
+        }
+        if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+            let base = PathBuf::from(local);
+            let _ = std::fs::remove_dir_all(base.join("Programs").join("WinAtelier"));
+            let _ = std::fs::remove_dir_all(base.join("WinAtelier"));
+        }
+        if let Some(profile) = std::env::var_os("USERPROFILE") {
+            let _ = std::fs::remove_file(PathBuf::from(profile).join(r"Desktop\WinAtelier.lnk"));
+        }
+        if let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) {
+            for entry in entries.flatten() {
+                if let Some(name) = entry.file_name().to_str()
+                    && name.to_ascii_lowercase().starts_with("winatelier-")
+                {
+                    let p = entry.path();
+                    if p.is_dir() {
+                        let _ = std::fs::remove_dir_all(p);
+                    } else {
+                        let _ = std::fs::remove_file(p);
+                    }
+                }
+            }
+        }
+
+        // 2. Registry Run / StartupApproved / WinAtelier keys (strictly WinAtelier-owned)
+        for root in [
+            wa_win::reg::RegRoot::CurrentUser,
+            wa_win::reg::RegRoot::LocalMachine,
+        ] {
+            for view in [wa_win::reg::RegView::View64, wa_win::reg::RegView::View32] {
+                let _ = wa_win::reg::delete_value(
+                    root,
+                    r"Software\Microsoft\Windows\CurrentVersion\Run",
+                    "WinAtelier",
+                    view,
+                );
+            }
+            let _ = wa_win::reg::delete_key_tree(
+                root,
+                r"Software\WinAtelier",
+                wa_win::reg::RegView::View64,
+            );
+        }
+        for (subkey, value) in [
+            (
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder",
+                "WinAtelier.vbs",
+            ),
+            (
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder",
+                "WinAtelier.lnk",
+            ),
+            (
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run",
+                "WinAtelier",
+            ),
+        ] {
+            let _ = wa_win::reg::delete_value(
+                wa_win::reg::RegRoot::CurrentUser,
+                subkey,
+                value,
+                wa_win::reg::RegView::View64,
+            );
+        }
+
+        // 3. Any legacy scheduled tasks
+        for task in [r"\WinAtelier", r"\WinAtelierAutoStart"] {
+            let _ = wa_win::tasks::delete_task(task);
+        }
+
+        // 4. Detached PID-waiting cleanup helper (no CWD handle lock, safe for Unicode paths)
         let exe = std::env::current_exe().map_err(|e| format!("无法获取 exe 路径：{e}"))?;
         let dir = exe
             .parent()
@@ -605,26 +711,54 @@ impl AppCtx {
             .and_then(|n| n.to_str())
             .unwrap_or("")
             .to_ascii_lowercase();
-        let is_dedicated_folder = dir_name.contains("winatelier") && dir.parent().is_some();
+        let protected = matches!(
+            dir_name.as_str(),
+            "desktop"
+                | "downloads"
+                | "documents"
+                | "users"
+                | "windows"
+                | "program files"
+                | "program files (x86)"
+                | "system32"
+        );
+        let is_dedicated_folder = !protected
+            && dir.parent().is_some()
+            && (dir_name.contains("winatelier") || dir_name.contains("windows工坊"));
+
+        let ps_script = concat!(
+            "Wait-Process -Id ([int]$env:WA_PID) -Timeout 15 -ErrorAction SilentlyContinue; ",
+            "for ($i = 0; $i -lt 30; $i++) { ",
+            "  if ($env:WA_DEDICATED -eq '1') { ",
+            "    if (Test-Path -LiteralPath $env:WA_DIR) { Remove-Item -LiteralPath $env:WA_DIR -Recurse -Force -ErrorAction SilentlyContinue }; ",
+            "    if (-not (Test-Path -LiteralPath $env:WA_DIR)) { break } ",
+            "  } else { ",
+            "    foreach ($p in @($env:WA_EXE, $env:WA_BUILDINFO, $env:WA_DATA)) { ",
+            "      if ($p -and (Test-Path -LiteralPath $p)) { Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue } ",
+            "    }; ",
+            "    if (-not (Test-Path -LiteralPath $env:WA_EXE) -and -not (Test-Path -LiteralPath $env:WA_DATA)) { break } ",
+            "  }; ",
+            "  Start-Sleep -Milliseconds 300 ",
+            "}"
+        );
 
         use std::os::windows::process::CommandExt;
-        let script = if is_dedicated_folder {
-            format!(
-                r#"/C ping -n 3 127.0.0.1 >nul & del /f /q "{}" & rmdir /s /q "{}""#,
-                exe.display(),
-                dir.display()
-            )
-        } else {
-            format!(
-                r#"/C ping -n 3 127.0.0.1 >nul & del /f /q "{}" & del /f /q "{}" & rmdir /s /q "{}""#,
-                exe.display(),
-                build_info.display(),
-                data_dir.display()
-            )
-        };
-        std::process::Command::new("cmd.exe")
+        std::process::Command::new("powershell.exe")
             .current_dir(std::env::temp_dir())
-            .raw_arg(script)
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-WindowStyle",
+                "Hidden",
+                "-Command",
+                ps_script,
+            ])
+            .env("WA_PID", std::process::id().to_string())
+            .env("WA_EXE", &exe)
+            .env("WA_DIR", &dir)
+            .env("WA_DATA", &data_dir)
+            .env("WA_BUILDINFO", &build_info)
+            .env("WA_DEDICATED", if is_dedicated_folder { "1" } else { "0" })
             .creation_flags(0x0800_0000) // CREATE_NO_WINDOW: never flash a console on uninstall
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
@@ -658,57 +792,6 @@ impl AppCtx {
 /// Gracefully close a process's windows (off the UI thread).
 pub fn close_process_gracefully(pid: u32, timeout_ms: u32) -> Result<(), String> {
     wa_win::graceful_close(pid, timeout_ms).map_err(|e| e.to_string())
-}
-
-/// Per-user install: copy the running exe into
-/// `%LOCALAPPDATA%\Programs\WinAtelier\winatelier.exe` and create a Start
-/// Menu shortcut. Portable-friendly: no admin, no registry, no service.
-pub fn install_to_user_profile() -> Result<String, String> {
-    let local = std::env::var_os("LOCALAPPDATA")
-        .ok_or_else(|| "找不到 LOCALAPPDATA 环境变量".to_string())?;
-    let target_dir = PathBuf::from(&local).join("Programs").join("WinAtelier");
-    std::fs::create_dir_all(&target_dir).map_err(|e| format!("创建安装目录失败：{e}"))?;
-    let src = std::env::current_exe().map_err(|e| format!("无法获取 exe 路径：{e}"))?;
-    let dst = target_dir.join("winatelier.exe");
-    let same = src
-        .canonicalize()
-        .ok()
-        .zip(dst.canonicalize().ok())
-        .is_some_and(|(a, b)| a == b);
-    if !same {
-        std::fs::copy(&src, &dst).map_err(|e| format!("复制 exe 到安装目录失败：{e}"))?;
-    }
-    let appdata =
-        std::env::var_os("APPDATA").ok_or_else(|| "找不到 APPDATA 环境变量".to_string())?;
-    let lnk = PathBuf::from(&appdata)
-        .join("Microsoft")
-        .join("Windows")
-        .join("Start Menu")
-        .join("Programs")
-        .join("WinAtelier.lnk");
-    if let Some(parent) = lnk.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let script = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:WA_LNK); $s.TargetPath=$env:WA_TARGET; $s.WorkingDirectory=$env:WA_WORKDIR; $s.Description='WinAtelier'; $s.Save()";
-    use std::os::windows::process::CommandExt;
-    let status = std::process::Command::new("powershell.exe")
-        .args(["-NoProfile", "-NonInteractive", "-Command", script])
-        .env("WA_LNK", &lnk)
-        .env("WA_TARGET", &dst)
-        .env("WA_WORKDIR", &target_dir)
-        .creation_flags(0x0800_0000) // CREATE_NO_WINDOW: shortcut creation stays silent
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map_err(|e| format!("创建开始菜单快捷方式失败：{e}"))?;
-    if !status.success() || !lnk.exists() {
-        return Err(format!("开始菜单快捷方式未生成：{}", lnk.display()));
-    }
-    Ok(format!(
-        "已安装到 {} 并创建开始菜单快捷方式「WinAtelier」；新版本的 data 目录独立在安装目录下。",
-        target_dir.display()
-    ))
 }
 
 /// True when the current user's Windows UI language is Chinese.
@@ -867,6 +950,11 @@ pub fn set_close_to_tray(enabled: bool) {
     wa_win::set_close_to_tray(enabled);
 }
 
+/// Open an external HTTP(S) URL in the user's default browser.
+pub fn open_url(url: &str) -> Result<(), String> {
+    wa_win::shell::open_url(url).map_err(|e| format!("无法打开浏览器链接：{e}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -983,5 +1071,26 @@ mod tests {
         assert!(err.contains("rules.json.bad"), "{err}");
         assert_eq!(ctx.rules().total_count(), 0);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn default_data_dir_stays_beside_exe_never_in_appdata() {
+        let data_dir = AppCtx::default_data_dir();
+        assert_eq!(data_dir.file_name().and_then(|s| s.to_str()), Some("data"));
+        let exe_dir = std::env::current_exe()
+            .expect("current_exe")
+            .parent()
+            .expect("exe parent")
+            .to_path_buf();
+        assert_eq!(data_dir, exe_dir.join("data"));
+        for env_key in ["APPDATA", "LOCALAPPDATA"] {
+            if let Some(val) = std::env::var_os(env_key) {
+                assert!(
+                    !data_dir.starts_with(PathBuf::from(val)),
+                    "data_dir must never live under {env_key}: {}",
+                    data_dir.display()
+                );
+            }
+        }
     }
 }

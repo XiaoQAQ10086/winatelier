@@ -84,6 +84,9 @@ fn save_sw_journal(data_dir: &Path, j: &SysSwitchJournal) -> Result<(), String> 
 }
 
 /// Record a completed System Switch change into the chronological backup journal.
+/// If the user manually reverts a previously modified switch back to its original
+/// pre-WinAtelier state, the pending backup record is automatically removed so no
+/// stale "restorable" entry remains.
 pub fn record_sys_switch_change(
     data_dir: &Path,
     id: SysSwitchId,
@@ -105,6 +108,31 @@ pub fn record_sys_switch_change(
     .to_string();
 
     let mut journal = read_sw_journal(data_dir);
+    if let Some(first_pos) = journal
+        .records
+        .iter()
+        .position(|r| r.switch_id == id && !r.restored)
+    {
+        let orig_first = journal.records[first_pos].previous_first;
+        if applied_first == orig_first {
+            // Reverted back to original state -> remove all pending records for this switch.
+            journal
+                .records
+                .retain(|r| !(r.switch_id == id && !r.restored));
+            return save_sw_journal(data_dir, &journal);
+        }
+        // Still modified: collapse into the earliest pending record preserving original baseline.
+        let now = wa_win::local_time_string();
+        let keep_seq = journal.records[first_pos].seq;
+        journal.records[first_pos].applied_first = applied_first;
+        journal.records[first_pos].applied_label = applied_label;
+        journal.records[first_pos].timestamp = now;
+        journal
+            .records
+            .retain(|r| !(r.switch_id == id && !r.restored && r.seq != keep_seq));
+        return save_sw_journal(data_dir, &journal);
+    }
+
     let seq = journal.records.iter().map(|r| r.seq).max().unwrap_or(0) + 1;
     journal.records.push(SysSwitchRecord {
         seq,
@@ -224,6 +252,25 @@ pub fn restore_tweak_backup(data_dir: &Path, target: BackupTarget) -> Result<Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn manual_revert_removes_pending_sys_switch_backup() {
+        let dir = std::env::temp_dir().join(format!(
+            "wa-backup-revert-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        record_sys_switch_change(&dir, SysSwitchId::Hibernate, false, true).unwrap();
+        assert_eq!(read_sw_journal(&dir).records.len(), 1);
+        // User manually switches Hibernate back ON -> pending record must be removed.
+        record_sys_switch_change(&dir, SysSwitchId::Hibernate, true, false).unwrap();
+        assert!(read_sw_journal(&dir).records.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn sys_switch_journal_records_and_lists_chronologically() {

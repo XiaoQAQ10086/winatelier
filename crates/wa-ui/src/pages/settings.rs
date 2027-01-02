@@ -2,20 +2,23 @@
 
 use gpui_kit::component::StyledExt as _;
 use gpui_kit::component::scroll::ScrollableElement as _;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use wa_app::{LanguageMode, ThemeMode};
 
 use crate::i18n::{self, tr};
 use crate::icons::{Glyph, brand_mark, sliding_segmented_toned, switch_toggle};
-use crate::theme::{apply_theme, hex, pal};
-use crate::widgets::{action_button, divider, inset_card, pill, settings_card, settings_row};
+use crate::theme::{apply_theme, pal, switch_track_off};
+use crate::widgets::{
+    action_button, danger_button, divider, inset_card, pill, settings_card, settings_row,
+};
 use crate::{GAP, SettingsTab, WinAtelierApp};
 
 impl WinAtelierApp {
     pub fn render_settings_page(&self, cx: &mut Context<Self>) -> AnyElement {
         let p = pal();
         let settings = self.ctx.settings();
-        let track_off = if p.dark { p.surface_3 } else { hex(0xadbdd2) };
+        let track_off = switch_track_off(p);
 
         let header = div()
             .flex_1()
@@ -29,9 +32,9 @@ impl WinAtelierApp {
                     .text_color(p.fg)
                     .child(tr("设置", "Settings")),
             )
-            .child(div().text_size(px(13.)).text_color(p.muted).child(tr(
-                "更改会立即生效，并保存到 exe 旁的 data\\settings.json",
-                "Changes apply immediately and are saved to data\\settings.json next to the exe",
+            .child(div().text_size(px(12.5)).text_color(p.muted).child(tr(
+                "更改会立即生效，全部配置与数据默认保存在程序同级 data\\ 目录下（不写入 C 盘用户目录与注册表）",
+                "Changes apply immediately; all config and data stay in data\\ next to the exe (no AppData or Registry)",
             )));
 
         let tab_idx = match self.settings_tab {
@@ -233,7 +236,6 @@ impl WinAtelierApp {
             }
 
             SettingsTab::Data => {
-                let undo_count = self.ctx.processes().active_undo_count();
                 let data_dir = self.ctx.data_dir().display().to_string();
                 let open_btn = action_button(
                     "set-open-data",
@@ -254,45 +256,52 @@ impl WinAtelierApp {
                     }),
                 );
 
-                let uninstall_btn = action_button(
-                    "set-uninstall",
-                    if self.uninstall_armed {
-                        tr("确认卸载（不可恢复）", "Confirm Uninstall")
-                    } else {
-                        tr("卸载 WinAtelier…", "Uninstall…")
-                    },
-                    Some(Glyph::Uninstall),
-                    false,
-                    Some({
-                        let entity = cx.entity();
-                        move |_w: &mut Window, cx: &mut App| {
-                            entity.update(cx, |this, cx| {
-                                if !this.uninstall_armed {
-                                    this.uninstall_armed = true;
-                                    this.set_notice(
-                                        false,
-                                        tr(
-                                            "再次点击「确认卸载」将退出并删除程序目录（含 data 数据）",
-                                            "Click again to confirm uninstalling and deleting the portable folder",
-                                        ),
-                                    );
-                                } else {
-                                    match this.ctx.uninstall_prepare() {
-                                        Ok(()) => {
-                                            wa_app::remove_tray_icon();
-                                            cx.quit();
-                                        }
-                                        Err(e) => {
-                                            this.uninstall_armed = false;
-                                            this.set_notice(false, e);
-                                        }
+                let uninstall_cb = {
+                    let entity = cx.entity();
+                    move |_w: &mut Window, cx: &mut App| {
+                        entity.update(cx, |this, cx| {
+                            if !this.uninstall_armed {
+                                this.uninstall_armed = true;
+                                this.set_notice(
+                                    false,
+                                    tr(
+                                        "再次点击「确认卸载」将退出并删除程序目录（含 data 数据）",
+                                        "Click again to confirm uninstalling and deleting the portable folder",
+                                    ),
+                                );
+                            } else {
+                                match this.ctx.uninstall_prepare() {
+                                    Ok(()) => {
+                                        wa_app::set_close_to_tray(false);
+                                        wa_app::remove_tray_icon();
+                                        cx.quit();
+                                    }
+                                    Err(e) => {
+                                        this.uninstall_armed = false;
+                                        this.set_notice(false, e);
                                     }
                                 }
-                                cx.notify();
-                            });
-                        }
-                    }),
-                );
+                            }
+                            cx.notify();
+                        });
+                    }
+                };
+                let uninstall_btn = if self.uninstall_armed {
+                    danger_button(
+                        "set-uninstall",
+                        tr("确认卸载（不可恢复）", "Confirm Uninstall"),
+                        Some(Glyph::Uninstall),
+                        Some(uninstall_cb),
+                    )
+                } else {
+                    action_button(
+                        "set-uninstall",
+                        tr("卸载 WinAtelier…", "Uninstall…"),
+                        Some(Glyph::Uninstall),
+                        false,
+                        Some(uninstall_cb),
+                    )
+                };
 
                 let data = settings_card(
                     tr("数据", "Data"),
@@ -313,8 +322,8 @@ impl WinAtelierApp {
                                 .text_size(px(12.5))
                                 .text_color(p.muted)
                                 .child(tr(
-                                    "配置、回滚日志与规则都在这里；整个文件夹拷走就是迁移，删掉即卸载",
-                                    "Config, rollback journal and rules live here",
+                                    "默认固定保存在程序所在文件夹的 data\\ 目录内，绝不写入 C 盘用户目录或注册表；整个文件夹拷走即迁移",
+                                    "Stored strictly in data\\ inside the WinAtelier folder (never in C:\\Users AppData or the Registry)",
                                 )),
                         )
                         .child(
@@ -331,17 +340,8 @@ impl WinAtelierApp {
                                 .flex()
                                 .flex_row()
                                 .items_center()
-                                .justify_between()
-                                .child(open_btn)
-                                .child(pill(
-                                    if i18n::is_english() {
-                                        format!("Rollback: {undo_count} undoable")
-                                    } else {
-                                        format!("回滚日志：{undo_count} 条可撤销")
-                                    },
-                                    p.body,
-                                    p.surface_2,
-                                )),
+                                .justify_start()
+                                .child(open_btn),
                         )
                         .child(divider())
                         .child(
@@ -370,8 +370,8 @@ impl WinAtelierApp {
                                                 .text_size(px(12.5))
                                                 .text_color(p.muted)
                                                 .child(tr(
-                                                    "移除开机自启后退出并删除 exe 所在文件夹（含 data 数据）。绿色便携版也可直接删除文件夹",
-                                                    "Remove startup entry then delete the portable folder",
+                                                    "彻底清理开机自启、快捷方式与自启注册表残留，退出并删除程序目录与 data 数据",
+                                                    "Remove all startup entries & shortcuts, then delete the portable folder and data",
                                                 )),
                                         ),
                                 )
@@ -379,54 +379,162 @@ impl WinAtelierApp {
                         ),
                 );
 
+                let upd_checking = self.update.checking;
+                let upd_has_new = self.update.release.is_some();
+                let upd_status = self.update.status_text.clone();
+                let check_upd_btn = action_button(
+                    "set-check-update",
+                    if upd_checking {
+                        tr("检查中…", "Checking…")
+                    } else if upd_has_new {
+                        tr("查看新版本", "View Update")
+                    } else {
+                        tr("检查更新", "Check for Updates")
+                    },
+                    Some(Glyph::Refresh),
+                    upd_has_new,
+                    (!upd_checking).then(|| {
+                        let entity = cx.entity();
+                        move |_w: &mut Window, cx: &mut App| {
+                            entity.update(cx, |this, cx| {
+                                if this.update.release.is_some() {
+                                    this.update.modal_gen = this.update.modal_gen.wrapping_add(1);
+                                    this.update.modal_open = true;
+                                    cx.notify();
+                                } else {
+                                    this.check_updates_async(true, cx);
+                                }
+                            });
+                        }
+                    }),
+                );
+
+                let open_link_btn = |id: &'static str, label: &'static str, url: &'static str| {
+                    action_button(
+                        id,
+                        label,
+                        Some(Glyph::Browser),
+                        false,
+                        Some({
+                            let entity = cx.entity();
+                            move |_w: &mut Window, cx: &mut App| {
+                                entity.update(cx, |this, cx| {
+                                    if let Err(err) = wa_app::open_url(url) {
+                                        this.set_notice(false, err);
+                                    }
+                                    cx.notify();
+                                });
+                            }
+                        }),
+                    )
+                };
+                let quark_btn = open_link_btn(
+                    "set-dl-quark",
+                    tr("夸克网盘下载", "Quark Drive"),
+                    wa_app::QUARK_PAN_URL,
+                );
+                let baidu_btn = open_link_btn(
+                    "set-dl-baidu",
+                    tr("百度网盘（提取码 1234）", "Baidu Drive (pwd: 1234)"),
+                    wa_app::BAIDU_PAN_URL,
+                );
+                let github_btn = open_link_btn(
+                    "set-dl-github",
+                    tr("GitHub 发布页", "GitHub Releases"),
+                    wa_app::GITHUB_RELEASES_URL,
+                );
+
                 let about = settings_card(
                     tr("关于", "About"),
                     div()
                         .w_full()
                         .flex()
-                        .flex_row()
-                        .items_center()
-                        .gap(px(14.))
-                        .child(brand_mark(44.0))
+                        .flex_col()
+                        .gap(px(12.))
                         .child(
                             div()
-                                .flex_1()
+                                .w_full()
                                 .flex()
-                                .flex_col()
-                                .gap(px(4.))
+                                .flex_row()
+                                .items_center()
+                                .gap(px(14.))
+                                .child(brand_mark(44.0))
+                                .child(
+                                    div()
+                                        .flex_1()
+                                        .min_w_0()
+                                        .flex()
+                                        .flex_col()
+                                        .gap(px(4.))
+                                        .child(
+                                            div()
+                                                .flex()
+                                                .flex_row()
+                                                .items_center()
+                                                .gap(px(8.))
+                                                .child(
+                                                    div()
+                                                        .text_size(px(16.))
+                                                        .font_semibold()
+                                                        .text_color(p.fg)
+                                                        .child("WinAtelier"),
+                                                )
+                                                .child(pill(
+                                                    wa_app::APP_VERSION,
+                                                    p.accent,
+                                                    p.accent_tint,
+                                                )),
+                                        )
+                                        .child(div().text_size(px(12.5)).text_color(p.muted).child(
+                                            tr(
+                                                "Windows 工坊 · 开源免费 · 绿色便携 · 无遥测",
+                                                "Open source · Free · Portable · No telemetry",
+                                            ),
+                                        ))
+                                        .child(
+                                            div().text_size(px(12.5)).text_color(p.muted).child(
+                                                "MIT OR Apache-2.0 · github.com/XiaoQAQ10086/winatelier",
+                                            ),
+                                        )
+                                        .when_some(upd_status, |el, st| {
+                                            el.child(
+                                                div()
+                                                    .text_size(px(12.))
+                                                    .text_color(if upd_has_new {
+                                                        p.accent
+                                                    } else {
+                                                        p.muted
+                                                    })
+                                                    .child(st),
+                                            )
+                                        }),
+                                )
+                                .child(div().flex_shrink_0().child(check_upd_btn)),
+                        )
+                        .child(divider())
+                        .child(
+                            div()
+                                .w_full()
+                                .flex()
+                                .flex_row()
+                                .flex_wrap()
+                                .items_center()
+                                .justify_between()
+                                .gap(px(10.))
+                                .child(div().text_size(px(12.5)).text_color(p.muted).child(tr(
+                                    "官方下载与镜像渠道（检查更新采用公开订阅源，无 API 次数限制）",
+                                    "Official download mirrors (update check uses public feed, zero API rate limits)",
+                                )))
                                 .child(
                                     div()
                                         .flex()
                                         .flex_row()
+                                        .flex_wrap()
                                         .items_center()
                                         .gap(px(8.))
-                                        .child(
-                                            div()
-                                                .text_size(px(16.))
-                                                .font_semibold()
-                                                .text_color(p.fg)
-                                                .child("WinAtelier"),
-                                        )
-                                        .child(pill(
-                                            wa_app::APP_VERSION,
-                                            p.accent,
-                                            p.accent_tint,
-                                        )),
-                                )
-                                .child(
-                                    div()
-                                        .text_size(px(12.5))
-                                        .text_color(p.muted)
-                                        .child(tr(
-                                            "Windows 工坊 · 开源免费 · 绿色便携 · 无遥测 · 无联网 · 无自动更新",
-                                            "Open source · Free · Portable · No telemetry · Offline",
-                                        )),
-                                )
-                                .child(
-                                    div()
-                                        .text_size(px(12.5))
-                                        .text_color(p.muted)
-                                        .child("Rust · GPUI + DirectWrite + D3D11 · MIT OR Apache-2.0"),
+                                        .child(quark_btn)
+                                        .child(baidu_btn)
+                                        .child(github_btn),
                                 ),
                         ),
                 );
@@ -442,15 +550,19 @@ impl WinAtelierApp {
         };
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .overflow_y_scrollbar()
-            .pr(px(16.))
             .child(
                 div()
                     .w_full()
                     .min_w_0()
                     .max_w(px(980.))
                     .mx_auto()
+                    .pr(px(16.))
                     .pb(px(12.))
                     .flex()
                     .flex_col()

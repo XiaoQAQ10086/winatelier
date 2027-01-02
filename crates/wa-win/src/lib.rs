@@ -77,6 +77,7 @@ pub mod defender;
 pub mod filemon;
 pub mod fs;
 pub mod hardware_native;
+pub mod http;
 pub mod memreduct;
 pub mod net;
 pub mod power;

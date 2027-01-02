@@ -152,19 +152,22 @@ impl JunkCategory {
         }
     }
 
-    /// Default checked categories: keep existing conservative user-visible
-    /// behavior (all browser caches except legacy Edge; no prefetch/recent,
-    /// no deep system/installer caches, no recycle bin, no guessed MSI cleanup).
+    /// Default checked categories: safe Windows junk only. All Web Browsers
+    /// (including IE / Legacy Edge / Chrome / Edge / Firefox / etc.) are
+    /// unchecked by default so users never accidentally clear browser caches
+    /// or session data unless explicitly selected.
     pub fn default_checked(self) -> bool {
-        !matches!(
+        matches!(
             self,
-            Self::OldPrefetch
-                | Self::RecentDocs
-                | Self::SystemCache
-                | Self::InstallerCache
-                | Self::ObsoleteInstaller
-                | Self::RecycleBin
-                | Self::LegacyEdgeCache
+            Self::TempFiles
+                | Self::WindowsLogs
+                | Self::ThumbnailCache
+                | Self::FontCache
+                | Self::MemoryDumps
+                | Self::ErrorReporting
+                | Self::ChkdskFragments
+                | Self::WindowsUpdateCache
+                | Self::WindowsAppsCache
         )
     }
 
@@ -383,7 +386,6 @@ fn junk_roots(cat: JunkCategory) -> Vec<PathBuf> {
         JunkCategory::SystemCache => {
             for (var, tail) in [
                 ("SYSTEMROOT", r"WinSxS\ManifestCache"),
-                ("SYSTEMROOT", r"rescache"),
                 ("LOCALAPPDATA", r"D3DSCache"),
                 (
                     "LOCALAPPDATA",
@@ -822,7 +824,10 @@ pub fn scan_junk_categories(
                 }
                 let path_str = ent.path.to_string_lossy().to_string();
                 let norm = path_str.to_lowercase();
-                if !seen.insert(norm) || protect_reason(&path_str).is_some() {
+                if !seen.insert(norm)
+                    || protect_reason(&path_str).is_some()
+                    || wa_win::fs::is_file_acl_locked(&ent.path)
+                {
                     continue;
                 }
                 let mut item = CleanupItem::new(next_id, CleanupKind::File, path_str);
@@ -2406,6 +2411,10 @@ mod tests {
         assert!(!JunkCategory::RecycleBin.default_checked());
         assert!(!JunkCategory::ObsoleteInstaller.default_checked());
         assert!(JunkCategory::TempFiles.default_checked());
+        assert!(!JunkCategory::ChromeCache.default_checked());
+        assert!(!JunkCategory::EdgeCache.default_checked());
+        assert!(!JunkCategory::FirefoxCache.default_checked());
+        assert!(!JunkCategory::IeCache.default_checked());
         assert_eq!(JunkCategory::TempFiles.min_age_hours(), 0);
         assert_eq!(JunkCategory::OldPrefetch.min_age_hours(), 0);
         assert_eq!(JunkCategory::MemoryDumps.min_age_hours(), 0);

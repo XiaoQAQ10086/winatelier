@@ -1403,8 +1403,12 @@ where
         steps.push(format!("已获取微软官方最新稳定版：{}", o.version));
     }
 
-    let stage_dir = std::env::temp_dir().join(format!(
-        "WinAtelier-WV2Lite-{}",
+    let stage_parent = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join("data").join("cache")))
+        .unwrap_or_else(std::env::temp_dir);
+    let stage_dir = stage_parent.join(format!(
+        "wv2-stage-{}",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_secs())

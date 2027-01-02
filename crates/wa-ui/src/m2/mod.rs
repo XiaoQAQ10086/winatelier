@@ -164,6 +164,7 @@ pub struct WizardState {
     pub targets: Vec<InstalledApp>,
     pub step: WizardStep,
     pub quiet: bool,
+    pub advanced_scan: bool,
     pub leftovers: Vec<CleanupItem>,
     pub log_lines: Vec<String>,
     pub summary: String,
@@ -183,6 +184,7 @@ pub struct M2State {
     pub checked_keys: HashSet<String>,
     pub app_scroll: UniformListScrollHandle,
     pub wizard: Option<WizardState>,
+    pub wizard_gen: u64,
 
     // Cleaners
     pub cleaner_tab: CleanerKind,
@@ -213,6 +215,7 @@ pub struct M2State {
     pub updates: Vec<WindowsUpdateItem>,
     pub browser_exts: Vec<BrowserExtItem>,
     pub sys_loaded: HashSet<SysView>,
+    pub sys_scroll: ScrollHandle,
 
     // Tools
     pub tool_tab: ToolSubTab,
@@ -255,6 +258,7 @@ impl M2State {
             checked_keys: HashSet::new(),
             app_scroll: UniformListScrollHandle::new(),
             wizard: None,
+            wizard_gen: 0,
             cleaner_tab: CleanerKind::Junk,
             junk_cats,
             reg_cats,
@@ -278,6 +282,7 @@ impl M2State {
             updates: Vec::new(),
             browser_exts: Vec::new(),
             sys_loaded: HashSet::new(),
+            sys_scroll: ScrollHandle::new(),
             tool_tab: ToolSubTab::Inspect,
             tool_busy: false,
             inspect_path: std::env::var("COMSPEC")

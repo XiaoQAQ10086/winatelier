@@ -16,7 +16,7 @@ use crate::WinAtelierApp;
 use crate::i18n::{self, tr};
 use crate::icons::{Glyph, icon, sliding_segmented_toned};
 use crate::process_model::cached_exe_icon;
-use crate::theme::{hex, pal, with_alpha};
+use crate::theme::{hex, mix, pal, with_alpha};
 use crate::widgets::{divider, help_badge, inset_card, pill, tooltip_view};
 
 fn full_mask(cpu_count: usize) -> u64 {
@@ -40,7 +40,11 @@ impl WinAtelierApp {
         let p = pal();
         let Some(row) = self.selected_row().cloned() else {
             return div()
-                .size_full()
+                .flex_1()
+                .min_h_0()
+                .min_w_0()
+                .w_full()
+                .overflow_hidden()
                 .flex()
                 .flex_col()
                 .items_center()
@@ -171,9 +175,17 @@ impl WinAtelierApp {
                     p.fg
                 };
                 let hover_bg = if p.dark { p.surface_3 } else { hex(0xf0f0f5) };
+                let active_bg = if sel {
+                    mix(bg, hex(0x000000), 0.14)
+                } else if p.dark {
+                    p.surface_2
+                } else {
+                    hex(0xe4e4ec)
+                };
                 r = r.child(
                     div()
                         .id(ElementId::Name(format!("det-pri-{cls:?}").into()))
+                        .relative()
                         .flex_1()
                         .h(px(30.))
                         .rounded(px(8.))
@@ -191,6 +203,7 @@ impl WinAtelierApp {
                         })
                         .when(pri_enabled, |el| {
                             el.cursor_pointer()
+                                .active(move |s| s.bg(active_bg).top(px(1.)))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.apply_priority(key, cls);
                                     cx.notify();
@@ -232,8 +245,8 @@ impl WinAtelierApp {
                                 "tip-det-pri",
                                 tr("CPU 优先级", "CPU Priority"),
                                 tr(
-                                    "决定系统繁忙时该进程抢占 CPU 时间片的权重；修改立即生效并可撤销。「实时」需管理员权限，请谨慎用于高占用任务。",
-                                    "Controls CPU scheduling weight when busy. Changes apply immediately and are undoable.",
+                                    "决定系统繁忙时该进程抢占 CPU 时间片的权重；修改立即生效。「实时」需管理员权限，请谨慎用于高占用任务",
+                                    "Controls CPU scheduling weight when busy. Changes apply immediately.",
                                 ),
                             )),
                     )
@@ -288,8 +301,16 @@ impl WinAtelierApp {
                 p.fg
             };
             let hover_bg = if p.dark { p.surface_3 } else { hex(0xf0f0f5) };
+            let active_bg = if active {
+                p.accent_pressed
+            } else if p.dark {
+                p.surface_2
+            } else {
+                hex(0xe4e4ec)
+            };
             div()
                 .id(id)
+                .relative()
                 .flex_1()
                 .h(px(28.))
                 .rounded(px(7.))
@@ -311,13 +332,11 @@ impl WinAtelierApp {
                     )
                 })
                 .when(enabled && !active, |el| {
-                    el.cursor_pointer()
-                        .hover(move |s| s.bg(hover_bg))
-                        .active(move |s| s.opacity(0.86))
+                    el.cursor_pointer().hover(move |s| s.bg(hover_bg))
                 })
                 .when(enabled, |el| {
                     el.cursor_pointer()
-                        .active(move |s| s.opacity(0.88))
+                        .active(move |s| s.bg(active_bg).top(px(1.)))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             cb(this);
                             cx.notify();
@@ -491,10 +510,24 @@ impl WinAtelierApp {
                         p.muted,
                     )
                 };
-                let hover_bg = if p.dark { p.surface_3 } else { hex(0xf0f0f5) };
+                let hover_bg = if checked {
+                    mix(p.accent, hex(0xffffff), 0.12)
+                } else if p.dark {
+                    p.surface_3
+                } else {
+                    hex(0xf0f0f5)
+                };
+                let active_bg = if checked {
+                    p.accent_pressed
+                } else if p.dark {
+                    p.surface_2
+                } else {
+                    hex(0xe4e4ec)
+                };
                 crow = crow.child(
                     div()
                         .id(ElementId::Name(format!("det-cpu-{idx}").into()))
+                        .relative()
                         .flex_1()
                         .min_w_0()
                         .h(px(36.))
@@ -511,14 +544,10 @@ impl WinAtelierApp {
                         .tooltip(move |_w, cx| {
                             tooltip_view(tip_title.clone(), tip_body.clone(), cx)
                         })
-                        .when(aff_enabled && !checked, |el| {
-                            el.cursor_pointer()
-                                .hover(move |s| s.bg(hover_bg))
-                                .active(move |s| s.opacity(0.85))
-                        })
                         .when(aff_enabled, |el| {
                             el.cursor_pointer()
-                                .active(move |s| s.opacity(0.88))
+                                .hover(move |s| s.bg(hover_bg))
+                                .active(move |s| s.bg(active_bg).shadow(Vec::new()).top(px(1.)))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.toggle_cpu_bit(key, idx);
                                     cx.notify();
@@ -752,8 +781,7 @@ impl WinAtelierApp {
 
         let adv_card = inset_card()
             .w_full()
-            .px(px(10.))
-            .py(px(12.))
+            .p(px(12.))
             .flex()
             .flex_col()
             .gap(px(10.))
@@ -952,8 +980,16 @@ impl WinAtelierApp {
             } else {
                 hex(0xf0f0f5)
             };
+            let active_bg = if danger {
+                with_alpha(p.danger, 0.24)
+            } else if p.dark {
+                p.surface_2
+            } else {
+                hex(0xe4e4ec)
+            };
             div()
                 .id(id)
+                .relative()
                 .flex_1()
                 .h(px(30.))
                 .rounded(px(8.))
@@ -971,8 +1007,10 @@ impl WinAtelierApp {
                 .font_semibold()
                 .text_color(fg)
                 .when(enabled, |el| {
-                    el.cursor_pointer()
+                    el.shadow_xs()
+                        .cursor_pointer()
                         .hover(move |s| s.bg(hover_bg))
+                        .active(move |s| s.bg(active_bg).shadow(Vec::new()).top(px(1.)))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             cb(this, cx);
                             cx.notify();
@@ -1025,13 +1063,17 @@ impl WinAtelierApp {
             );
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .overflow_y_scrollbar()
-            .pr(px(14.))
             .child(
                 div()
                     .w_full()
                     .min_w_0()
+                    .pr(px(16.))
                     .flex()
                     .flex_col()
                     .gap(px(10.))

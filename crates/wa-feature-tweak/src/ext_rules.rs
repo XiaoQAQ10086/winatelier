@@ -206,6 +206,27 @@ pub struct ExtRuleStatus {
     pub active_option: Option<usize>,
     pub detail_zh: String,
     pub detail_en: String,
+    pub compat: crate::CompatOutcome,
+}
+
+/// Cross-version OS build requirement for extended rules whose registry keys
+/// only exist or take effect on Windows 10 or specific Windows 11 builds.
+pub fn ext_rule_os_requirement(id: &str) -> crate::OsRequirement {
+    use crate::OsRequirement;
+    match id {
+        "dism_007_lock_taskbar"
+        | "dism_008_small_taskbar_icons"
+        | "dism_034_disable_cortana"
+        | "dism_045_thispc_folders" => OsRequirement::Win10Only,
+        "dism_005_auto_tray" | "dism_062_classic_volume" => OsRequirement::MaxBuild {
+            max: 22620,
+            label_zh: "仅 Win10 / Win11 21H2 生效",
+            label_en: "Windows 10 / 11 21H2 only",
+        },
+        "win10_explorer_style" => OsRequirement::Win11_22H2Plus,
+        "start_layout_rows" => OsRequirement::Win11Only,
+        _ => OsRequirement::AnyWin10Plus,
+    }
 }
 
 fn default_true() -> bool {
@@ -249,6 +270,8 @@ struct ExtRollbackRecord {
     rule_id: String,
     title_zh: String,
     option_label: String,
+    #[serde(default)]
+    previous_option_idx: Option<usize>,
     backup_dir: String,
     steps: Vec<ExtUndoStep>,
     #[serde(default)]
@@ -3404,48 +3427,93 @@ fn option_matches(option: &ExtOption) -> bool {
     option.ops.iter().all(op_matches)
 }
 
+fn detect_rule_active_option(rule: &ExtRule) -> Option<usize> {
+    // Explicit real-machine readback for WFP/BFE network events: do not let
+    // `NetshWfpNetEvents(_)` blindly claim a match; inspect the live registry.
+    if rule.id == "dism_162_bfe_netevents" {
+        return match wa_win::reg::try_read_value(
+            RegRoot::LocalMachine,
+            r"SYSTEM\CurrentControlSet\Services\BFE\Parameters\Policy\Options",
+            "CollectNetEvents",
+            RegView::View64,
+        ) {
+            Ok(None) | Ok(Some(RegData::Dword(1))) => Some(0),
+            Ok(Some(RegData::Dword(0))) => Some(1),
+            _ => None,
+        };
+    }
+
+    // Check non-default options first so explicit overrides take
+    // precedence over "missing value = default".
+    for (idx, opt) in rule.options.iter().enumerate() {
+        if idx != rule.default_option && option_matches(opt) {
+            return Some(idx);
+        }
+    }
+    if let Some(def) = rule.options.get(rule.default_option) {
+        if option_matches(def) {
+            return Some(rule.default_option);
+        }
+        // In multi-value rules, Windows often leaves some sibling values unset
+        // while writing defaults to others. Treat each `Write` as default-matched
+        // when it equals the default OR is genuinely absent (`Ok(None)`), never
+        // when a different value exists or access fails (`Err`).
+        let default_or_missing = !def.ops.is_empty()
+            && def.ops.iter().all(|op| match op {
+                ExtOp::Write {
+                    root,
+                    subkey,
+                    name,
+                    wow64_32,
+                    ..
+                } => {
+                    op_matches(op)
+                        || matches!(
+                            wa_win::reg::try_read_value(*root, subkey, name, view_for(*wow64_32)),
+                            Ok(None)
+                        )
+                }
+                _ => op_matches(op),
+            });
+        if default_or_missing {
+            return Some(rule.default_option);
+        }
+    }
+    None
+}
+
 pub fn read_extended_statuses() -> Vec<ExtRuleStatus> {
+    let build = crate::current_os_build();
     extended_catalog()
         .into_iter()
         .map(|rule| {
-            // Check non-default options first so explicit overrides take
-            // precedence over "missing value = default".
-            let mut active = None;
-            for (idx, opt) in rule.options.iter().enumerate() {
-                if idx != rule.default_option && option_matches(opt) {
-                    active = Some(idx);
-                    break;
-                }
+            let compat = wa_compat::check_requirement(ext_rule_os_requirement(rule.id), build);
+            if !compat.supported {
+                let reason_zh = compat
+                    .reason_zh
+                    .clone()
+                    .unwrap_or_else(|| "当前系统版本不适用".to_string());
+                let reason_en = compat
+                    .reason_en
+                    .clone()
+                    .unwrap_or_else(|| "Not applicable on this Windows build".to_string());
+                return ExtRuleStatus {
+                    rule,
+                    active_option: None,
+                    detail_zh: reason_zh,
+                    detail_en: reason_en,
+                    compat,
+                };
             }
-            if active.is_none()
-                && let Some(def) = rule.options.get(rule.default_option)
-            {
-                let all_missing_writes = !def.ops.is_empty()
-                    && def.ops.iter().all(|op| match op {
-                        ExtOp::Write {
-                            root,
-                            subkey,
-                            name,
-                            wow64_32,
-                            ..
-                        } => matches!(
-                            wa_win::reg::try_read_value(*root, subkey, name, view_for(*wow64_32)),
-                            Ok(None)
-                        ),
-                        _ => op_matches(op),
-                    });
-                if option_matches(def) || all_missing_writes {
-                    active = Some(rule.default_option);
-                }
-            }
+            let active = detect_rule_active_option(&rule);
             let (detail_zh, detail_en) = match active {
                 Some(i) => (
                     format!("当前：{}", rule.options[i].label_zh),
                     format!("Current: {}", rule.options[i].label_en),
                 ),
                 None => (
-                    "当前：系统默认或自定义状态".to_string(),
-                    "Current: System default or custom".to_string(),
+                    "当前：系统自定义状态".to_string(),
+                    "Current: Custom system state".to_string(),
                 ),
             };
             ExtRuleStatus {
@@ -3453,6 +3521,7 @@ pub fn read_extended_statuses() -> Vec<ExtRuleStatus> {
                 active_option: active,
                 detail_zh,
                 detail_en,
+                compat,
             }
         })
         .collect()
@@ -3565,10 +3634,22 @@ impl ExtTweakService {
             .into_iter()
             .find(|r| r.id == rule_id)
             .ok_or_else(|| format!("未找到调优项：{rule_id}"))?;
+        let compat = wa_compat::check_requirement(
+            ext_rule_os_requirement(rule.id),
+            crate::current_os_build(),
+        );
+        if !compat.supported {
+            return Err(format!(
+                "当前系统不适用「{}」：{}",
+                rule.title_zh,
+                compat.reason_zh.as_deref().unwrap_or("版本不兼容")
+            ));
+        }
         let option = rule
             .options
             .get(option_idx)
             .ok_or_else(|| "选项索引越界".to_string())?;
+        let previous_option_idx = detect_rule_active_option(&rule);
 
         let stamp: String = wa_win::local_time_string()
             .chars()
@@ -3629,22 +3710,81 @@ impl ExtTweakService {
         }
 
         let mut journal = self.read_journal();
+        let scope_note = if synced_default {
+            "（已同步写入新用户 .DEFAULT）"
+        } else {
+            ""
+        };
+
+        if let Some(orig_pos) = journal
+            .records
+            .iter()
+            .position(|r| r.rule_id == rule.id && !r.restored)
+        {
+            let orig = journal.records[orig_pos].clone();
+            let reverted = orig.previous_option_idx == Some(option_idx)
+                || (orig.previous_option_idx.is_none()
+                    && rule.options.len() == 2
+                    && orig.option_label != option.label_zh);
+
+            if reverted {
+                let old_dirs: Vec<String> = journal
+                    .records
+                    .iter()
+                    .filter(|r| r.rule_id == rule.id && !r.restored && !r.backup_dir.is_empty())
+                    .map(|r| r.backup_dir.clone())
+                    .collect();
+                journal
+                    .records
+                    .retain(|r| !(r.rule_id == rule.id && !r.restored));
+                self.save_journal(&journal)?;
+                let _ = fs::remove_dir_all(&backup_dir);
+                for rel in old_dirs {
+                    let _ = fs::remove_dir_all(self.data_dir.join(rel));
+                }
+                let msg = format!(
+                    "已将「{}」恢复为修改前状态「{}」{scope_note}，已自动移除对应备份记录",
+                    rule.title_zh, option.label_zh
+                );
+                self.audit(&msg);
+                return Ok(msg);
+            }
+
+            // Still modified -> keep original baseline steps/backup_dir and collapse duplicates.
+            let keep_ts = wa_win::local_time_string();
+            let keep_bdir = orig.backup_dir.clone();
+            journal.records[orig_pos].option_label = option.label_zh.to_string();
+            journal.records[orig_pos].timestamp = keep_ts;
+            let mut idx_cur = 0usize;
+            journal.records.retain(|r| {
+                let keep = idx_cur == orig_pos || !(r.rule_id == rule.id && !r.restored);
+                idx_cur += 1;
+                keep
+            });
+            self.save_journal(&journal)?;
+            let _ = fs::remove_dir_all(&backup_dir);
+            let msg = format!(
+                "已将「{}」更新为「{}」{scope_note}（沿用原始备份 data\\{}）",
+                rule.title_zh,
+                option.label_zh,
+                keep_bdir.replace('/', "\\")
+            );
+            self.audit(&msg);
+            return Ok(msg);
+        }
+
         journal.records.push(ExtRollbackRecord {
             timestamp: wa_win::local_time_string(),
             rule_id: rule.id.to_string(),
             title_zh: rule.title_zh.to_string(),
             option_label: option.label_zh.to_string(),
+            previous_option_idx,
             backup_dir: backup_rel.clone(),
             steps: undo_steps,
             restored: false,
             restored_at: None,
         });
         self.save_journal(&journal)?;
-        let scope_note = if synced_default {
-            "（已同步写入新用户 .DEFAULT）"
-        } else {
-            ""
-        };
         let msg = format!(
             "已将「{}」设为「{}」{scope_note}；备份目录 data\\{}",
             rule.title_zh,

@@ -9,7 +9,7 @@ use gpui_kit::*;
 
 use crate::i18n::tr;
 use crate::icons::{Glyph, icon, sliding_segmented_toned};
-use crate::theme::pal;
+use crate::theme::{pal, with_alpha};
 use crate::widgets::{action_button, card};
 use crate::{GAP, WinAtelierApp};
 
@@ -167,6 +167,8 @@ impl WinAtelierApp {
             .child(
                 div()
                     .flex_1()
+                    .min_w_0()
+                    .truncate()
                     .text_size(px(12.5))
                     .text_color(p.muted)
                     .child(info_text),
@@ -194,7 +196,9 @@ impl WinAtelierApp {
 
         let body: AnyElement = if lines.is_empty() {
             div()
-                .size_full()
+                .flex_1()
+                .min_h_0()
+                .w_full()
                 .flex()
                 .flex_col()
                 .items_center()
@@ -253,12 +257,13 @@ impl WinAtelierApp {
                 } else {
                     p.body
                 };
+                let zebra_bg = with_alpha(p.fg, if p.dark { 0.03 } else { 0.024 });
                 col = col.child(
                     div()
                         .w_full()
                         .px(px(12.))
                         .py(px(5.))
-                        .when(idx % 2 == 1, |el| el.bg(p.surface_2))
+                        .when(idx % 2 == 1, |el| el.bg(zebra_bg))
                         .child(
                             div()
                                 .w_full()

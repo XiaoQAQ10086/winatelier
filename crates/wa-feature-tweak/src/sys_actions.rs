@@ -282,6 +282,19 @@ impl SysSwitchId {
             },
         }
     }
+
+    pub fn os_requirement(self) -> crate::OsRequirement {
+        use crate::OsRequirement;
+        match self {
+            Self::Bbr2 => OsRequirement::Win11_22H2Plus,
+            Self::ReservedStorage => OsRequirement::MinBuild {
+                min: 18362,
+                label_zh: "需 Win10 1903 及以上版本",
+                label_en: "Requires Windows 10 1903 or later",
+            },
+            _ => OsRequirement::AnyWin10Plus,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -305,6 +318,7 @@ pub struct SysSwitchStatus {
     /// `Some(true)` = first option active, `Some(false)` = second option active, `None` = unknown/unavailable.
     pub is_first: Option<bool>,
     pub detail_zh: String,
+    pub compat: crate::CompatOutcome,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -428,7 +442,7 @@ fn probe_vbs_disabled(bcd_out: Option<&str>) -> Option<bool> {
         && matches!(v4, Some(RegData::Dword(0)));
     let bcd = bcd_out?;
     let bcd_off = bcd.lines().any(|l| {
-        let lower = l.to_ascii_lowercase();
+        let lower = l.trim_start().to_ascii_lowercase();
         lower.contains("hypervisorlaunchtype") && lower.contains("off")
     });
     Some(reg_off && bcd_off)
@@ -444,7 +458,7 @@ fn probe_bbr2_enabled() -> Option<bool> {
 fn probe_dep_disabled(bcd_out: Option<&str>) -> Option<bool> {
     let bcd = bcd_out?;
     let off = bcd.lines().any(|l| {
-        let lower = l.to_ascii_lowercase();
+        let lower = l.trim_start().to_ascii_lowercase();
         lower.starts_with("nx") && lower.contains("alwaysoff")
     });
     Some(off)
@@ -641,17 +655,28 @@ pub fn read_sys_actions_snapshot() -> SysActionsSnapshot {
     let ucpd_off = probe_ucpd_disabled();
     let fw_blocked = probe_search_firewall_blocked();
 
-    let mk = |id: SysSwitchId, is_first: Option<bool>| {
+    let build = crate::current_os_build();
+    let mk = |id: SysSwitchId, raw_first: Option<bool>| {
         let meta = id.meta();
-        let detail_zh = match is_first {
-            Some(true) => format!("当前：{}", meta.first_zh),
-            Some(false) => format!("当前：{}", meta.second_zh),
-            None => "当前：系统不支持或无法读取".to_string(),
+        let compat = wa_compat::check_requirement(id.os_requirement(), build);
+        let is_first = if compat.supported { raw_first } else { None };
+        let detail_zh = if !compat.supported {
+            compat
+                .reason_zh
+                .clone()
+                .unwrap_or_else(|| "当前系统版本不支持".to_string())
+        } else {
+            match is_first {
+                Some(true) => format!("当前：{}", meta.first_zh),
+                Some(false) => format!("当前：{}", meta.second_zh),
+                None => "当前系统不支持或未安装该组件".to_string(),
+            }
         };
         SysSwitchStatus {
             meta,
             is_first,
             detail_zh,
+            compat,
         }
     };
 
@@ -702,6 +727,14 @@ fn toggle_service(name: &str, enable: bool, delayed_auto: bool) -> Result<(), St
 /// Apply a system switch (`choose_first = true` selects option 1, `false` selects option 2).
 pub fn apply_sys_switch(id: SysSwitchId, choose_first: bool) -> Result<String, String> {
     let meta = id.meta();
+    let compat = wa_compat::check_requirement(id.os_requirement(), crate::current_os_build());
+    if !compat.supported {
+        return Err(format!(
+            "当前系统不适用「{}」：{}",
+            meta.title_zh,
+            compat.reason_zh.as_deref().unwrap_or("版本不兼容")
+        ));
+    }
     let chosen = if choose_first {
         meta.first_zh
     } else {

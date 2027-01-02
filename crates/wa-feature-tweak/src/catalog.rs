@@ -1310,16 +1310,31 @@ impl TweakId {
             | Self::DisableSettingsSuggestions
             | Self::DisableInkingDictionary
             | Self::KeepCpuMitigations
-            | Self::DisableRemoteAssistance
-            | Self::DenyRdp => Some(First),
+            | Self::DisableRemoteAssistance => Some(First),
             Self::ShowFileExtensions
             | Self::ShowFullPathTitle
             | Self::ShowHiddenFiles
             | Self::HideProtectedOsFiles
             | Self::AlwaysShowIcons
             | Self::SecondsInTrayClock
-            | Self::DisableDeliveryOptimization => Some(Second),
+            | Self::DisableDeliveryOptimization
+            | Self::DenyRdp => Some(Second),
             _ => None,
+        }
+    }
+
+    /// Cross-version OS build requirement so Win11-only tweaks are never guessed
+    /// or written on Windows 10 (and vice versa).
+    pub fn os_requirement(self) -> wa_compat::OsRequirement {
+        use wa_compat::OsRequirement;
+        match self {
+            Self::CenterTaskbarIcons | Self::ClassicContextMenu | Self::Widgets => {
+                OsRequirement::Win11Only
+            }
+            Self::SmartAppControl => OsRequirement::Win11_22H2Plus,
+            Self::ShowChatButton => OsRequirement::Win11_21H2_22H2Only,
+            Self::HideCopilotButton => OsRequirement::Win11_23H2Plus,
+            _ => OsRequirement::AnyWin10Plus,
         }
     }
 
@@ -1394,21 +1409,61 @@ impl TweakId {
                 }
             }
             Self::DisableDeliveryOptimization => {
-                let values = self.read_dwords(
-                    RegRoot::Users,
-                    r"S-1-5-20\Software\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Settings",
-                    &["DownloadMode"],
-                )?;
-                TweakReading::custom(
-                    format!(
-                        "其他下载模式（DownloadMode={}）",
-                        values[0].map_or_else(|| "未设置".into(), |v| v.to_string())
-                    ),
-                    format!(
-                        "Other download mode (DownloadMode={})",
-                        values[0].map_or_else(|| "unset".into(), |v| v.to_string())
-                    ),
+                let policy_val = wa_win::reg::try_read_value(
+                    LM,
+                    r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization",
+                    "DODownloadMode",
+                    wa_win::reg::RegView::View64,
                 )
+                .map_err(|e| format!("读取 DODownloadMode 失败：{e}"))?
+                .as_ref()
+                .and_then(RegData::as_u32);
+                match policy_val {
+                    Some(99) => TweakReading::custom(
+                        "仅 HTTP 简单模式（DODownloadMode=99，已禁用 P2P）",
+                        "Simple HTTP-only mode (DODownloadMode=99, P2P off)",
+                    ),
+                    Some(100) => TweakReading::custom(
+                        "绕过模式（DODownloadMode=100，改用 BITS）",
+                        "Bypass mode (DODownloadMode=100, BITS)",
+                    ),
+                    Some(1) => TweakReading::custom(
+                        "仅本地网络共享（DODownloadMode=1）",
+                        "LAN peering only (DODownloadMode=1)",
+                    ),
+                    Some(2) => TweakReading::custom(
+                        "仅同组本地网络共享（DODownloadMode=2）",
+                        "Local group peering (DODownloadMode=2)",
+                    ),
+                    Some(3) => TweakReading::custom(
+                        "本地网络与互联网共享（DODownloadMode=3）",
+                        "LAN & Internet peering (DODownloadMode=3)",
+                    ),
+                    Some(v) => TweakReading::custom(
+                        format!("其他策略下载模式（DODownloadMode={v}）"),
+                        format!("Other policy download mode (DODownloadMode={v})"),
+                    ),
+                    None => {
+                        let fallback = self
+                            .read_dwords(
+                                RegRoot::Users,
+                                r"S-1-5-20\Software\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Settings",
+                                &["DownloadMode"],
+                            )
+                            .ok()
+                            .and_then(|vals| vals.first().copied().flatten());
+                        match fallback {
+                            Some(v) => TweakReading::custom(
+                                format!("其他下载模式（DownloadMode={v}）"),
+                                format!("Other download mode (DownloadMode={v})"),
+                            ),
+                            None => TweakReading::custom(
+                                "策略未设置（由系统管理）",
+                                "Policy unset (system managed)",
+                            ),
+                        }
+                    }
+                }
             }
             Self::BlockFeatureUpdates => {
                 let target = wa_win::reg::try_read_value(

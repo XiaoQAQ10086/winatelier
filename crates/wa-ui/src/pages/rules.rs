@@ -15,703 +15,29 @@ use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use wa_core::{
-    BalancerRule, CpuLimitRule, DefaultRule, DisallowRule, GpuPriority, HardThrottleRule,
-    InstanceLimitRule, IoPriority, KeepRunningRule, Matcher, MemoryPriority, PowerProfileRule,
-    PriorityClass, RuleValue, SleepRule, StartupBoostRule, ThrottleLevel, WatchdogAction,
-    WatchdogMetric, WatchdogRule,
+    GpuPriority, IoPriority, MemoryPriority, PriorityClass, ThrottleLevel, WatchdogMetric,
 };
 
 use crate::i18n::{self, tr};
 use crate::icons::{Glyph, icon, sliding_segmented_toned, switch_toggle};
 use crate::process_model::cached_exe_icon;
-use crate::theme::{hex, pal, with_alpha};
-use crate::widgets::{action_button, card, divider, help_badge, inset_card, pill, small_button};
+use crate::theme::{
+    hex, mix, pal, row_hover_bg, row_press_bg, subtle_hover_bg, subtle_press_bg, switch_track_off,
+    with_alpha,
+};
+use crate::widgets::{
+    action_button, card, divider, help_badge, inset_card, pill, small_button, trash_label_button,
+};
 use crate::{GAP, WinAtelierApp};
 
 pub use super::rules_meta::{ADV_GROUPS, AdvRuleCat};
 
 impl WinAtelierApp {
-    fn adv_count_of(&self, cat: AdvRuleCat) -> usize {
-        let rb = self.ctx.rules();
-        match cat {
-            AdvRuleCat::CpuLimiter => rb.cpu_limits.len(),
-            AdvRuleCat::HardThrottle => rb.hard_throttles.len(),
-            AdvRuleCat::Balancer => rb.instance_balancer.len(),
-            AdvRuleCat::InstanceLimit => rb.instance_limits.len(),
-            AdvRuleCat::StartupBoost => rb.startup_boost.len(),
-            AdvRuleCat::Watchdog => rb.watchdog.len(),
-            AdvRuleCat::KeepRunning => rb.keep_running.len(),
-            AdvRuleCat::PreventSleep => rb.prevent_sleep.len(),
-            AdvRuleCat::PowerProfile => rb.power_profiles.len(),
-            AdvRuleCat::DisableSmt => rb.disable_smt.len(),
-            AdvRuleCat::GroupExtender => rb.group_extender.len(),
-            AdvRuleCat::Disallowed => rb.disallowed.len(),
-            AdvRuleCat::Allowed => rb.allowed.len(),
-        }
-    }
-
-    fn save_per_process_rules(&mut self) {
-        let pat = self.proc_rule_pattern.trim().to_string();
-        if pat.is_empty() {
-            self.set_notice(
-                false,
-                tr("请先选择或输入进程名", "Enter a process name first"),
-            );
-            return;
-        }
-        let cpu_count = (self.ctx.processes().cpu_count() as usize).min(64);
-        let full = if cpu_count == 0 || cpu_count >= 64 {
-            u64::MAX
-        } else {
-            (1u64 << cpu_count) - 1
-        };
-        let (p_mask, e_mask, is_hybrid) = self.hybrid_cpu;
-        let smt_mask = self.smt_mask;
-        let aff_val = match self.proc_rule_aff_idx {
-            1 => Some(full),
-            2 if p_mask != 0 => Some(p_mask),
-            3 if is_hybrid && e_mask != 0 => Some(e_mask),
-            4 if smt_mask != 0 => Some(smt_mask),
-            _ => None,
-        };
-
-        let mut values: Vec<RuleValue> = Vec::new();
-        if let Some(pri) = self.proc_rule_priority {
-            values.push(RuleValue::Priority(pri));
-        }
-        if let Some(m) = aff_val {
-            values.push(RuleValue::Affinity(m));
-        }
-        if let Some(io) = self.proc_rule_io {
-            values.push(RuleValue::Io(io));
-        }
-        if let Some(mem) = self.proc_rule_mem {
-            values.push(RuleValue::Memory(mem));
-        }
-        if let Some(gpu) = self.proc_rule_gpu {
-            values.push(RuleValue::Gpu(gpu));
-        }
-        if let Some(eco) = self.proc_rule_eco {
-            values.push(RuleValue::Efficiency(eco));
-        }
-        if let Some(boost) = self.proc_rule_boost {
-            values.push(RuleValue::ThreadBoost(boost));
-        }
-
-        if values.is_empty() {
-            self.set_notice(
-                false,
-                tr(
-                    "请至少选择一项要修改的属性",
-                    "Select at least one property to configure",
-                ),
-            );
-            return;
-        }
-
-        let always = self.proc_rule_always;
-        let mut added = 0usize;
-        for val in values {
-            let fam = val.family();
-            self.ctx.rules_mut().default_rules.retain(|r| {
-                !(r.matcher.pattern.eq_ignore_ascii_case(&pat) && r.value.family() == fam)
-            });
-            let id = self.ctx.rules().alloc_id();
-            self.ctx.rules_mut().default_rules.push(DefaultRule {
-                id,
-                matcher: Matcher::new(pat.clone()),
-                value: val,
-                always,
-                enabled: true,
-            });
-            added += 1;
-        }
-        match self.ctx.save_rules() {
-            Ok(()) => self.set_notice(true, format!("已保存 {pat} 的 {added} 条进程规则")),
-            Err(e) => self.set_notice(false, e),
-        }
-    }
-
-    fn select_adv_cat(&mut self, cat: AdvRuleCat, window: &mut Window, cx: &mut Context<Self>) {
-        self.adv_cat = cat;
-        let (n1, n2, n3, n4) = match cat {
-            AdvRuleCat::CpuLimiter => ("50", "2", "25", "10"),
-            AdvRuleCat::Balancer => ("2", "0", "", ""),
-            AdvRuleCat::InstanceLimit => ("1", "", "", ""),
-            AdvRuleCat::StartupBoost => ("10", "", "", ""),
-            AdvRuleCat::Watchdog => ("80", "5", "30", ""),
-            _ => ("", "", "", ""),
-        };
-        self.adv_num = n1.to_string();
-        self.adv_num2 = n2.to_string();
-        self.adv_num3 = n3.to_string();
-        self.adv_num4 = n4.to_string();
-        self.adv_metric_idx = 0;
-        self.adv_action_idx = 0;
-        self.adv_disable_eco = true;
-        self.adv_num_input
-            .update(cx, |s, cx| s.set_value(n1, window, cx));
-        self.adv_num2_input
-            .update(cx, |s, cx| s.set_value(n2, window, cx));
-        self.adv_num3_input
-            .update(cx, |s, cx| s.set_value(n3, window, cx));
-        self.adv_num4_input
-            .update(cx, |s, cx| s.set_value(n4, window, cx));
-    }
-
-    fn startup_boost_priority(&self) -> PriorityClass {
-        match self.adv_action_idx {
-            1 => PriorityClass::High,
-            2 => PriorityClass::Normal,
-            _ => PriorityClass::AboveNormal,
-        }
-    }
-
-    fn watchdog_metric(&self) -> WatchdogMetric {
-        WatchdogMetric::ALL
-            .get(self.adv_metric_idx)
-            .copied()
-            .unwrap_or(WatchdogMetric::CpuPercent)
-    }
-
-    fn watchdog_action(&self) -> WatchdogAction {
-        match self.adv_action_idx {
-            1 => WatchdogAction::Priority(PriorityClass::Idle),
-            2 => WatchdogAction::Terminate,
-            3 => WatchdogAction::Restart,
-            _ => WatchdogAction::Priority(PriorityClass::BelowNormal),
-        }
-    }
-
-    fn add_advanced_rule(&mut self) {
-        let pat = self.adv_pattern.trim().to_string();
-        if pat.is_empty() {
-            self.set_notice(
-                false,
-                tr("请先填写进程匹配模式", "Enter a process pattern first"),
-            );
-            return;
-        }
-        let cpu_max = (self.ctx.processes().cpu_count()).max(1);
-        let id = self.ctx.rules().alloc_id();
-        match self.adv_cat {
-            AdvRuleCat::CpuLimiter => {
-                let Some(th_pct) = self
-                    .adv_num
-                    .trim()
-                    .parse::<f32>()
-                    .ok()
-                    .filter(|v| *v >= 1.0 && *v <= 100.0)
-                else {
-                    self.set_notice(
-                        false,
-                        tr("触发阈值请填写 1–100 之间的数字", "Trigger % must be 1–100"),
-                    );
-                    return;
-                };
-                let Some(th_secs) = self
-                    .adv_num2
-                    .trim()
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|v| *v >= 1 && *v <= 86400)
-                else {
-                    self.set_notice(
-                        false,
-                        tr(
-                            "触发持续时长请填写 ≥ 1 的秒数",
-                            "Trigger duration must be >= 1s",
-                        ),
-                    );
-                    return;
-                };
-                let Some(lim_pct) = self
-                    .adv_num3
-                    .trim()
-                    .parse::<f64>()
-                    .ok()
-                    .filter(|v| *v >= 1.0 && *v <= 100.0)
-                else {
-                    self.set_notice(
-                        false,
-                        tr("限制上限请填写 1–100 之间的数字", "Cap % must be 1–100"),
-                    );
-                    return;
-                };
-                let Some(dur_secs) = self
-                    .adv_num4
-                    .trim()
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|v| *v >= 1 && *v <= 86400)
-                else {
-                    self.set_notice(
-                        false,
-                        tr(
-                            "限流持续时长请填写 ≥ 1 的秒数",
-                            "Cap duration must be >= 1s",
-                        ),
-                    );
-                    return;
-                };
-                self.ctx.rules_mut().cpu_limits.push(CpuLimitRule {
-                    id,
-                    enabled: true,
-                    matcher: Matcher::new(pat.clone()),
-                    threshold_pct: th_pct,
-                    threshold_secs: th_secs,
-                    limit_percent: lim_pct,
-                    duration_secs: dur_secs,
-                });
-            }
-            AdvRuleCat::HardThrottle => {
-                let level = ThrottleLevel::ALL
-                    .get(self.adv_option)
-                    .copied()
-                    .unwrap_or(ThrottleLevel::Moderate);
-                self.ctx.rules_mut().hard_throttles.push(HardThrottleRule {
-                    id,
-                    name: pat.clone(),
-                    level,
-                    enabled: true,
-                });
-            }
-            AdvRuleCat::Balancer => {
-                let Some(cores) = self
-                    .adv_num
-                    .trim()
-                    .parse::<u32>()
-                    .ok()
-                    .filter(|v| *v >= 1 && *v <= cpu_max)
-                else {
-                    self.set_notice(false, format!("每实例核数请填写 1–{cpu_max} 之间的整数"));
-                    return;
-                };
-                let Some(reserved) = self
-                    .adv_num2
-                    .trim()
-                    .parse::<u32>()
-                    .ok()
-                    .filter(|v| *v < cpu_max)
-                else {
-                    self.set_notice(
-                        false,
-                        format!("保留核数请填写 0–{} 之间的整数", cpu_max.saturating_sub(1)),
-                    );
-                    return;
-                };
-                self.ctx.rules_mut().instance_balancer.push(BalancerRule {
-                    id,
-                    enabled: true,
-                    matcher: Matcher::new(pat.clone()),
-                    cores_per_instance: cores,
-                    reserved_cores: reserved,
-                    randomize: false,
-                });
-            }
-            AdvRuleCat::InstanceLimit => {
-                let Some(max) = self.adv_num.trim().parse::<u32>().ok().filter(|v| *v >= 1) else {
-                    self.set_notice(
-                        false,
-                        tr("最大实例数请填写 ≥ 1 的整数", "Max instances must be >= 1"),
-                    );
-                    return;
-                };
-                self.ctx
-                    .rules_mut()
-                    .instance_limits
-                    .push(InstanceLimitRule {
-                        id,
-                        matcher: Matcher::new(pat.clone()),
-                        max_instances: max,
-                        enabled: true,
-                    });
-            }
-            AdvRuleCat::StartupBoost => {
-                let Some(dur_secs) = self
-                    .adv_num
-                    .trim()
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|v| *v >= 1 && *v <= 86400)
-                else {
-                    self.set_notice(
-                        false,
-                        tr(
-                            "加速持续时长请填写 ≥ 1 的秒数",
-                            "Boost duration must be >= 1s",
-                        ),
-                    );
-                    return;
-                };
-                let boost = self.startup_boost_priority();
-                let disable_eco = self.adv_disable_eco;
-                self.ctx.rules_mut().startup_boost.push(StartupBoostRule {
-                    id,
-                    enabled: true,
-                    matcher: Matcher::new(pat.clone()),
-                    boost,
-                    duration_secs: dur_secs,
-                    disable_eco,
-                });
-            }
-            AdvRuleCat::Watchdog => {
-                let metric = self.watchdog_metric();
-                let max_th = if metric == WatchdogMetric::CpuPercent {
-                    100
-                } else {
-                    u64::MAX
-                };
-                let Some(threshold) = self
-                    .adv_num
-                    .trim()
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|v| *v >= 1 && *v <= max_th)
-                else {
-                    self.set_notice(
-                        false,
-                        if metric == WatchdogMetric::CpuPercent {
-                            tr("触发阈值请填写 1–100 的百分比", "Threshold must be 1–100%")
-                        } else {
-                            tr("触发阈值请填写 ≥ 1 的正整数", "Threshold must be >= 1")
-                        },
-                    );
-                    return;
-                };
-                let Some(dur_secs) = self
-                    .adv_num2
-                    .trim()
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|v| *v >= 1 && *v <= 86400)
-                else {
-                    self.set_notice(
-                        false,
-                        tr("持续时长请填写 ≥ 1 的秒数", "Duration must be >= 1s"),
-                    );
-                    return;
-                };
-                let Some(undo_secs) = self
-                    .adv_num3
-                    .trim()
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|v| *v <= 86400)
-                else {
-                    self.set_notice(
-                        false,
-                        tr(
-                            "恢复撤销时长请填写 ≥ 0 的秒数（0 表示不自动撤销）",
-                            "Undo wait must be >= 0s",
-                        ),
-                    );
-                    return;
-                };
-                let action = self.watchdog_action();
-                self.ctx.rules_mut().watchdog.push(WatchdogRule {
-                    id,
-                    name: pat.clone(),
-                    matcher: Matcher::new(pat.clone()),
-                    metric,
-                    threshold,
-                    duration_secs: dur_secs,
-                    action,
-                    undo_after_secs: undo_secs,
-                    enabled: true,
-                });
-            }
-            AdvRuleCat::KeepRunning => {
-                let cmd = self.adv_aux.trim().to_string();
-                self.ctx.rules_mut().keep_running.push(KeepRunningRule {
-                    id,
-                    pattern: pat.clone(),
-                    command_line: cmd,
-                    enabled: true,
-                });
-            }
-            AdvRuleCat::PreventSleep => {
-                let disp = self.adv_keep_display;
-                self.ctx.rules_mut().prevent_sleep.push(SleepRule {
-                    id,
-                    matcher: Matcher::new(pat.clone()),
-                    display: disp,
-                    enabled: true,
-                });
-            }
-            AdvRuleCat::PowerProfile => {
-                let power_guid = if self.adv_aux.trim().is_empty() {
-                    "high".to_string()
-                } else {
-                    self.adv_aux.trim().to_string()
-                };
-                self.ctx.rules_mut().power_profiles.push(PowerProfileRule {
-                    id,
-                    matcher: Matcher::new(pat.clone()),
-                    power_guid,
-                    enabled: true,
-                });
-            }
-            AdvRuleCat::DisableSmt => {
-                let rb = self.ctx.rules_mut();
-                if !rb.disable_smt.iter().any(|s| s.eq_ignore_ascii_case(&pat)) {
-                    rb.disable_smt.push(pat.clone());
-                }
-            }
-            AdvRuleCat::GroupExtender => {
-                let rb = self.ctx.rules_mut();
-                if !rb
-                    .group_extender
-                    .iter()
-                    .any(|s| s.eq_ignore_ascii_case(&pat))
-                {
-                    rb.group_extender.push(pat.clone());
-                }
-            }
-            AdvRuleCat::Disallowed => {
-                self.ctx.rules_mut().disallowed.push(DisallowRule {
-                    id,
-                    enabled: true,
-                    matcher: Matcher::new(pat.clone()),
-                });
-            }
-            AdvRuleCat::Allowed => {
-                let rb = self.ctx.rules_mut();
-                if !rb.allowed.iter().any(|s| s.eq_ignore_ascii_case(&pat)) {
-                    rb.allowed.push(pat.clone());
-                }
-            }
-        }
-        match self.ctx.save_rules() {
-            Ok(()) => self.set_notice(true, format!("已添加 {} 规则：{pat}", self.adv_cat.label())),
-            Err(e) => self.set_notice(false, e),
-        }
-    }
-
-    fn toggle_rule_enabled(&mut self, id: u64) {
-        let rb = self.ctx.rules_mut();
-        let mut flipped = None;
-        for r in &mut rb.default_rules {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.disallowed {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.cpu_limits {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.hard_throttles {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.instance_balancer {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.instance_limits {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.startup_boost {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.watchdog {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.keep_running {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.prevent_sleep {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        for r in &mut rb.power_profiles {
-            if r.id == id {
-                r.enabled = !r.enabled;
-                flipped = Some(r.enabled);
-            }
-        }
-        if let Some(en) = flipped {
-            let _ = self.ctx.save_rules();
-            self.set_notice(
-                true,
-                if en {
-                    format!("已启用规则 #{id}")
-                } else {
-                    format!("已停用规则 #{id}")
-                },
-            );
-        }
-    }
-
-    fn delete_rule_by_id(&mut self, id: u64) {
-        let rb = self.ctx.rules_mut();
-        rb.default_rules.retain(|r| r.id != id);
-        rb.disallowed.retain(|r| r.id != id);
-        rb.cpu_limits.retain(|r| r.id != id);
-        rb.hard_throttles.retain(|r| r.id != id);
-        rb.instance_balancer.retain(|r| r.id != id);
-        rb.instance_limits.retain(|r| r.id != id);
-        rb.startup_boost.retain(|r| r.id != id);
-        rb.watchdog.retain(|r| r.id != id);
-        rb.keep_running.retain(|r| r.id != id);
-        rb.prevent_sleep.retain(|r| r.id != id);
-        rb.power_profiles.retain(|r| r.id != id);
-        let _ = self.ctx.save_rules();
-        self.set_notice(true, format!("已删除规则 #{id}"));
-    }
-
-    fn delete_pattern_rule(&mut self, cat: AdvRuleCat, pat: &str) {
-        let rb = self.ctx.rules_mut();
-        match cat {
-            AdvRuleCat::DisableSmt => rb.disable_smt.retain(|s| s != pat),
-            AdvRuleCat::GroupExtender => rb.group_extender.retain(|s| s != pat),
-            AdvRuleCat::Allowed => rb.allowed.retain(|s| s != pat),
-            _ => {}
-        }
-        let _ = self.ctx.save_rules();
-        self.set_notice(true, format!("已移除规则：{pat}"));
-    }
-
-    fn adv_preview_text(&self) -> String {
-        let pat = if self.adv_pattern.trim().is_empty() {
-            "<进程名>"
-        } else {
-            self.adv_pattern.trim()
-        };
-        match self.adv_cat {
-            AdvRuleCat::CpuLimiter => {
-                let th_p = self.adv_num.trim();
-                let th_s = self.adv_num2.trim();
-                let lim_p = self.adv_num3.trim();
-                let dur_s = self.adv_num4.trim();
-                format!(
-                    "当 {pat} 的 CPU ≥ {}% 持续 {} 秒时，自动限流至 {}% 持续 {} 秒",
-                    if th_p.is_empty() { "?" } else { th_p },
-                    if th_s.is_empty() { "?" } else { th_s },
-                    if lim_p.is_empty() { "?" } else { lim_p },
-                    if dur_s.is_empty() { "?" } else { dur_s },
-                )
-            }
-            AdvRuleCat::HardThrottle => {
-                let lv = ThrottleLevel::ALL
-                    .get(self.adv_option)
-                    .copied()
-                    .unwrap_or(ThrottleLevel::Moderate);
-                format!(
-                    "对精确进程 {pat} 持续施加 {} CPU 硬上限",
-                    i18n::throttle_label(lv)
-                )
-            }
-            AdvRuleCat::Balancer => {
-                let c = self.adv_num.trim();
-                let r = self.adv_num2.trim();
-                format!(
-                    "多开 {pat} 时，每个实例自动分配 {} 个互补逻辑核心（系统保留 {} 核）",
-                    if c.is_empty() { "?" } else { c },
-                    if r.is_empty() { "0" } else { r },
-                )
-            }
-            AdvRuleCat::InstanceLimit => {
-                let n = self.adv_num.trim().parse::<u32>().unwrap_or(1).max(1);
-                format!("{pat} 最多允许同时运行 {n} 个实例，超出将自动结束最新多余实例")
-            }
-            AdvRuleCat::StartupBoost => {
-                let dur = self.adv_num.trim();
-                let pri = i18n::priority_label(self.startup_boost_priority());
-                let eco = if self.adv_disable_eco {
-                    "并临时关闭效能模式"
-                } else {
-                    "（保持原效能模式）"
-                };
-                format!(
-                    "{pat} 新启动时临时提升至「{pri}」持续 {} 秒{eco}",
-                    if dur.is_empty() { "?" } else { dur }
-                )
-            }
-            AdvRuleCat::Watchdog => {
-                let metric = self.watchdog_metric();
-                let unit = match metric {
-                    WatchdogMetric::CpuPercent => "%",
-                    WatchdogMetric::WorkingSetMb => " MB",
-                    WatchdogMetric::Threads => " 个线程",
-                };
-                let th = self.adv_num.trim();
-                let dur = self.adv_num2.trim();
-                let undo = self.adv_num3.trim().parse::<u64>().unwrap_or(0);
-                let act = i18n::watchdog_action_desc(&self.watchdog_action());
-                let undo_txt = if undo > 0 {
-                    format!("，恢复 {undo} 秒后自动撤销")
-                } else {
-                    "（不自动撤销）".into()
-                };
-                format!(
-                    "{pat} {} > {}{unit} 持续 {} 秒时执行「{act}」{undo_txt}",
-                    i18n::watchdog_metric_label(metric),
-                    if th.is_empty() { "?" } else { th },
-                    if dur.is_empty() { "?" } else { dur },
-                )
-            }
-            AdvRuleCat::KeepRunning => {
-                if self.adv_aux.trim().is_empty() {
-                    format!("检测到 {pat} 未运行时自动重新启动")
-                } else {
-                    format!("检测到 {pat} 未运行时自动运行：{}", self.adv_aux.trim())
-                }
-            }
-            AdvRuleCat::PreventSleep => {
-                if self.adv_keep_display {
-                    format!("{pat} 运行期间阻止系统睡眠并保持显示器常亮")
-                } else {
-                    format!("{pat} 运行期间阻止系统自动睡眠")
-                }
-            }
-            AdvRuleCat::PowerProfile => {
-                let plan = if self.adv_aux.trim().is_empty() {
-                    "high"
-                } else {
-                    self.adv_aux.trim()
-                };
-                format!("{pat} 运行时切换到电源计划「{plan}」，退出后恢复原计划")
-            }
-            AdvRuleCat::DisableSmt => format!("为 {pat} 禁用超线程（仅保留物理核）"),
-            AdvRuleCat::GroupExtender => format!("将 {pat} 的线程分布到全部处理器组"),
-            AdvRuleCat::Disallowed => format!("检测到 {pat} 启动时立即结束该进程"),
-            AdvRuleCat::Allowed => format!("允许 {pat} 绕过「禁止进程」拦截名单"),
-        }
-    }
-
     pub fn render_rules_page(&self, cx: &mut Context<Self>) -> Div {
         let p = pal();
         let rb = self.ctx.rules();
         let total = rb.total_count();
-        let track_off = if p.dark { p.surface_3 } else { hex(0xadbdd2) };
+        let track_off = switch_track_off(p);
 
         let header = div()
             .w_full()
@@ -1006,7 +332,11 @@ impl WinAtelierApp {
             for (idx, (name, cnt, _running)) in ruled_procs.into_iter().enumerate() {
                 let active = self.proc_rule_pattern.eq_ignore_ascii_case(&name);
                 let n_click = name.clone();
+                let n_del = name.clone();
                 let ic = render_proc_icon(&name);
+                let del_hover = with_alpha(p.danger, 0.14);
+                let del_press = with_alpha(p.danger, 0.24);
+                let row_press = row_press_bg(p);
                 proc_list = proc_list.child(
                     div()
                         .id(ElementId::Name(format!("rule-cfg-pick-{idx}").into()))
@@ -1022,9 +352,10 @@ impl WinAtelierApp {
                         .flex()
                         .flex_row()
                         .items_center()
-                        .gap(px(7.))
+                        .gap(px(6.))
                         .cursor_pointer()
                         .when(!active, |el| el.hover(move |s| s.bg(hover_bg)))
+                        .active(move |s| s.bg(row_press))
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.proc_rule_pattern = n_click.clone();
                             this.proc_rule_pat_input
@@ -1032,6 +363,7 @@ impl WinAtelierApp {
                             this.adv_pattern = n_click.clone();
                             this.adv_pattern_input
                                 .update(cx, |s, cx| s.set_value(n_click.clone(), window, cx));
+                            this.load_process_rules_into_form(&n_click);
                             cx.notify();
                         }))
                         .child(ic)
@@ -1045,7 +377,29 @@ impl WinAtelierApp {
                                 .truncate()
                                 .child(name),
                         )
-                        .child(pill(format!("{cnt}"), p.accent, p.accent_tint)),
+                        .child(pill(format!("{cnt}"), p.accent, p.accent_tint))
+                        .child(
+                            div()
+                                .id(ElementId::Name(format!("rule-cfg-del-{idx}").into()))
+                                .w(px(20.))
+                                .h(px(20.))
+                                .rounded(px(5.))
+                                .flex_shrink_0()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
+                                .text_size(px(12.))
+                                .text_color(p.danger)
+                                .hover(move |s| s.bg(del_hover))
+                                .active(move |s| s.bg(del_press))
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    cx.stop_propagation();
+                                    this.delete_all_rules_for_process(&n_del);
+                                    cx.notify();
+                                }))
+                                .child("×"),
+                        ),
                 );
             }
             proc_list = proc_list.child(div().py(px(4.)).child(divider()));
@@ -1068,6 +422,7 @@ impl WinAtelierApp {
             let active = self.proc_rule_pattern.eq_ignore_ascii_case(&name);
             let n_click = name.clone();
             let ic = render_proc_icon(&name);
+            let row_press = row_press_bg(p);
             proc_list = proc_list.child(
                 div()
                     .id(ElementId::Name(format!("rule-pick-{idx}").into()))
@@ -1086,6 +441,7 @@ impl WinAtelierApp {
                     .gap(px(7.))
                     .cursor_pointer()
                     .when(!active, |el| el.hover(move |s| s.bg(hover_bg)))
+                    .active(move |s| s.bg(row_press))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.proc_rule_pattern = n_click.clone();
                         this.proc_rule_pat_input
@@ -1093,6 +449,7 @@ impl WinAtelierApp {
                         this.adv_pattern = n_click.clone();
                         this.adv_pattern_input
                             .update(cx, |s, cx| s.set_value(n_click.clone(), window, cx));
+                        this.load_process_rules_into_form(&n_click);
                         cx.notify();
                     }))
                     .child(ic)
@@ -1131,8 +488,7 @@ impl WinAtelierApp {
                     .min_h_0()
                     .min_w_0()
                     .overflow_y_scrollbar()
-                    .pr(px(14.))
-                    .child(proc_list),
+                    .child(proc_list.pr(px(14.))),
             );
 
         // Right top: Per-process rule config card
@@ -1150,17 +506,140 @@ impl WinAtelierApp {
             })
             .unwrap_or(0);
 
-        let (_, _, is_hybrid) = self.hybrid_cpu;
+        let cpu_count = (self.ctx.processes().cpu_count() as usize).clamp(1, 64);
+        let full_mask = if cpu_count >= 64 {
+            u64::MAX
+        } else {
+            (1u64 << cpu_count) - 1
+        };
+        let (p_mask, e_mask, is_hybrid) = self.hybrid_cpu;
+        let smt_mask = self.smt_mask;
+        let has_smt = smt_mask != 0 && smt_mask != full_mask;
         let aff_items = vec![
             (tr("不修改", "Keep").into(), true),
             (tr("全部核心", "All").into(), true),
-            (tr("仅大核心", "P-Cores").into(), self.hybrid_cpu.0 != 0),
-            (
-                tr("仅小核心", "E-Cores").into(),
-                is_hybrid && self.hybrid_cpu.1 != 0,
-            ),
-            (tr("关超线程", "No SMT").into(), self.smt_mask != 0),
+            (tr("仅大核心", "P-Cores").into(), p_mask != 0),
+            (tr("仅小核心", "E-Cores").into(), is_hybrid && e_mask != 0),
+            (tr("关超线程", "No SMT").into(), has_smt),
+            (tr("自定义核心", "Custom").into(), true),
         ];
+        let aff_preset_idx = match self.proc_rule_aff_mask {
+            None => 0,
+            Some(m) if m == full_mask => 1,
+            Some(m) if is_hybrid && p_mask != 0 && m == p_mask => 2,
+            Some(m) if is_hybrid && e_mask != 0 && m == e_mask => 3,
+            Some(m) if has_smt && m == smt_mask => 4,
+            Some(_) => 5,
+        };
+        let aff_summary = match self.proc_rule_aff_mask {
+            Some(m) => format!("{m:#x} · {} 核", m.count_ones()),
+            None => tr("不修改", "Keep").to_string(),
+        };
+
+        let mut rule_core_grid = div().w_full().flex().flex_col().gap(px(4.));
+        let core_cols = if cpu_count > 8 { 8usize } else { 4usize };
+        let sel_mask = self.proc_rule_aff_mask.unwrap_or(0);
+        for start in (0..cpu_count).step_by(core_cols) {
+            let mut crow = div().w_full().flex().flex_row().gap(px(4.));
+            let end = (start + core_cols).min(cpu_count);
+            for idx in start..end {
+                let bit = 1u64 << idx;
+                let checked = (sel_mask & bit) != 0;
+                let is_ht = has_smt && (smt_mask & bit) == 0;
+                let is_e_core = is_hybrid && (e_mask & bit) != 0;
+                let is_p_core = is_hybrid && (p_mask & bit) != 0;
+                let role_tag: &'static str = if is_hybrid {
+                    if is_e_core {
+                        tr("小核", "E")
+                    } else if is_p_core && is_ht {
+                        tr("大·超", "P·HT")
+                    } else if is_p_core {
+                        tr("大·物", "P")
+                    } else if is_ht {
+                        tr("超线程", "HT")
+                    } else {
+                        tr("物理", "Phys")
+                    }
+                } else if is_ht {
+                    tr("超线程", "HT")
+                } else {
+                    tr("物理", "Phys")
+                };
+                let tile_bg = if checked { p.accent } else { p.surface };
+                let tile_bd = if checked { p.accent } else { p.border };
+                let tile_fg = if checked { p.on_accent } else { p.fg };
+                let tag_fg = if checked {
+                    with_alpha(p.on_accent, 0.85)
+                } else {
+                    p.muted
+                };
+                let tile_hover = if checked {
+                    mix(p.accent, hex(0xffffff), 0.12)
+                } else if p.dark {
+                    p.surface_3
+                } else {
+                    hex(0xf0f0f5)
+                };
+                let tile_press = if checked {
+                    p.accent_pressed
+                } else if p.dark {
+                    p.surface_2
+                } else {
+                    hex(0xe4e4ec)
+                };
+                crow = crow.child(
+                    div()
+                        .id(ElementId::Name(format!("rule-core-{idx}").into()))
+                        .relative()
+                        .flex_1()
+                        .min_w_0()
+                        .h(px(34.))
+                        .rounded(px(7.))
+                        .bg(tile_bg)
+                        .border_1()
+                        .border_color(tile_bd)
+                        .cursor_pointer()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .justify_center()
+                        .hover(move |s| s.bg(tile_hover))
+                        .active(move |s| s.bg(tile_press).top(px(1.)))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            let base = this.proc_rule_aff_mask.unwrap_or(full_mask);
+                            let next = base ^ bit;
+                            if next == 0 {
+                                this.set_notice(
+                                    false,
+                                    tr("至少保留 1 个逻辑核心", "Keep at least 1 core selected"),
+                                );
+                            } else {
+                                this.proc_rule_aff_mask = Some(next);
+                            }
+                            cx.notify();
+                        }))
+                        .child(
+                            div()
+                                .text_size(px(11.5))
+                                .font_semibold()
+                                .line_height(px(13.))
+                                .text_color(tile_fg)
+                                .child(format!("C{idx}")),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(9.5))
+                                .line_height(px(11.))
+                                .text_color(tag_fg)
+                                .child(role_tag),
+                        ),
+                );
+            }
+            for _ in (end - start)..core_cols {
+                crow = crow.child(div().flex_1().min_w_0());
+            }
+            rule_core_grid = rule_core_grid.child(crow);
+        }
 
         let mut io_items = vec![(tr("不修改", "Keep").to_string(), true)];
         for v in IoPriority::ALL {
@@ -1205,9 +684,21 @@ impl WinAtelierApp {
             Some(true) => 2,
         };
 
+        let cur_pat_key = self.proc_rule_pattern.trim().to_lowercase();
+        let existing_rule_cnt = if cur_pat_key.is_empty() {
+            0
+        } else {
+            rule_counts.get(&cur_pat_key).copied().unwrap_or(0)
+        };
+        let cur_pat_rm = self.proc_rule_pattern.trim().to_string();
+
         let save_proc_btn = action_button(
             "rule-save-proc",
-            tr("保存进程规则", "Save Process Rules"),
+            if existing_rule_cnt > 0 {
+                tr("更新进程规则", "Update Rules")
+            } else {
+                tr("保存进程规则", "Save Process Rules")
+            },
             None,
             true,
             Some({
@@ -1234,14 +725,55 @@ impl WinAtelierApp {
                     .flex_row()
                     .items_center()
                     .justify_between()
+                    .gap(px(8.))
                     .child(
                         div()
-                            .text_size(px(15.))
-                            .font_semibold()
-                            .text_color(p.fg)
-                            .child(tr("进程规则配置", "Per-Process Rule Config")),
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap(px(8.))
+                            .child(
+                                div()
+                                    .text_size(px(15.))
+                                    .font_semibold()
+                                    .text_color(p.fg)
+                                    .child(tr("进程规则配置", "Per-Process Rule Config")),
+                            )
+                            .when(existing_rule_cnt > 0, |el| {
+                                el.child(pill(
+                                    format!("已配置 {existing_rule_cnt} 条"),
+                                    p.ok,
+                                    with_alpha(p.ok, 0.14),
+                                ))
+                            }),
                     )
-                    .child(save_proc_btn),
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .gap(px(8.))
+                            .when(existing_rule_cnt > 0, |el| {
+                                el.child(trash_label_button(
+                                    "rule-rm-proc",
+                                    tr("移除规则", "Remove"),
+                                    "从规则中心删除该进程的全部规则",
+                                    86.0,
+                                    Some({
+                                        let entity = cx.entity();
+                                        let rm = cur_pat_rm.clone();
+                                        move |_w: &mut Window, cx: &mut App| {
+                                            let rm = rm.clone();
+                                            entity.update(cx, |this, cx| {
+                                                this.delete_all_rules_for_process(&rm);
+                                                cx.notify();
+                                            });
+                                        }
+                                    }),
+                                ))
+                            })
+                            .child(save_proc_btn),
+                    ),
             )
             .child(Input::new(&self.proc_rule_pat_input))
             .child(
@@ -1276,25 +808,46 @@ impl WinAtelierApp {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(4.))
+                    .gap(px(6.))
                     .child(
                         div()
-                            .text_size(px(12.5))
-                            .font_semibold()
-                            .text_color(p.muted)
-                            .child(tr("CPU 亲和性", "CPU Affinity")),
+                            .w_full()
+                            .flex()
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .child(
+                                div()
+                                    .text_size(px(12.5))
+                                    .font_semibold()
+                                    .text_color(p.muted)
+                                    .child(tr(
+                                        "CPU 亲和性（可直接点击下方核心自由勾选）",
+                                        "CPU Affinity (click cores below to customize)",
+                                    )),
+                            )
+                            .child(pill(aff_summary, p.accent, p.accent_tint)),
                     )
                     .child(sliding_segmented_toned(
                         "rule-aff-seg",
                         aff_items,
-                        Some(self.proc_rule_aff_idx),
+                        Some(aff_preset_idx),
                         None,
                         28.0,
-                        cx.listener(|this, idx: &usize, _, cx| {
-                            this.proc_rule_aff_idx = *idx;
+                        cx.listener(move |this, idx: &usize, _, cx| {
+                            this.proc_rule_aff_mask = match *idx {
+                                0 => None,
+                                1 => Some(full_mask),
+                                2 if p_mask != 0 => Some(p_mask),
+                                3 if is_hybrid && e_mask != 0 => Some(e_mask),
+                                4 if has_smt => Some(smt_mask),
+                                5 => Some(this.proc_rule_aff_mask.unwrap_or(full_mask)),
+                                _ => None,
+                            };
                             cx.notify();
                         }),
-                    )),
+                    ))
+                    .child(rule_core_grid),
             )
             .child(
                 div()
@@ -1625,9 +1178,20 @@ impl WinAtelierApp {
                 } else {
                     p.muted
                 };
+                let cat_hover = if sel {
+                    p.accent_hover
+                } else {
+                    subtle_hover_bg(p)
+                };
+                let cat_press = if sel {
+                    p.accent_pressed
+                } else {
+                    subtle_press_bg(p)
+                };
                 r = r.child(
                     div()
                         .id(ElementId::Name(format!("adv-cat-{cat:?}").into()))
+                        .relative()
                         .flex_1()
                         .px(px(10.))
                         .py(px(8.))
@@ -1636,6 +1200,8 @@ impl WinAtelierApp {
                         .border_1()
                         .border_color(if sel { p.accent } else { p.border })
                         .cursor_pointer()
+                        .hover(move |s| s.bg(cat_hover))
+                        .active(move |s| s.bg(cat_press).top(px(1.)))
                         .flex()
                         .flex_col()
                         .gap(px(2.))
@@ -2229,6 +1795,8 @@ impl WinAtelierApp {
                 let pat_jump = r.pattern.clone();
                 let cat_jump = r.cat;
                 let en = r.enabled;
+                let ov_hover = row_hover_bg(p);
+                let ov_press = row_press_bg(p);
                 let mut row_el = inset_card()
                     .w_full()
                     .px(px(12.))
@@ -2242,7 +1810,12 @@ impl WinAtelierApp {
                             .id(ElementId::Name(format!("adv-ov-jump-{idx}").into()))
                             .flex_1()
                             .min_w_0()
+                            .px(px(4.))
+                            .py(px(2.))
+                            .rounded(px(6.))
                             .cursor_pointer()
+                            .hover(move |s| s.bg(ov_hover))
+                            .active(move |s| s.bg(ov_press))
                             .flex()
                             .flex_row()
                             .items_center()

@@ -10,7 +10,7 @@ use wa_app::tweak::hardware::HardwareOverview;
 
 use crate::i18n::tr;
 use crate::icons::{Glyph, icon, sliding_segmented_toned};
-use crate::theme::{hex, pal, with_alpha};
+use crate::theme::{hex, pal, row_press_bg, with_alpha};
 use crate::widgets::{action_button, card, divider, inset_card, pill};
 use crate::{GAP, WinAtelierApp};
 
@@ -302,15 +302,19 @@ impl WinAtelierApp {
         };
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .overflow_y_scrollbar()
-            .pr(px(16.))
             .child(
                 div()
                     .w_full()
                     .min_w_0()
                     .max_w(px(1060.))
                     .mx_auto()
+                    .pr(px(16.))
                     .pb(px(12.))
                     .flex()
                     .flex_col()
@@ -327,6 +331,7 @@ impl WinAtelierApp {
     fn render_hw_overview_frame(&self, hw: &HardwareOverview, cx: &mut Context<Self>) -> Div {
         let p = pal();
         let hover_bg = if p.dark { p.surface_2 } else { hex(0xf5f5fa) };
+        let press_bg = row_press_bg(p);
 
         let overview_row = |id: &'static str,
                             glyph: Glyph,
@@ -361,6 +366,7 @@ impl WinAtelierApp {
                 .rounded(px(10.))
                 .cursor_pointer()
                 .hover(move |s| s.bg(hover_bg))
+                .active(move |s| s.bg(press_bg))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.hw_tab = jump_tab;
                     cx.notify();

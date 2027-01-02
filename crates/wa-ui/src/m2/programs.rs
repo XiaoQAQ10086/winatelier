@@ -20,9 +20,12 @@ use wa_app::m2::{open_folder, open_regedit_key, open_url};
 use wa_core::m2::{InstalledApp, LeftoverRuleSet};
 
 use crate::i18n::tr;
-use crate::icons::{Glyph, icon, scan_radar, sliding_segmented_toned};
+use crate::icons::{Glyph, icon, scan_radar, sliding_segmented_toned, spring_sheet};
 use crate::m2::{WizardState, WizardStep, cached_app_icon, format_bytes};
-use crate::theme::{hex, pal, with_alpha};
+use crate::theme::{
+    floating_surface, hairline_border, modal_scrim, modal_shadows, pal, row_hover_bg, row_press_bg,
+    with_alpha,
+};
 use crate::widgets::{
     action_button, card, danger_button, divider, inset_card, pill, small_button,
     uniform_list_with_scrollbar,
@@ -59,10 +62,12 @@ impl WinAtelierApp {
         } else {
             WizardStep::Confirm
         };
+        self.m2.wizard_gen = self.m2.wizard_gen.wrapping_add(1);
         self.m2.wizard = Some(WizardState {
             targets,
             step,
             quiet: false,
+            advanced_scan: true,
             leftovers: Vec::new(),
             log_lines: Vec::new(),
             summary: String::new(),
@@ -145,6 +150,7 @@ impl WinAtelierApp {
             return;
         };
         let targets = wiz.targets.clone();
+        let advanced_scan = wiz.advanced_scan;
         let uninst_failed = wiz.log_lines.iter().any(|l| l.starts_with("⚠"));
         let data_dir = self.ctx.data_dir().to_path_buf();
         cx.spawn(async move |this, cx| {
@@ -158,7 +164,10 @@ impl WinAtelierApp {
                             schema: 1,
                             apps: Vec::new(),
                         });
-                    let opts = ScanOptions::default();
+                    let opts = ScanOptions {
+                        advanced: advanced_scan,
+                        ..Default::default()
+                    };
                     for app in &targets {
                         let mut items = scan_leftovers(app, &rules, &opts, &|| false);
                         if uninst_failed {
@@ -441,6 +450,8 @@ impl WinAtelierApp {
                 .text_size(px(12.5))
                 .font_semibold()
                 .text_color(if active { p.accent } else { p.muted })
+                .hover(move |s| s.text_color(p.fg))
+                .active(move |s| s.text_color(p.accent))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if this.m2.sort_col == col {
                         this.m2.sort_desc = !this.m2.sort_desc;
@@ -530,7 +541,8 @@ impl WinAtelierApp {
                 count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
+                    let hover_bg = row_hover_bg(p);
+                    let press_bg = row_press_bg(p);
                     let mut out = Vec::with_capacity(range.len());
                     for i in range {
                         let a = &apps_arc[i];
@@ -585,6 +597,7 @@ impl WinAtelierApp {
                                 .border_color(p.separator)
                                 .cursor_pointer()
                                 .when(!is_sel, |el| el.hover(move |s| s.bg(hover_bg)))
+                                .active(move |s| s.bg(press_bg))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.m2.selected_key = Some(rk.clone());
                                     cx.notify();
@@ -752,12 +765,13 @@ impl WinAtelierApp {
                                 .truncate()
                                 .when(has_val, |el| {
                                     if let Some(cb) = on_click {
-                                        el.cursor_pointer().on_click(cx.listener(
-                                            move |this, _, _, cx| {
+                                        el.cursor_pointer()
+                                            .hover(move |s| s.text_color(p.accent_hover))
+                                            .active(|s| s.opacity(0.75))
+                                            .on_click(cx.listener(move |this, _, _, cx| {
                                                 cb(this);
                                                 cx.notify();
-                                            },
-                                        ))
+                                            }))
                                     } else {
                                         el
                                     }
@@ -954,6 +968,20 @@ impl WinAtelierApp {
                         })),
                 )
                 .child(
+                    Checkbox::new("wiz-advanced-scan")
+                        .label(tr(
+                            "卸载后执行高级深度残留扫描（匹配关联目录与注册表）",
+                            "Run advanced leftover scan after uninstaller completes",
+                        ))
+                        .checked(wiz.advanced_scan)
+                        .on_change(cx.listener(|this, v, _, cx| {
+                            if let Some(ref mut w) = this.m2.wizard {
+                                w.advanced_scan = *v;
+                            }
+                            cx.notify();
+                        })),
+                )
+                .child(
                     div()
                         .w_full()
                         .flex()
@@ -1028,6 +1056,8 @@ impl WinAtelierApp {
             WizardStep::ReviewLeftovers => {
                 let checked = wiz.leftovers.iter().filter(|i| i.checked).count();
                 let mut list = div().w_full().flex().flex_col().gap(px(4.));
+                let lo_hover = row_hover_bg(p);
+                let lo_press = row_press_bg(p);
                 for (i, item) in wiz.leftovers.iter().enumerate() {
                     let is_c = item.checked;
                     list = list.child(
@@ -1041,6 +1071,8 @@ impl WinAtelierApp {
                             .items_center()
                             .gap(px(8.))
                             .cursor_pointer()
+                            .hover(move |s| s.bg(lo_hover))
+                            .active(move |s| s.bg(lo_press))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 if let Some(ref mut w) = this.m2.wizard
                                     && let Some(it) = w.leftovers.get_mut(i)
@@ -1116,8 +1148,7 @@ impl WinAtelierApp {
                         .w_full()
                         .h(px(230.))
                         .overflow_y_scrollbar()
-                        .pr(px(14.))
-                        .child(list),
+                        .child(list.pr(px(14.))),
                 )
                 .child(
                     div()
@@ -1198,11 +1229,17 @@ impl WinAtelierApp {
                 .into_any_element(),
         };
 
-        let dialog = card()
+        let wgen = self.m2.wizard_gen;
+        let dialog = div()
             .id("wiz-dialog")
+            .relative()
             .w(px(640.))
             .p(px(20.))
-            .shadow_lg()
+            .rounded(px(18.))
+            .bg(floating_surface(p))
+            .border_1()
+            .border_color(hairline_border(p))
+            .shadow(modal_shadows(p))
             .flex()
             .flex_col()
             .gap(px(12.))
@@ -1237,13 +1274,23 @@ impl WinAtelierApp {
                     )),
             )
             .child(divider())
-            .child(body);
+            .child(body)
+            .with_spring(
+                ElementId::Name(format!("wiz-dlg-{wgen}").into()),
+                SpringAnimation::new(spring_sheet())
+                    .to(1.0_f32)
+                    .from(0.0_f32)
+                    .with_epsilon(0.002),
+                |el, v| el.opacity(v.clamp(0.0, 1.0)).top(px((1.0 - v) * 12.0)),
+            );
 
         div()
             .id("wiz-backdrop")
             .absolute()
             .inset_0()
-            .bg(with_alpha(hex(0x000000), 0.42))
+            .occlude()
+            .on_scroll(|_, _, cx| cx.stop_propagation())
+            .bg(modal_scrim(p))
             .flex()
             .items_center()
             .justify_center()

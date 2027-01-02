@@ -19,7 +19,7 @@ use crate::icons::{Glyph, icon};
 use crate::process_model::{
     DisplayItem, SortCol, build_display_items, cached_exe_icon, format_disk_rate, format_mem_mb,
 };
-use crate::theme::{pal, with_alpha};
+use crate::theme::{hairline_border, pal, row_hover_bg, row_press_bg, subtle_press_bg, with_alpha};
 use crate::widgets::{
     CTRL_H, card, divider, inset_card, pill, small_button, stat_card, toolbar_button,
     uniform_list_with_scrollbar,
@@ -29,7 +29,11 @@ use crate::{DETAIL_W, GAP, SIDEBAR_W, WinAtelierApp};
 impl WinAtelierApp {
     pub fn render_processes_page(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let mut col = div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .flex()
             .flex_col()
             .gap(px(GAP))
@@ -43,22 +47,17 @@ impl WinAtelierApp {
 
     fn render_proc_toolbar(&self, cx: &mut Context<Self>) -> Div {
         let p = pal();
-        let undo_count = self.ctx.processes().active_undo_count();
-        let total_history = self.ctx.processes().undo_records().len();
-        let undo_label = if undo_count > 0 {
-            format!("{} ({undo_count})", tr("撤销", "Undo"))
-        } else {
-            tr("撤销", "Undo").to_string()
-        };
 
         let search_box = div()
             .flex_1()
+            .min_w_0()
             .h(px(CTRL_H))
             .px(px(12.))
-            .rounded(px(12.))
+            .rounded(px(9.))
             .bg(p.surface)
             .border_1()
-            .border_color(p.border)
+            .border_color(hairline_border(p))
+            .shadow_xs()
             .flex()
             .flex_row()
             .items_center()
@@ -71,6 +70,7 @@ impl WinAtelierApp {
                     .child(Input::new(&self.proc_query_input).appearance(false)),
             )
             .when(!self.query.is_empty(), |el| {
+                let clear_press = subtle_press_bg(p);
                 el.child(
                     div()
                         .id("proc-clear-q")
@@ -82,6 +82,7 @@ impl WinAtelierApp {
                         .justify_center()
                         .cursor_pointer()
                         .hover(move |s| s.bg(p.surface_2))
+                        .active(move |s| s.bg(clear_press))
                         .on_click(cx.listener(|this, _, window, cx| {
                             this.query.clear();
                             this.proc_query_input
@@ -91,22 +92,6 @@ impl WinAtelierApp {
                         .child(icon(Glyph::Close, 11.0, p.muted)),
                 )
             });
-
-        let undo_btn = toolbar_button(
-            "tb-undo",
-            Glyph::Undo,
-            undo_label,
-            104.0,
-            (total_history > 0 || undo_count > 0).then(|| {
-                let entity = cx.entity();
-                move |_w: &mut Window, cx: &mut App| {
-                    entity.update(cx, |this, cx| {
-                        this.undo_modal_open = true;
-                        cx.notify();
-                    });
-                }
-            }),
-        );
 
         let group_btn = toolbar_button(
             "tb-group",
@@ -158,7 +143,6 @@ impl WinAtelierApp {
             .items_center()
             .gap(px(8.))
             .child(search_box)
-            .child(undo_btn)
             .child(group_btn)
             .child(multi_btn)
     }
@@ -391,6 +375,7 @@ impl WinAtelierApp {
                     .font_semibold()
                     .text_color(if active { p.accent } else { p.muted })
                     .hover(move |s| s.text_color(p.fg))
+                    .active(move |s| s.text_color(p.accent))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if this.sort_col == col {
                             this.sort_asc = !this.sort_asc;
@@ -490,7 +475,8 @@ impl WinAtelierApp {
                 item_count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
+                    let hover_bg = row_hover_bg(p);
+                    let press_bg = row_press_bg(p);
                     let mut out = Vec::with_capacity(range.len());
                     for i in range {
                         let item = &items_arc[i];
@@ -551,6 +537,7 @@ impl WinAtelierApp {
                                     .border_color(p.separator)
                                     .cursor_pointer()
                                     .hover(move |s| s.bg(hover_bg))
+                                    .active(move |s| s.bg(press_bg))
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         if this.expanded_groups.contains(&gkey_click) {
                                             this.expanded_groups.remove(&gkey_click);
@@ -694,6 +681,7 @@ impl WinAtelierApp {
                                     .when(!is_sel && !is_multi, |el| {
                                         el.hover(move |s| s.bg(hover_bg))
                                     })
+                                    .active(move |s| s.bg(press_bg))
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         if this.multi_mode && !this.multi_selected.remove(&key) {
                                             this.multi_selected.insert(key);

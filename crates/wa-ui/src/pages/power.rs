@@ -14,7 +14,9 @@
 //!     launcher, hidden-attribute toggles, transactional apply, and rollback
 //! - No Refresh / XML Import-Export / Save Script buttons per user requirement
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui_kit::component::StyledExt as _;
@@ -30,8 +32,11 @@ use wa_app::power::{
 };
 
 use crate::i18n::tr;
-use crate::icons::{Glyph, icon, sliding_segmented_toned};
-use crate::theme::{pal, with_alpha};
+use crate::icons::{Glyph, icon, sliding_segmented_toned, spring_popover, spring_sheet};
+use crate::theme::{
+    floating_surface, hairline_border, modal_scrim, modal_shadows, pal, popover_shadows,
+    row_hover_bg, row_press_bg, subtle_hover_bg, subtle_press_bg, with_alpha,
+};
 use crate::widgets::{
     action_button, card, divider, inset_card, pill, small_button, uniform_list_with_scrollbar,
 };
@@ -49,6 +54,17 @@ enum PowerListRow {
         flat_idx: usize,
         setting: Setting,
     },
+}
+
+type PickerBoundsMap = Rc<RefCell<HashMap<(String, Channel), Bounds<Pixels>>>>;
+
+#[derive(Clone, Debug)]
+pub struct PowerDropdownState {
+    pub scheme: PowerGuid,
+    pub scheme_str: String,
+    pub channel: Channel,
+    pub x: f32,
+    pub y: f32,
 }
 
 pub struct PowerUiState {
@@ -72,8 +88,13 @@ pub struct PowerUiState {
     pub export_name: String,
     pub pending_import: Option<(PortableConfigPreview, String)>,
     pub confirm_unhide_all: bool,
-    /// Currently open enum dropdown `(scheme_guid, channel)`.
-    pub open_picker: Option<(String, Channel)>,
+    /// Currently open floating enum dropdown.
+    pub open_picker: Option<PowerDropdownState>,
+    pub picker_gen: u64,
+    pub modal_gen: u64,
+    /// Exact window-space bounds of each AC/DC selector trigger button so the
+    /// dropdown always opens at a fixed position directly beneath the box.
+    pub picker_bounds: PickerBoundsMap,
     /// Per-(scheme_guid, channel) numeric text inputs for ranged settings.
     pub range_inputs: HashMap<(String, Channel), Entity<InputState>>,
     pub range_subs: Vec<Subscription>,
@@ -105,6 +126,9 @@ impl PowerUiState {
             pending_import: None,
             confirm_unhide_all: false,
             open_picker: None,
+            picker_gen: 0,
+            modal_gen: 0,
+            picker_bounds: Rc::new(RefCell::new(HashMap::new())),
             range_inputs: HashMap::new(),
             range_subs: Vec::new(),
             range_inputs_dirty: true,
@@ -396,7 +420,6 @@ impl WinAtelierApp {
         let pw = &self.power;
         let pending_n = pw.pending_total();
         let has_invalid = !pw.invalid.is_empty();
-        let rollback_avail = pw.snap.as_ref().is_some_and(|s| s.rollback_available);
         let is_mobile = true;
 
         let header = div()
@@ -476,6 +499,7 @@ impl WinAtelierApp {
                                     this.power.export_name = default_name.clone();
                                     this.pwr_export_name_input
                                         .update(cx, |st, cx| st.set_value(default_name, w, cx));
+                                    this.power.modal_gen = this.power.modal_gen.wrapping_add(1);
                                     this.power.show_export_modal = true;
                                     this.power.open_picker = None;
                                     cx.notify();
@@ -536,6 +560,8 @@ impl WinAtelierApp {
                                             app.power.busy = false;
                                             match res {
                                                 Ok(Some((preview, text))) => {
+                                                    app.power.modal_gen =
+                                                        app.power.modal_gen.wrapping_add(1);
                                                     app.power.pending_import =
                                                         Some((preview, text));
                                                 }
@@ -600,45 +626,6 @@ impl WinAtelierApp {
                                             .detach();
                                         }
                                     }
-                                });
-                            }
-                        }),
-                    ))
-                    .child(action_button(
-                        "pwr-rollback",
-                        tr("撤销上次应用", "Rollback"),
-                        Some(Glyph::Undo),
-                        false,
-                        (rollback_avail && !pw.busy).then(|| {
-                            let e = cx.entity();
-                            move |_w: &mut Window, cx: &mut App| {
-                                e.update(cx, |this, cx| {
-                                    this.power.busy = true;
-                                    let data_dir = this.ctx.data_dir().to_path_buf();
-                                    cx.notify();
-                                    cx.spawn(async move |this, cx| {
-                                        let res = cx
-                                            .background_executor()
-                                            .spawn(async move {
-                                                PowerService::new(&data_dir).rollback_last()
-                                            })
-                                            .await;
-                                        let _ = this.update(cx, |app, cx| {
-                                            app.power.busy = false;
-                                            match res {
-                                                Ok(m) => {
-                                                    app.power.pending.clear();
-                                                    app.power.hidden_pending.clear();
-                                                    app.power.invalid.clear();
-                                                    app.set_notice(true, m);
-                                                    app.load_power_snapshot(cx);
-                                                }
-                                                Err(err) => app.set_notice(false, err),
-                                            }
-                                            cx.notify();
-                                        });
-                                    })
-                                    .detach();
                                 });
                             }
                         }),
@@ -729,7 +716,9 @@ impl WinAtelierApp {
                 count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
+                    let hover_bg = row_hover_bg(p);
+                    let press_bg = row_press_bg(p);
+                    let sg_press = subtle_press_bg(p);
                     let mut out = Vec::with_capacity(range.len());
                     for row_i in range {
                         let el: AnyElement = match &rows_arc[row_i] {
@@ -756,6 +745,7 @@ impl WinAtelierApp {
                                     .border_color(p.separator)
                                     .cursor_pointer()
                                     .hover(move |s| s.bg(p.surface_3))
+                                    .active(move |s| s.bg(sg_press))
                                     .on_click(cx.listener(move |this, _, _, cx| {
                                         if !this.power.collapsed_groups.remove(&g_click) {
                                             this.power.collapsed_groups.insert(g_click.clone());
@@ -808,6 +798,7 @@ impl WinAtelierApp {
                                     .border_color(p.separator)
                                     .cursor_pointer()
                                     .when(!is_sel, |el| el.hover(move |st| st.bg(hover_bg)))
+                                    .active(move |st| st.bg(press_bg))
                                     .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
                                         this.select_power_setting(idx);
                                         if ev.click_count() >= 2
@@ -988,7 +979,7 @@ impl WinAtelierApp {
                     .items_center()
                     .child(
                         div()
-                            .w(px(146.))
+                            .w(px(138.))
                             .flex_shrink_0()
                             .text_size(px(12.))
                             .font_semibold()
@@ -1022,7 +1013,7 @@ impl WinAtelierApp {
                     })
                     .child(
                         div()
-                            .w(px(98.))
+                            .w(px(138.))
                             .flex_shrink_0()
                             .text_right()
                             .text_size(px(12.))
@@ -1063,11 +1054,18 @@ impl WinAtelierApp {
                             .map(|pv| pv.display_label())
                             .or_else(|| cur.map(|v| format!("#{v}")))
                             .unwrap_or_else(|| "—".into());
-                        let pk_key = (g_str.clone(), ch);
-                        let is_open = pw.open_picker.as_ref() == Some(&pk_key);
-                        let pk_toggle = pk_key.clone();
+                        let is_open = pw
+                            .open_picker
+                            .as_ref()
+                            .is_some_and(|op| op.scheme_str == g_str && op.channel == ch);
+                        let g_open = g_str.clone();
+                        let g_bounds = g_str.clone();
+                        let bmap = pw.picker_bounds.clone();
+                        let trig_hover = subtle_hover_bg(p);
+                        let trig_press = subtle_press_bg(p);
                         div()
                             .id(ElementId::Name(format!("pk-{si}-{ch:?}").into()))
+                            .relative()
                             .flex_1()
                             .min_w_0()
                             .h(px(30.))
@@ -1081,20 +1079,47 @@ impl WinAtelierApp {
                                 p.border
                             })
                             .cursor_pointer()
+                            .hover(move |s| s.bg(trig_hover))
+                            .active(move |s| s.bg(trig_press).top(px(0.5)))
                             .overflow_hidden()
                             .flex()
                             .flex_row()
                             .items_center()
                             .justify_between()
                             .gap(px(4.))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                if this.power.open_picker.as_ref() == Some(&pk_toggle) {
-                                    this.power.open_picker = None;
-                                } else {
-                                    this.power.open_picker = Some(pk_toggle.clone());
-                                }
-                                cx.notify();
-                            }))
+                            .on_mouse_down(
+                                MouseButton::Left,
+                                cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
+                                    cx.stop_propagation();
+                                    let same = this.power.open_picker.as_ref().is_some_and(|op| {
+                                        op.scheme_str == g_open && op.channel == ch
+                                    });
+                                    if same {
+                                        this.power.open_picker = None;
+                                    } else {
+                                        this.power.picker_gen =
+                                            this.power.picker_gen.wrapping_add(1);
+                                        this.power.open_picker = Some(PowerDropdownState {
+                                            scheme: guid,
+                                            scheme_str: g_open.clone(),
+                                            channel: ch,
+                                            x: f32::from(ev.position.x),
+                                            y: f32::from(ev.position.y),
+                                        });
+                                    }
+                                    cx.notify();
+                                }),
+                            )
+                            .child(
+                                canvas(
+                                    move |bounds, _, _| {
+                                        bmap.borrow_mut().insert((g_bounds.clone(), ch), bounds);
+                                    },
+                                    |_, _, _, _| {},
+                                )
+                                .absolute()
+                                .inset_0(),
+                            )
                             .child(
                                 div()
                                     .flex_1()
@@ -1187,7 +1212,7 @@ impl WinAtelierApp {
                     .items_center()
                     .child(
                         div()
-                            .w(px(146.))
+                            .w(px(138.))
                             .flex_shrink_0()
                             .flex()
                             .flex_row()
@@ -1222,18 +1247,18 @@ impl WinAtelierApp {
                     .when(show_dc, |el| el.child(render_cell(Channel::Dc)))
                     .child(
                         div()
-                            .w(px(98.))
+                            .w(px(138.))
                             .flex_shrink_0()
                             .flex()
                             .flex_row()
+                            .items_center()
                             .justify_end()
-                            .flex_wrap()
                             .gap(px(4.))
                             .when(pw.tab == SchemeTab::Schemes && !is_active, |el| {
                                 el.child(small_button(
                                     ElementId::Name(format!("pwr-act-{si}").into()),
                                     tr("启用", "Use"),
-                                    48.0,
+                                    46.0,
                                     Some({
                                         let e = cx.entity();
                                         move |_w: &mut Window, cx: &mut App| {
@@ -1260,7 +1285,7 @@ impl WinAtelierApp {
                                     } else {
                                         tr("锁定", "Lock")
                                     },
-                                    48.0,
+                                    46.0,
                                     Some({
                                         let e = cx.entity();
                                         move |_w: &mut Window, cx: &mut App| {
@@ -1292,7 +1317,7 @@ impl WinAtelierApp {
                                     el.child(small_button(
                                         ElementId::Name(format!("pwr-del-{si}").into()),
                                         tr("删", "Del"),
-                                        34.0,
+                                        32.0,
                                         Some({
                                             let e = cx.entity();
                                             move |_w: &mut Window, cx: &mut App| {
@@ -1321,118 +1346,6 @@ impl WinAtelierApp {
                             ),
                     ),
             );
-
-            // Full-width single-line enum dropdown panel right below this scheme row
-            // so long option names never wrap or get squeezed into narrow AC/DC cells.
-            if let Some((ref open_g, open_ch)) = pw.open_picker
-                && open_g == &g_str
-                && let Some(ref s) = sel_setting
-                && let SettingKind::Enum { ref values } = s.kind
-                && !values.is_empty()
-            {
-                let cur_val = self.effective_power_val(&guid, s, open_ch);
-                let ch_label = if open_ch == Channel::Ac {
-                    "AC (接通电源)"
-                } else {
-                    "DC (使用电池)"
-                };
-                let mut menu = div()
-                    .w_full()
-                    .min_w_0()
-                    .px(px(10.))
-                    .py(px(8.))
-                    .bg(p.surface_2)
-                    .border_b_1()
-                    .border_color(p.accent)
-                    .flex()
-                    .flex_col()
-                    .gap(px(4.))
-                    .child(
-                        div()
-                            .w_full()
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .justify_between()
-                            .gap(px(8.))
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .text_size(px(11.5))
-                                    .font_semibold()
-                                    .text_color(p.accent)
-                                    .whitespace_nowrap()
-                                    .truncate()
-                                    .child(format!("{name} · {ch_label}")),
-                            )
-                            .child(
-                                div()
-                                    .id(ElementId::Name(format!("pk-close-{si}").into()))
-                                    .px(px(6.))
-                                    .py(px(2.))
-                                    .rounded(px(5.))
-                                    .cursor_pointer()
-                                    .text_size(px(11.))
-                                    .text_color(p.muted)
-                                    .hover(|st| st.bg(p.surface_3))
-                                    .on_click(cx.listener(|this, _, _, cx| {
-                                        this.power.open_picker = None;
-                                        cx.notify();
-                                    }))
-                                    .child(tr("收起", "Close")),
-                            ),
-                    );
-                for (vi, pv) in values.iter().enumerate() {
-                    let sel = cur_val == Some(pv.index);
-                    let val_idx = pv.index;
-                    let s_clone = s.clone();
-                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
-                    menu = menu.child(
-                        div()
-                            .id(ElementId::Name(format!("pko-{si}-{open_ch:?}-{vi}").into()))
-                            .w_full()
-                            .min_w_0()
-                            .h(px(30.))
-                            .px(px(10.))
-                            .rounded(px(6.))
-                            .bg(if sel { p.accent_tint } else { p.surface })
-                            .border_1()
-                            .border_color(if sel { p.accent } else { p.separator })
-                            .hover(move |st| st.bg(hover_bg))
-                            .cursor_pointer()
-                            .flex()
-                            .flex_row()
-                            .items_center()
-                            .justify_between()
-                            .gap(px(8.))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.stage_power_value(guid, &s_clone, open_ch, val_idx);
-                                this.power.open_picker = None;
-                                cx.notify();
-                            }))
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .text_size(px(12.))
-                                    .when(sel, |el| el.font_semibold())
-                                    .text_color(if sel { p.accent } else { p.fg })
-                                    .whitespace_nowrap()
-                                    .truncate()
-                                    .child(pv.display_label()),
-                            )
-                            .when(sel, |el| {
-                                el.child(div().flex_shrink_0().child(icon(
-                                    Glyph::Check,
-                                    12.0,
-                                    p.accent,
-                                )))
-                            }),
-                    );
-                }
-                table_box = table_box.child(menu);
-            }
         }
 
         // Range hint banner when selected setting is ranged
@@ -1670,13 +1583,14 @@ impl WinAtelierApp {
             })
             .unwrap_or_else(|| "当前电源计划".to_string());
 
+        let mgen = self.power.modal_gen;
         div()
             .id("pwr-export-backdrop")
             .occlude()
             .on_scroll(|_, _, cx| cx.stop_propagation())
             .absolute()
             .inset_0()
-            .bg(with_alpha(p.bg, if p.dark { 0.65 } else { 0.55 }))
+            .bg(modal_scrim(p))
             .flex()
             .items_center()
             .justify_center()
@@ -1687,16 +1601,26 @@ impl WinAtelierApp {
             .child(
                 div()
                     .id("pwr-export-dialog")
+                    .relative()
                     .w(px(460.))
                     .p(px(20.))
-                    .rounded(px(16.))
-                    .bg(p.surface)
+                    .rounded(px(18.))
+                    .bg(floating_surface(p))
                     .border_1()
-                    .border_color(p.border)
+                    .border_color(hairline_border(p))
+                    .shadow(modal_shadows(p))
                     .flex()
                     .flex_col()
                     .gap(px(12.))
                     .on_click(|_, _, cx| cx.stop_propagation())
+                    .with_spring(
+                        ElementId::Name(format!("pwr-exp-dlg-{mgen}").into()),
+                        SpringAnimation::new(spring_sheet())
+                            .to(1.0_f32)
+                            .from(0.0_f32)
+                            .with_epsilon(0.002),
+                        |el, v| el.opacity(v.clamp(0.0, 1.0)).top(px((1.0 - v) * 12.0)),
+                    )
                     .child(
                         div()
                             .text_size(px(16.))
@@ -1861,13 +1785,14 @@ impl WinAtelierApp {
         let count = preview.setting_count;
         let is_xml = preview.is_xml;
 
+        let mgen = self.power.modal_gen;
         div()
             .id("pwr-import-backdrop")
             .occlude()
             .on_scroll(|_, _, cx| cx.stop_propagation())
             .absolute()
             .inset_0()
-            .bg(with_alpha(p.bg, if p.dark { 0.65 } else { 0.55 }))
+            .bg(modal_scrim(p))
             .flex()
             .items_center()
             .justify_center()
@@ -1878,16 +1803,26 @@ impl WinAtelierApp {
             .child(
                 div()
                     .id("pwr-import-dialog")
+                    .relative()
                     .w(px(480.))
                     .p(px(20.))
-                    .rounded(px(16.))
-                    .bg(p.surface)
+                    .rounded(px(18.))
+                    .bg(floating_surface(p))
                     .border_1()
-                    .border_color(p.border)
+                    .border_color(hairline_border(p))
+                    .shadow(modal_shadows(p))
                     .flex()
                     .flex_col()
                     .gap(px(12.))
                     .on_click(|_, _, cx| cx.stop_propagation())
+                    .with_spring(
+                        ElementId::Name(format!("pwr-imp-dlg-{mgen}").into()),
+                        SpringAnimation::new(spring_sheet())
+                            .to(1.0_f32)
+                            .from(0.0_f32)
+                            .with_epsilon(0.002),
+                        |el, v| el.opacity(v.clamp(0.0, 1.0)).top(px((1.0 - v) * 12.0)),
+                    )
                     .child(
                         div()
                             .text_size(px(16.))
@@ -2075,6 +2010,228 @@ impl WinAtelierApp {
                             )),
                     ),
             )
+            .into_any_element()
+    }
+
+    /// Floating single-line dropdown overlay for Power Plan enum selectors so long
+    /// options never wrap across lines and never shift/clip inside the scheme table.
+    pub fn render_power_dropdown_overlay(&self, cx: &mut Context<Self>) -> AnyElement {
+        let p = pal();
+        let Some(ref open) = self.power.open_picker else {
+            return div().into_any_element();
+        };
+        let Some(ref snap) = self.power.snap else {
+            return div().into_any_element();
+        };
+        let Some(setting) = self
+            .power
+            .selected
+            .and_then(|i| snap.flat_settings().get(i).copied().cloned())
+        else {
+            return div().into_any_element();
+        };
+        let SettingKind::Enum { ref values } = setting.kind else {
+            return div().into_any_element();
+        };
+        if values.is_empty() {
+            return div().into_any_element();
+        }
+
+        let guid = open.scheme;
+        let open_ch = open.channel;
+        let cur_val = self.effective_power_val(&guid, &setting, open_ch);
+
+        // Estimate crisp single-line popup width from the longest option label (CJK ~13px, ASCII ~7.5px)
+        let max_est_w: f32 = values
+            .iter()
+            .map(|pv| {
+                let lbl = pv.display_label();
+                lbl.chars()
+                    .map(|c| if c.is_ascii() { 7.6_f32 } else { 13.2_f32 })
+                    .sum::<f32>()
+                    + 52.0
+            })
+            .fold(200.0_f32, f32::max);
+        let anchor = self
+            .power
+            .picker_bounds
+            .borrow()
+            .get(&(open.scheme_str.clone(), open_ch))
+            .copied();
+        let btn_w = anchor.map(|b| f32::from(b.size.width)).unwrap_or(160.0);
+        let menu_w = max_est_w
+            .max(btn_w)
+            .clamp(200.0, (self.win_w - 28.0).min(480.0));
+        let item_h = 30.0_f32;
+        let content_h = values.len() as f32 * (item_h + 2.0) + 10.0;
+        let need_scroll = content_h > 310.0;
+        let est_h = content_h.min(310.0);
+
+        let (left, top, opened_above) = if let Some(b) = anchor {
+            let bx = f32::from(b.origin.x);
+            let by = f32::from(b.origin.y);
+            let bw = f32::from(b.size.width);
+            let bh = f32::from(b.size.height);
+            let l = if bx + menu_w <= self.win_w - 14.0 {
+                bx
+            } else {
+                (bx + bw - menu_w).clamp(12.0, (self.win_w - menu_w - 14.0).max(12.0))
+            };
+            let above = by + bh + 4.0 + est_h > self.win_h - 14.0;
+            let t = if !above {
+                by + bh + 4.0
+            } else {
+                (by - est_h - 4.0).max(46.0)
+            };
+            (l, t, above)
+        } else {
+            let l = (open.x - 36.0).clamp(12.0, (self.win_w - menu_w - 14.0).max(12.0));
+            let above = open.y + 18.0 + est_h > self.win_h - 14.0;
+            let t = if !above {
+                open.y + 14.0
+            } else {
+                (open.y - est_h - 12.0).max(46.0)
+            };
+            (l, t, above)
+        };
+
+        let mut col = div().w_full().min_w_0().flex().flex_col().gap(px(2.));
+        for (vi, pv) in values.iter().enumerate() {
+            let sel = cur_val == Some(pv.index);
+            let val_idx = pv.index;
+            let s_clone = setting.clone();
+            let hover_bg = row_hover_bg(p);
+            let press_bg = row_press_bg(p);
+            col = col.child(
+                div()
+                    .id(ElementId::Name(format!("pko-flt-{vi}").into()))
+                    .w_full()
+                    .min_w_0()
+                    .h(px(item_h))
+                    .px(px(10.))
+                    .rounded(px(6.))
+                    .bg(if sel {
+                        p.accent_tint
+                    } else {
+                        with_alpha(p.surface, 0.0)
+                    })
+                    .hover(move |st| st.bg(hover_bg))
+                    .active(move |st| st.bg(press_bg))
+                    .cursor_pointer()
+                    .flex()
+                    .flex_row()
+                    .items_center()
+                    .justify_between()
+                    .gap(px(8.))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |this, _, _, cx| {
+                            cx.stop_propagation();
+                            this.stage_power_value(guid, &s_clone, open_ch, val_idx);
+                            this.power.open_picker = None;
+                            cx.notify();
+                        }),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_size(px(12.5))
+                            .when(sel, |el| el.font_semibold())
+                            .text_color(if sel { p.accent } else { p.fg })
+                            .whitespace_nowrap()
+                            .truncate()
+                            .child(pv.display_label()),
+                    )
+                    .when(sel, |el| {
+                        el.child(
+                            div()
+                                .flex_shrink_0()
+                                .child(icon(Glyph::Check, 12.0, p.accent)),
+                        )
+                    }),
+            );
+        }
+
+        let pgen = self.power.picker_gen;
+        let slide_dir = if opened_above { 6.0_f32 } else { -6.0_f32 };
+        let popup = if need_scroll {
+            div()
+                .id("pwr-dropdown-popup")
+                .absolute()
+                .left(px(left))
+                .w(px(menu_w))
+                .h(px(310.))
+                .p(px(5.))
+                .rounded(px(10.))
+                .bg(floating_surface(p))
+                .border_1()
+                .border_color(hairline_border(p))
+                .shadow(popover_shadows(p))
+                .flex()
+                .flex_col()
+                .overflow_hidden()
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .child(
+                    div()
+                        .flex_1()
+                        .min_h_0()
+                        .w_full()
+                        .overflow_y_scrollbar()
+                        .child(col.pr(px(10.))),
+                )
+                .with_spring(
+                    ElementId::Name(format!("pwr-drop-{pgen}").into()),
+                    SpringAnimation::new(spring_popover())
+                        .to(1.0_f32)
+                        .from(0.0_f32)
+                        .with_epsilon(0.002),
+                    move |el, v| {
+                        el.top(px(top + (1.0 - v) * slide_dir))
+                            .opacity((0.2 + 0.8 * v).clamp(0.0, 1.0))
+                    },
+                )
+        } else {
+            div()
+                .id("pwr-dropdown-popup")
+                .absolute()
+                .left(px(left))
+                .w(px(menu_w))
+                .p(px(5.))
+                .rounded(px(10.))
+                .bg(floating_surface(p))
+                .border_1()
+                .border_color(hairline_border(p))
+                .shadow(popover_shadows(p))
+                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .child(col)
+                .with_spring(
+                    ElementId::Name(format!("pwr-drop-{pgen}").into()),
+                    SpringAnimation::new(spring_popover())
+                        .to(1.0_f32)
+                        .from(0.0_f32)
+                        .with_epsilon(0.002),
+                    move |el, v| {
+                        el.top(px(top + (1.0 - v) * slide_dir))
+                            .opacity((0.2 + 0.8 * v).clamp(0.0, 1.0))
+                    },
+                )
+        };
+
+        div()
+            .id("pwr-dropdown-backdrop")
+            .absolute()
+            .inset_0()
+            .occlude()
+            .on_scroll(|_, _, cx| cx.stop_propagation())
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, _, cx| {
+                    this.power.open_picker = None;
+                    cx.notify();
+                }),
+            )
+            .child(popup)
             .into_any_element()
     }
 }

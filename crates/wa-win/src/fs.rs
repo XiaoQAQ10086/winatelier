@@ -12,10 +12,13 @@ use std::path::{Path, PathBuf};
 use std::ptr;
 use std::time::UNIX_EPOCH;
 
+use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
-    FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_READONLY, FILE_ATTRIBUTE_REPARSE_POINT,
-    FILE_ATTRIBUTE_SYSTEM, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDriveStringsW,
-    GetVolumeInformationW, MOVEFILE_DELAY_UNTIL_REBOOT, MOVEFILE_REPLACE_EXISTING, MoveFileExW,
+    CreateFileW, DELETE, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_READONLY,
+    FILE_ATTRIBUTE_REPARSE_POINT, FILE_ATTRIBUTE_SYSTEM, FILE_FLAG_BACKUP_SEMANTICS,
+    FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, GetDiskFreeSpaceExW, GetDriveTypeW,
+    GetLogicalDriveStringsW, GetVolumeInformationW, MOVEFILE_DELAY_UNTIL_REBOOT,
+    MOVEFILE_REPLACE_EXISTING, MoveFileExW, OPEN_EXISTING,
 };
 use windows_sys::Win32::System::Environment::ExpandEnvironmentStringsW;
 use windows_sys::Win32::System::WindowsProgramming::{
@@ -40,6 +43,38 @@ fn wide_os(p: &Path) -> Vec<u16> {
         .encode_wide()
         .chain(std::iter::once(0))
         .collect()
+}
+
+/// Non-destructive Win32 ACL pre-check: returns `true` only when opening the
+/// file with `DELETE` access fails with `ERROR_ACCESS_DENIED (5)` (e.g.
+/// `TrustedInstaller`-owned system files such as `C:\Windows\rescache\_merged\*.pri`).
+/// Files temporarily in use by another process (`ERROR_SHARING_VIOLATION = 32`)
+/// return `false` so they can still be cleaned or scheduled for deletion on reboot.
+pub fn is_file_acl_locked(path: &Path) -> bool {
+    const ERROR_ACCESS_DENIED: u32 = 5;
+    let w = wide_os(path);
+    // SAFETY: valid null-terminated UTF-16 path; read-only permission probe that
+    // never modifies or deletes the file.
+    let h = unsafe {
+        CreateFileW(
+            w.as_ptr(),
+            DELETE,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            ptr::null(),
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS,
+            ptr::null_mut(),
+        )
+    };
+    if h != INVALID_HANDLE_VALUE && !h.is_null() {
+        // SAFETY: handle was just returned by CreateFileW.
+        unsafe {
+            CloseHandle(h);
+        }
+        return false;
+    }
+    // SAFETY: reads thread-local Win32 last error set by CreateFileW.
+    unsafe { GetLastError() == ERROR_ACCESS_DENIED }
 }
 
 fn io_err(e: io::Error) -> WinError {

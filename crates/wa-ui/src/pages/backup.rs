@@ -22,7 +22,7 @@ use wa_core::m2::BackupManifest;
 use crate::i18n::tr;
 use crate::icons::{Glyph, icon, sliding_segmented_toned, sliding_tabs};
 use crate::m2::format_bytes;
-use crate::theme::{pal, with_alpha};
+use crate::theme::{pal, subtle_hover_bg, subtle_press_bg, with_alpha};
 use crate::widgets::{action_button, card, divider, inset_card, pill, trash_icon_button};
 use crate::{GAP, WinAtelierApp};
 
@@ -283,26 +283,6 @@ impl WinAtelierApp {
             }),
         );
 
-        let refresh_btn = action_button(
-            "bk-refresh",
-            if bk.loading {
-                tr("读取中…", "Loading…")
-            } else {
-                tr("刷新记录", "Refresh")
-            },
-            Some(Glyph::Refresh),
-            false,
-            (!bk.loading && !bk.busy).then(|| {
-                let e = cx.entity();
-                move |_w: &mut Window, cx: &mut App| {
-                    e.update(cx, |this, cx| {
-                        this.load_backup_entries(cx);
-                        cx.notify();
-                    });
-                }
-            }),
-        );
-
         let header = div()
             .w_full()
             .min_w_0()
@@ -360,8 +340,7 @@ impl WinAtelierApp {
                     .items_center()
                     .gap(px(8.))
                     .flex_shrink_0()
-                    .child(open_dir_btn)
-                    .child(refresh_btn),
+                    .child(open_dir_btn),
             );
 
         let section_tabs = sliding_tabs(
@@ -599,13 +578,18 @@ impl WinAtelierApp {
                         });
 
                         let toggle_detail = has_details.then(|| {
+                            let hbg = subtle_hover_bg(p);
+                            let pbg = subtle_press_bg(p);
                             div()
                                 .id(ElementId::Name(format!("bk-exp-{orig_idx}").into()))
+                                .relative()
                                 .px(px(8.))
                                 .py(px(4.))
                                 .rounded(px(6.))
                                 .bg(p.surface_2)
                                 .cursor_pointer()
+                                .hover(move |s| s.bg(hbg))
+                                .active(move |s| s.bg(pbg).top(px(0.5)))
                                 .text_size(px(11.5))
                                 .font_semibold()
                                 .text_color(p.body)
@@ -867,6 +851,7 @@ impl WinAtelierApp {
             .min_h_0()
             .min_w_0()
             .w_full()
+            .overflow_hidden()
             .overflow_y_scrollbar()
             .child(
                 div()

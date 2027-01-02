@@ -13,7 +13,6 @@ use std::rc::Rc;
 
 use gpui_kit::component::StyledExt as _;
 use gpui_kit::component::input::Input;
-use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use wa_app::m2::managers::{
@@ -28,7 +27,10 @@ use wa_app::m2::{
 use crate::i18n::tr;
 use crate::icons::{Glyph, icon, sliding_segmented_toned, switch_toggle};
 use crate::m2::{M2Tab, SysView, cached_any_icon, cached_app_icon};
-use crate::theme::{pal, with_alpha};
+use crate::theme::{
+    hairline_border, pal, row_hover_bg, row_press_bg, subtle_hover_bg, subtle_press_bg,
+    switch_track_off, with_alpha,
+};
 use crate::widgets::{
     action_button, card, divider, inset_card, pill, small_button, trash_label_button,
 };
@@ -196,7 +198,8 @@ impl WinAtelierApp {
         let p = pal();
         let q = self.m2.sys_query.trim().to_lowercase();
         let hide_ms = self.m2.hide_microsoft;
-        let row_hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
+        let row_hover_bg = row_hover_bg(p);
+        let row_press = row_press_bg(p);
         let row_hover_bd = with_alpha(p.accent, if p.dark { 0.42 } else { 0.28 });
         let row_card = |id: ElementId| {
             inset_card()
@@ -210,6 +213,7 @@ impl WinAtelierApp {
                 .items_center()
                 .gap(px(10.))
                 .hover(move |s| s.bg(row_hover_bg).border_color(row_hover_bd))
+                .active(move |s| s.bg(row_press).border_color(row_hover_bd))
         };
 
         // Reusable uniform "打开文件位置" + "打开注册表条目" buttons (fixed width; disabled when absent)
@@ -252,7 +256,7 @@ impl WinAtelierApp {
             )
         };
 
-        // Responsive wrapping pill bar for all 9 managers
+        // Responsive wrapping pill bar for all 8 managers
         let mut sub_tabs = div()
             .w_full()
             .min_w_0()
@@ -260,12 +264,13 @@ impl WinAtelierApp {
             .rounded(px(10.))
             .bg(p.surface_2)
             .border_1()
-            .border_color(p.border)
+            .border_color(hairline_border(p))
             .flex()
             .flex_row()
             .flex_wrap()
             .items_center()
             .gap(px(4.));
+        let tab_press = subtle_press_bg(p);
         for (i, &v) in SysView::ALL.iter().enumerate() {
             let active = v == self.m2.sys_view;
             let bg = if active {
@@ -278,10 +283,12 @@ impl WinAtelierApp {
             sub_tabs = sub_tabs.child(
                 div()
                     .id(ElementId::Name(format!("m2-sys-tab-{i}").into()))
+                    .relative()
                     .h(px(28.))
                     .px(px(10.))
                     .rounded(px(7.))
                     .bg(bg)
+                    .when(active, |el| el.shadow_xs())
                     .flex()
                     .items_center()
                     .justify_center()
@@ -289,9 +296,16 @@ impl WinAtelierApp {
                     .text_size(px(12.5))
                     .when(active, |el| el.font_semibold())
                     .text_color(fg)
-                    .when(!active, |el| el.hover(move |s| s.bg(hover_bg)))
+                    .when(!active, |el| {
+                        el.hover(move |s| s.bg(hover_bg))
+                            .active(move |s| s.bg(tab_press).top(px(0.5)))
+                    })
+                    .when(active, |el| el.active(|s| s.opacity(0.92).top(px(0.5))))
                     .on_click(cx.listener(move |this, _, _, cx| {
-                        this.m2.sys_view = v;
+                        if this.m2.sys_view != v {
+                            this.m2.sys_view = v;
+                            this.m2.sys_scroll.set_offset(point(px(0.), px(0.)));
+                        }
                         if !this.m2.sys_loaded.contains(&v) {
                             this.m2_load_sys_view(v, cx);
                         }
@@ -306,20 +320,34 @@ impl WinAtelierApp {
             SysView::Startup | SysView::StoreApps | SysView::Services | SysView::Tasks
         );
 
+        let hide_ms_hover = if hide_ms {
+            with_alpha(p.accent, if p.dark { 0.24 } else { 0.16 })
+        } else {
+            subtle_hover_bg(p)
+        };
+        let hide_ms_press = row_press_bg(p);
         let hide_ms_btn = div()
             .id("m2-sys-hide-ms")
+            .relative()
             .h(px(32.))
             .px(px(12.))
             .rounded(px(9.))
             .flex_shrink_0()
             .bg(if hide_ms { p.accent_tint } else { p.surface })
             .border_1()
-            .border_color(if hide_ms { p.accent } else { p.border })
+            .border_color(if hide_ms {
+                p.accent
+            } else {
+                hairline_border(p)
+            })
+            .shadow_xs()
             .flex()
             .flex_row()
             .items_center()
             .gap(px(6.))
             .cursor_pointer()
+            .hover(move |s| s.bg(hide_ms_hover))
+            .active(move |s| s.bg(hide_ms_press).shadow(Vec::new()).top(px(1.)))
             .text_size(px(12.5))
             .font_semibold()
             .text_color(if hide_ms { p.accent } else { p.fg })
@@ -372,7 +400,7 @@ impl WinAtelierApp {
             .flex()
             .flex_col()
             .gap(px(6.));
-        if self.m2.sys_loading {
+        if self.m2.sys_loading && !self.m2.sys_loaded.contains(&self.m2.sys_view) {
             list = list.child(
                 div()
                     .p(px(24.))
@@ -650,7 +678,7 @@ impl WinAtelierApp {
                                     ElementId::Name(format!("su-sw-{i}").into()),
                                     en,
                                     p.accent,
-                                    p.surface_2,
+                                    switch_track_off(p),
                                     Some(move |_w: &mut Window, cx: &mut App| {
                                         let ent = ent_toggle.clone();
                                         let next = !en;
@@ -1288,7 +1316,7 @@ impl WinAtelierApp {
                                     ElementId::Name(format!("svc-sw-{i}").into()),
                                     svc_enabled,
                                     p.accent,
-                                    p.surface_2,
+                                    switch_track_off(p),
                                     Some(move |_w: &mut Window, cx: &mut App| {
                                         let svc_name = n2.clone();
                                         let ok_msg = if next_start == ServiceStartType::Disabled {
@@ -1601,7 +1629,7 @@ impl WinAtelierApp {
                                     ElementId::Name(format!("tsk-sw-{i}").into()),
                                     en,
                                     p.accent,
-                                    p.surface_2,
+                                    switch_track_off(p),
                                     Some(move |_w: &mut Window, cx: &mut App| {
                                         let path = p1.clone();
                                         let next = !en;
@@ -1830,7 +1858,7 @@ impl WinAtelierApp {
                                     ElementId::Name(format!("cm-sw-{i}").into()),
                                     en,
                                     p.accent,
-                                    p.surface_2,
+                                    switch_track_off(p),
                                     Some(move |_w: &mut Window, cx: &mut App| {
                                         let item = cm_toggle.clone();
                                         let next = !en;
@@ -2203,12 +2231,28 @@ impl WinAtelierApp {
             .child(divider())
             .child(
                 div()
+                    .relative()
                     .flex_1()
                     .min_h_0()
                     .min_w_0()
                     .w_full()
-                    .overflow_y_scrollbar()
-                    .child(list),
+                    .overflow_hidden()
+                    .child(
+                        div()
+                            .id("m2-sys-list-scroll")
+                            .size_full()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.m2.sys_scroll)
+                            .child(list),
+                    )
+                    .child(
+                        div().absolute().inset_0().child(
+                            gpui_kit::component::scroll::Scrollbar::vertical(&self.m2.sys_scroll)
+                                .id("m2-sys-sb")
+                                .mode(gpui_kit::component::scroll::ScrollbarMode::Always)
+                                .viewport_from_layout(),
+                        ),
+                    ),
             )
     }
 }

@@ -769,18 +769,38 @@ pub fn icon(glyph: Glyph, size_px: f32, color: Hsla) -> AnyElement {
         .into_any_element()
 }
 
-/// Critically-damped Apple fluid spring (damping ratio ~1.0, response ~0.28s):
-/// fast immediate departure, zero distracting overshoot, 100% interruptible.
+/// Snappy direct-touch Apple spring (damping ratio ~0.80, response ~0.22s):
+/// immediate departure with subtle crisp physical settle, 100% interruptible.
 #[inline]
-pub fn snappy_spring() -> SpringConfig {
-    SpringConfig::new(500.0, 44.0, 1.0)
+pub fn spring_tactile() -> SpringConfig {
+    SpringConfig::new(620.0, 40.0, 1.0)
 }
 
-/// Quartic ease-out curve matching Apple's responsive UI enter/exit deceleration.
+/// Critically-damped snappy spring for trigger-anchored popovers, dropdowns,
+/// context menus, and status notices (damping ratio ~0.97).
 #[inline]
-pub fn apple_ease_out(u: f32) -> f32 {
-    let inv = 1.0 - u.clamp(0.0, 1.0);
-    1.0 - inv * inv * inv * inv
+pub fn spring_popover() -> SpringConfig {
+    SpringConfig::new(560.0, 46.0, 1.0)
+}
+
+/// Ultra-crisp critically-damped spring for high-frequency keyboard Spotlight
+/// (`Ctrl+K`) so it feels instantaneous yet materialized.
+#[inline]
+pub fn spring_spotlight() -> SpringConfig {
+    SpringConfig::new(720.0, 54.0, 1.0)
+}
+
+/// Calm critically-damped spring (damping ratio 1.0, response ~0.28s) for
+/// large surfaces: directional page transitions and centered modal dialogs.
+#[inline]
+pub fn spring_sheet() -> SpringConfig {
+    SpringConfig::new(420.0, 41.0, 1.0)
+}
+
+/// Smooth liquid critically-damped spring for telemetry progress meters.
+#[inline]
+pub fn spring_meter() -> SpringConfig {
+    SpringConfig::new(240.0, 31.0, 1.0)
 }
 
 /// Sidebar animated vertical accent indicator pill (3x18px, spring-glides to target_y).
@@ -799,13 +819,16 @@ pub fn nav_rail(indicator_y: f32, accent: Hsla) -> AnyElement {
         .bg(accent)
         .with_spring(
             "wa-nav-rail-pill",
-            SpringAnimation::new(snappy_spring()).to(px(target_top)),
+            SpringAnimation::new(spring_tactile())
+                .to(px(target_top))
+                .with_epsilon(0.1),
             |el, top| el.top(top),
         )
         .into_any_element()
 }
 
-/// GPU spring-animated capsule toggle switch (44x24px, zero rectangular hover box).
+/// GPU spring-animated capsule toggle switch (44x24px, zero rectangular hover box)
+/// with phase-locked track color crossfade and subtle mid-flight iOS thumb stretch.
 pub fn switch_toggle(
     id: impl Into<ElementId>,
     on: bool,
@@ -818,7 +841,6 @@ pub fn switch_toggle(
     let pad = 3.0_f32;
     let d = h - pad * 2.0;
     let travel = w - pad * 2.0 - d;
-    let target_x = if on { pad + travel } else { pad };
     let enabled = on_toggle.is_some();
     let track_bg = if !enabled {
         with_alpha(if on { accent } else { track_off }, 0.45)
@@ -828,9 +850,9 @@ pub fn switch_toggle(
         track_off
     };
     let hover_bg = mix(track_bg, hex(0xffffff), if on { 0.10 } else { 0.07 });
-    let press_bg = mix(track_bg, hex(0x000000), if on { 0.12 } else { 0.08 });
+    let press_bg = mix(track_bg, hex(0x000000), if on { 0.14 } else { 0.10 });
     let elem_id: ElementId = id.into();
-    let knob_id = ElementId::Name(format!("{elem_id:?}-knob").into());
+    let spring_id = ElementId::Name(format!("{elem_id:?}-spring").into());
 
     let mut track = div()
         .id(elem_id)
@@ -838,7 +860,6 @@ pub fn switch_toggle(
         .w(px(w))
         .h(px(h))
         .rounded(px(h * 0.5))
-        .bg(track_bg)
         .flex_shrink_0()
         .when(enabled, |el| {
             el.cursor_pointer()
@@ -853,20 +874,34 @@ pub fn switch_toggle(
     }
 
     track
-        .child(
-            div()
-                .absolute()
-                .top(px(pad))
-                .w(px(d))
-                .h(px(d))
-                .rounded(px(d * 0.5))
-                .bg(hex(0xffffff))
-                .shadow_md()
-                .with_spring(
-                    knob_id,
-                    SpringAnimation::new(snappy_spring()).to(px(target_x)),
-                    |el, left| el.left(left),
-                ),
+        .with_spring(
+            spring_id,
+            SpringAnimation::new(spring_tactile())
+                .to(on)
+                .with_epsilon(0.002),
+            move |el, phase| {
+                let t = phase.0;
+                let live_bg = if !enabled {
+                    track_bg
+                } else {
+                    phase.interpolate_clamped(track_off, accent)
+                };
+                let cx = pad + d * 0.5 + travel * t.clamp(-0.04, 1.04);
+                let extra = (t.clamp(0.0, 1.0) * std::f32::consts::PI).sin() * 3.2;
+                let knob_w = d + extra;
+                let knob_left = (cx - knob_w * 0.5).clamp(2.0, w - 2.0 - knob_w);
+                el.bg(live_bg).child(
+                    div()
+                        .absolute()
+                        .top(px(pad))
+                        .left(px(knob_left))
+                        .w(px(knob_w))
+                        .h(px(d))
+                        .rounded(px(d * 0.5))
+                        .bg(hex(0xffffff))
+                        .shadow_md(),
+                )
+            },
         )
         .into_any_element()
 }
@@ -915,6 +950,7 @@ where
 
     let elem_id: ElementId = id.into();
     let pill_x_id = ElementId::Name(format!("{elem_id:?}-px").into());
+    let pill_w_id = ElementId::Name(format!("{elem_id:?}-pw").into());
     let cb = Arc::new(on_select);
     let hover_bg = if p.dark {
         with_alpha(hex(0xffffff), 0.07)
@@ -922,9 +958,9 @@ where
         with_alpha(p.fg, 0.05)
     };
     let press_bg = if p.dark {
-        with_alpha(hex(0xffffff), 0.12)
+        with_alpha(hex(0xffffff), 0.13)
     } else {
-        with_alpha(p.fg, 0.09)
+        with_alpha(p.fg, 0.10)
     };
     let track_bg = if p.dark {
         p.surface_2
@@ -952,13 +988,25 @@ where
                 .absolute()
                 .top(px(pad_outer))
                 .h(px(height))
-                .w(px(target_w))
-                .rounded(px(7.5))
-                .bg(p.accent)
-                .shadow_sm()
+                .child(
+                    div()
+                        .h_full()
+                        .rounded(px(7.5))
+                        .bg(p.accent)
+                        .shadow_sm()
+                        .with_spring(
+                            pill_w_id,
+                            SpringAnimation::new(spring_tactile())
+                                .to(px(target_w))
+                                .with_epsilon(0.1),
+                            |el, w| el.w(w),
+                        ),
+                )
                 .with_spring(
                     pill_x_id,
-                    SpringAnimation::new(snappy_spring()).to(px(target_x)),
+                    SpringAnimation::new(spring_tactile())
+                        .to(px(target_x))
+                        .with_epsilon(0.1),
                     |el, left| el.left(left),
                 ),
         );
@@ -985,8 +1033,9 @@ where
                 .text_color(if is_act { p.on_accent } else { p.fg })
                 .when(!is_act, |el| {
                     el.hover(move |s| s.bg(hover_bg))
-                        .active(move |s| s.bg(press_bg))
+                        .active(move |s| s.bg(press_bg).top(px(0.5)))
                 })
+                .when(is_act, |el| el.active(|s| s.opacity(0.92).top(px(0.5))))
                 .on_click(move |_, window, cx| cb_i(&i, window, cx))
                 .child(label),
         );
@@ -1058,7 +1107,9 @@ where
                 .px(px(2.))
                 .with_spring(
                     pill_id,
-                    SpringAnimation::new(snappy_spring()).to(target_frac),
+                    SpringAnimation::new(spring_tactile())
+                        .to(target_frac)
+                        .with_epsilon(0.001),
                     |el, frac| el.left(relative(frac)),
                 )
                 .child(div().size_full().rounded(px(7.5)).bg(pill_bg).shadow_sm()),
@@ -1097,7 +1148,10 @@ where
                 .when(enabled && !is_act, |el| {
                     el.cursor_pointer()
                         .hover(move |s| s.bg(hover_bg))
-                        .active(move |s| s.bg(press_bg))
+                        .active(move |s| s.bg(press_bg).top(px(0.5)))
+                })
+                .when(enabled && is_act, |el| {
+                    el.active(|s| s.opacity(0.92).top(px(0.5)))
                 })
                 .when(enabled, |el| {
                     el.cursor_pointer()
@@ -1140,11 +1194,9 @@ pub fn meter(
                 .h_full()
                 .rounded(px(height * 0.5))
                 .bg(fill)
-                .with_spring(
-                    id,
-                    SpringAnimation::new(SpringConfig::new(220.0, 29.0, 1.0)).to(pct),
-                    |el, v| el.w(relative(v.clamp(0.0, 1.0))),
-                ),
+                .with_spring(id, SpringAnimation::new(spring_meter()).to(pct), |el, v| {
+                    el.w(relative(v.clamp(0.0, 1.0)))
+                }),
         )
         .into_any_element()
 }

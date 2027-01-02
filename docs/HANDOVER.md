@@ -1,20 +1,105 @@
-# WinAtelier 完整交接文档（v70-rc · 电源计划单行防换行选择器 + 自定义名称导出/确认弹窗/非覆盖新建导入/修复同机误跳过/去句号 + 托盘改名「清理内存」+ 系统调优全异步防阻塞 + 首个 GitHub Preview 预览包发布）
+# WinAtelier 完整交接文档（V 0.2.0 · 无频控 Atom 更新源 + 夸克/百度网盘镜像 + 彻底零残留卸载 + 严格便携 data 目录 + Win10/11 跨版本调优门控与真机回读修复 + 中英双语 README）
 
 > **接力第一句话**：动手前请通读仓库根目录 [AGENTS.md](../AGENTS.md)、本文、[UI-规范与设计检查清单.md](UI-规范与设计检查清单.md)、[ROADMAP-v2.0.md](ROADMAP-v2.0.md)，以及历史附录 [v46-rc 工作台去 M 标识/卸载详情/系统清理重排](v46-rc-交接附录-工作台改名与卸载详情及系统清理重排.md)、[v45-rc 规则中心高级规则分组/说明/预览](v45-rc-交接附录-高级规则分组帮助说明与预览.md)、[v44-rc 回退 v43 分组恢复 v42 排版](v44-rc-交接附录-回退v43分组恢复v42排版.md)、[v42-rc 高级调优分段标签修复](v42-rc-交接附录-高级调优分段标签截断修复.md)、[v41-rc 右侧详情溢出与文案精简](v41-rc-交接附录-右侧详情溢出与文案精简.md)、[v40-rc 能效模式探测修正](v40-rc-交接附录-能效模式探测修正.md)、[v39-rc 能效模式与后台进程修复](v39-rc-交接附录-能效模式与后台进程修复.md)、[v35-rc 修复清单与验收](v35-rc-交接附录-修复清单与验收.md) 与 [M3-系统调优-实现与验收.md](M3-系统调优-实现与验收.md)。
 
-- **文档更新时间**：2026-12-27 11:35（Asia/Shanghai）
+- **文档更新时间**：2027-01-02 19:50（Asia/Shanghai）
 - **项目根目录**：`D:\AI Work\WinAtelier`
 - **仓库级永久规范**：`D:\AI Work\WinAtelier\AGENTS.md`（已建立，供后续所有 Agent/模型自动加载遵守）
 - **镜像交接文档**：`D:\AI Work\ProcessLasso\WinAtelier-交接文档.md`（与本文件逐字节同步）
 - **GitHub 仓库**：<https://github.com/XiaoQAQ10086/winatelier>
 - **当前版本与状态**：
-  - **`v70-rc`（全量 GPUI · Apple macOS 风格版 · Preview 预览版）已构建、验证、部署至 `dist\WinAtelier-Portable\winatelier.exe`，并已打包 `dist\WinAtelier-v70-rc-Preview-x64.zip` 推送至 GitHub Pre-release**（`23,845,888` 字节、SHA-256 `2DD9A697B67DC47C46FC5E156502971EDCD1CEDEAA55E2D20C714B965EB4EC28`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，静态 CRT `VCRUNTIME140.dll=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
+  - **`V 0.2.0`（无频控 Atom 更新检查 + 夸克/百度网盘按钮 + 彻底零残留卸载 + 严格便携目录 + Win10/11 跨版本调优门控与真机回读修复 + 中英双语 README）已构建、验证、部署至 `dist\WinAtelier-Portable\winatelier.exe`，并已打包本地唯一 `dist\WinAtelier-V0.2.0-x64.zip`（未推包）**（`24,098,304` 字节、SHA-256 `AE4D3A40283651ECD1DD724FAA48794689B5E2986B2698340EE00D46F12AEAB1`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，PE 导入表 `VCRUNTIME140=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
   - **工具链**：Rustup `1.29.4`、Rust Nightly **`rustc 1.103.0-nightly (6f5af70d5 2026-12-25)`** / `cargo 1.103.0-nightly (09f5d233d 2026-12-22)` / `clippy 0.1.103` / `rustfmt 1.13.0-nightly`。
   - **侧边栏结构**：4 组完美对称 `3 / 3 / 3 / 3`——`性能调度`（进程管理 / 内存整理 / 规则中心）、`清理与管理`（卸载与清理 / 系统管理 / WebView2在线下载与精简）、`系统调优`（系统调优 / 电源计划 / 备份与还原）、`系统与设置`（硬件概览 / 日志 / 设置）。
 
 ---
 
-## 0. 最新进展：v70-rc 电源计划选择器防换行与共享导入导出重构 + 去句号 + 托盘改名「清理内存」+ 系统调优全异步防阻塞 + 首个 GitHub Preview 预览包（2026-12-27 11:35）
+## 0. 最新进展：V 0.2.0 无频控更新源 + 网盘下载渠道 + 零残留卸载 + 严格便携目录 + Win10/Win11 调优真机回读/兼容门控/日志链路 + 中英双语 README（2027-01-02 19:50）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **24,098,304 字节**，SHA-256 `AE4D3A40283651ECD1DD724FAA48794689B5E2986B2698340EE00D46F12AEAB1`（`EXE_MATCH=True`）；`dist\WinAtelier-V0.2.0-x64.zip` = **9,883,792 字节**，SHA-256 `F5D5A4FBE4106FD558B39AD00705DAC9DFEE49F6606B1C8F9D32AE8DDBACDCE5`（`dist\` 唯一 ZIP）；5 项 PE 校验全绿（`HAS_CC6=True`、`HAS_ADMIN=True`、`HAS_SEGHEAP=True`、`HAS_RTSS=True`、PE 导入表 `HAS_VCRUNTIME=False`）。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **202/202 全通过（0 失败，含 `arch_guard` 5/5 与真机只读回读自检）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 彻底移除 GitHub REST API 改用公开 Atom Feed + 新增夸克/百度网盘按钮 + 完整 GFM 更新弹窗（`wa-win/src/http.rs` + `wa-app/src/update.rs` + `pages/settings.rs` + `pages/update_modal.rs` + `main.rs`）**：
+  - 将更新源从 `api.github.com` 切换为 `https://github.com/XiaoQAQ10086/winatelier/releases.atom`（走 GitHub Web CDN，**零 60 次/小时 API 限流**，同时覆盖正式版与预览版）；内建零依赖 Atom XML 解析器与 `github_html_to_markdown` 还原器，忠实保留标题、粗/斜体、删除线、行内/围栏代码、引用告警（`[!WARNING]`/`[!NOTE]` 等）、嵌套列表、任务复选框与 GFM 表格；
+  - `update_modal.rs` 补齐 GFM 表格、`*斜体*`、`~~删除线~~`、任务复选框渲染，并在弹窗底部与「设置 → 数据与关于」卡片及 `Ctrl+K` 快捷搜索中统一接入**夸克网盘**（`https://pan.quark.cn/s/b8e174b5bed7`）、**百度网盘**（`https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234`，提取码 `1234`）与 GitHub 发布页入口。
+- **2 卸载 WinAtelier 彻底零残留 + 数据目录严格锁定程序目录（`wa-app/src/lib.rs` + `wa-feature-tweak/src/webview2_lite.rs` + `pages/settings.rs`）**：
+  - 删除历史死代码 `install_to_user_profile()`；将 `webview2_lite.rs` 下载暂存目录从 `%TEMP%` 迁入 `<exe_dir>\data\cache\wv2-stage-*`，新增单测锁定 `default_data_dir()` 永不落入 `APPDATA`/`LOCALAPPDATA`；
+  - 重写 `uninstall_prepare()`：清理用户与公共启动目录 `.vbs`/`.lnk`、开始菜单与桌面快捷方式、历史用户/临时目录、注册表 `Run` / `StartupApproved\StartupFolder` / `StartupApproved\Run` / `Software\WinAtelier` 及历史计划任务，并通过隐藏 PowerShell（`CREATE_NO_WINDOW` + 环境变量传参免疫中文/空格路径）精确 `Wait-Process -Id` 后循环重试删除程序与 `data\` 目录；卸载确认前自动关闭 `close_to_tray` 避免拦截退出。
+- **3 移除「备份与还原」刷新按钮 & 移除「系统调优」一键还原按钮（`pages/backup.rs` + `pages/tweaks.rs`）**：
+  - 「备份与还原」顶栏移除 `bk-refresh`，仅保留「打开备份目录」；「系统调优」顶栏移除 `tw-undo` 与 `pending_rollback` 字段，保留「备份与还原」页按记录精准恢复。
+- **4 系统调优真机回读实查修复 + `wa-compat` 跨版本 Win10/Win11 自动门控 + 完整日志诊断链路（`wa-compat/src/lib.rs` + `wa-feature-tweak/{catalog.rs,ext_rules.rs,sys_actions.rs,lib.rs}` + `wa-app/src/logging.rs` + `pages/tweaks.rs`）**：
+  - 修复多项真机状态误判：① `DenyRdp` 默认态由 `First(允许)` 更正为 `Second(拒绝)`；② `DisableDeliveryOptimization` 真机自定义态（如本机 `DODownloadMode=99` 简单模式）改为直读策略键 `HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode`，彻底消除原先读取 `HKU\S-1-5-20` 触发 `ERROR_ACCESS_DENIED (5)` 的隐蔽 Bug；③ 修复 `ext_rules::detect_rule_active_option` 多值部分缺失误判自定义与 `dism_162_bfe_netevents` 盲返 `true`；④ 修复 `bcdedit` 输出行未 `trim_start()`；⑤ `tweaks.rs` 不再丢弃 `detail_zh`/`error`，真实展示第三态（如 `MemoryIntegrity Enabled=1`、`SmartAppControl` 评估模式）与缺失组件（如无 `UCPD` 时置灰禁用）；
+  - 升级 `wa-compat` 实现纯 Rust 跨版本 Build 能力判定，核心调优/扩展调优/系统开关全面接入 Win10/Win11/22H2/23H2 门控，不适用项自动置灰标注原因、绝不瞎猜且后端拦截误写；
+  - 系统调优全部操作接入 `ctx.log_event("系统调优", ...)`，环境头补充 `EditionID`，`export_logs()` 自动附带 `tweak-audit.log` 与 `tweak-actions.log` 最近 200 行，用户反馈日志可直接定位跨版本与权限问题。
+- **5 中英双语 GitHub README 重写并配宣传视频板块（`README.md` + `README_EN.md`）**：
+  - 重写 `README.md` 并新建 `README_EN.md`（去除所有 Mac/Apple 风格宣传语），集成版本与平台徽章、夸克/百度网盘与 GitHub 下载表、核心功能矩阵及 60s 1080p 宣传视频嵌入区（指引拖入 `promo-video/out/WinAtelier-Promo-GitHub.mp4`）。
+
+---
+
+## 0.0 历史进展：V 0.2.0 全站 UI 精修——4 级 Apple 视觉层级 + 12 页细节对齐审计 + 全量即时物理按压反馈 + 速度保持弹簧物理引擎（2027-01-02 13:45）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **24,012,288 字节**，SHA-256 `5833D37373ED52C4E4D30A825CED0711647C885DB3C1A291A2A1F38722ED34A0`（`EXE_MATCH=True`）；`dist\WinAtelier-V0.2.0-x64.zip` = **9,853,565 字节**，SHA-256 `0C3C9E18D867AB1F3C5EBB1864C0F008D50B4B4B9991E95D3D85EA31C9B4AFB5`（`dist\` 唯一 ZIP）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "V 0.2.0"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **196/196 全通过（0 失败，1 ignored，含 `arch_guard` 5/5）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 视觉层级升级（`theme.rs` + `widgets.rs` + `main.rs` + 全站弹窗/开关）**：
+  - 建立 4 级材质与投影令牌：`bg` 窗口画布 → `sidebar_surface` 侧边栏结构层（与主内容卡片拉开柔和明度差） → `card()` 双层柔和接触/环境投影（`card_shadows`） → `inset_card()` 内嵌分组层 → `floating_surface` + `popover_shadows` / `modal_shadows` + `modal_scrim` 统一浮层与弹窗层级（覆盖更新弹窗、卸载向导、电源导入/导出弹窗、浮动下拉菜单、右键菜单与悬浮提示框）；
+  - 新增统一高对比度开关关闭轨道色 `switch_track_off(p)`，彻底修复深色主题下「内存整理」与「系统管理」页内嵌卡片中关闭态开关与底色融合的问题；设置页二次确认卸载按钮升级为红色 `danger_button`；日志页斑马纹调柔。
+- **2 全 12 页细节对齐与防贴边审计（`main.rs` + 全部 12 页）**：
+  - 修复全部 9 处残余的外层 `.overflow_y_scrollbar().pr(...)` 与裸 `.size_full()` 违规（快捷搜索、进程管理、详情面板、内存整理、规则中心、硬件概览、WebView2、设置、卸载向导、系统清理类别网格），统一将 `pr(px(16.))` 内移至滚动子内容并遵守 `flex_1().min_h_0().min_w_0().w_full().overflow_hidden()`；
+  - 统一进程页搜索框圆角（`9px`）与边框高度对齐工具栏按钮；统一进程详情页 4 张卡片内边距（`p(12.)`）；卸载向导遮罩补齐 `.occlude().on_scroll(...)` 滚轮锁定；修复内存整理页「托盘右键整理内存 → 清理内存」陈旧文案与仪表条高度统一（`5px`）。
+- **3 全站即时物理按压反馈（`widgets.rs` + `icons.rs` + `main.rs` + 全 12 页）**：
+  - 所有共享按钮（`action_button` / `danger_button` / `small_button` / `toolbar_button` / `trash_*_button` / `help_badge`）新增 `.relative()` + 指针按下瞬间（0ms 延迟）`1px` 键帽下沉 + 投影塌陷（`.shadow(Vec::new()).top(px(1.))`）+ 深色按压底色，且零布局重排；
+  - 补全全站每一处可点击行、标题栏按钮、侧边栏分组头与导航项、表头排序列、CPU 核心格、规则分类卡、垃圾/注册表类别卡、系统管理页签与列表行、硬件概览行、电源子组/下拉触发框与选项、备份详情切换胶囊、弹窗关闭按钮的 `.hover(...)` 与 `.active(...)` 即时反馈，消除所有无反馈点击点。
+- **4 跟手的弹簧物理动效引擎（`icons.rs` + `main.rs` + `pages/power.rs` + `pages/update_modal.rs` + `m2/programs.rs`）**：
+  - 基于 GPUI 0.3 原生速度保持解析弹簧（自动响应系统减弱动态效果、落定后 0% 空闲 CPU）建立 5 档统一弹簧参数家族：`spring_tactile`（`k=620, c=40`）、`spring_popover`（`k=560, c=46`）、`spring_spotlight`（`k=720, c=54`）、`spring_sheet`（`k=420, c=41`）、`spring_meter`（`k=240, c=31`）；
+  - `switch_toggle` 升级为单弹簧相位锁定（`AnimationPhase`）：轨道底色平滑插值 + 滑块飞行中段微弹性拉伸（仿 iOS `UISwitch`）+ 可随时打断反向；
+  - `sliding_tabs` 升级为 X 坐标 + 宽度双弹簧同步形变（不同字数标签切换不再宽度跳变）；
+  - 主内容区切换升级为**方向性弹簧过渡**（沿侧边栏向下/向上导航对应方向轻滑，改用 `.relative().top(...)` 替代旧 `.pt(...)`，彻底消除过渡期间虚拟列表逐帧高度重排）；
+  - 状态提示条、右键菜单、Spotlight、电源浮动下拉菜单（按触发框上下展开方向锚定）、电源导入/导出弹窗、更新弹窗与卸载向导全面接入弹簧入场；高频表格行与工具提示保持克制无多余弹跳。
+
+- **5 UI 开发规范固化至仓库永久约束与开发文档（`AGENTS.md` + `docs/UI-规范与设计检查清单.md`）**：
+  - 将上述 4 级材质与投影层级令牌、GPUI 0.3 / Taffy 对齐与防 0px 塌缩规则、全站 `.cursor_pointer()` 即时物理按压反馈规范、5 档弹簧物理令牌 + 3 大 `with_spring` 语法坑点及动效克制边界永久写入仓库根目录 `AGENTS.md` 第 2–3 节与全面重写后的 GPUI 0.3 权威手册 `docs/UI-规范与设计检查清单.md`（淘汰过时 `iced` / `Canvas` 旧条款），确保后续任何接力 Agent 与 AI 模型按同一高标准交付。
+
+---
+
+## 0.0 历史进展：V 0.2.0 语义化版本号 + 上游 GitHub 自动检查更新与 Markdown 渲染弹窗 + 电源计划下拉精准锚定选项框下方与防换行操作列 + 调优手动改回原值自动清理备份记录 + 移除进程/电源撤销 + 仅留最新 ZIP（2026-12-29 23:51）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,942,144 字节**，SHA-256 `460DB6B71CABA9243496916E3E646800F35BCE9E564FE594759C7CF7AF02C0A5`（`EXE_MATCH=True`）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "V 0.2.0"`、workspace `version = "0.2.0"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **196/196 全通过（0 失败，1 ignored，含 `arch_guard` 5/5、semver/GitHub 解析单测与手动改回原值自动清除备份单测）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 启动自动检查上游更新 + GitHub Markdown 渲染更新弹窗 + 关于页检查更新（`wa-win/src/http.rs` + `wa-app/src/update.rs` + `wa-ui/src/pages/update_modal.rs` + `pages/settings.rs` + `main.rs`）**：
+  - 移除「设置 → 关于」中的「无联网 · 无自动更新」描述；
+  - 新增纯 Win32 `winhttp.dll` 轻量 HTTPS 客户端（零额外依赖、零子进程、自动适配系统/代理，6.5 秒超时），每次启动在后台静默检查一次 GitHub Releases 上游版本（无更新或离线时保持静默不打扰）；
+  - 检测到更高版本时自动弹出居中更新提示窗，内建原生 GPUI GitHub Markdown 渲染器（支持 `#`/`##`/`###` 标题、`>` 引用与提示框、代码块、分隔线、无序/有序嵌套列表以及基于 `StyledText` 自动换行的 `**粗体**`、`` `行内代码` ``、`[链接](url)`），仅提醒更新并提供「前往 GitHub 更新」跳转（暂不接入在线下载）；
+  - 「设置 → 数据与关于」卡片新增「检查更新」按钮与状态展示，`Ctrl+K` 快捷搜索同步登记「检查软件更新」。
+- **2 版本号全面切换为语义化 `V 0.2.0`（`Cargo.toml` + `wa-app/src/logging.rs` + `wa-app/src/update.rs`）**：
+  - `APP_VERSION` 更新为 `"V 0.2.0"`，严格按 `MAJOR.MINOR.PATCH` 解析比较（自动忽略旧版单数字 tag 如 `v70-rc-preview`，避免误报更新）。
+- **3 电源计划浮动单行下拉选择器修复 + 启用/锁定操作按钮防换行（`pages/power.rs` + `main.rs`）**：
+  - 修复绝对定位下拉菜单直接挂 `.overflow_y_scrollbar()` 且缺少显式高度导致高度塌缩为 0px 不显示的问题：选项总高 ≤ 310px 时直接自然撑开不套滚动容器，超过 310px 时显式设置 `.h(px(310.))` + 内层滚动；按最长选项宽度自动撑开 `210–480px` 并智能贴边避让，每项强制 `.whitespace_nowrap().truncate()` 单行显示永不换行；
+  - 操作列宽度增至 `138px` 并移除 `.flex_wrap()`，确保「启用 / 锁定 / 删」按钮始终保持单行水平排布不再分行。
+- **4 调优手动改回原值自动移除对应备份记录（`wa-feature-tweak/src/lib.rs` + `ext_rules.rs` + `backup.rs`）**：
+  - 全面覆盖核心调优、高级扩展调优与系统开关 3 条备份链路：用户将某项修改后若再次手动改回修改前的原始状态，系统自动移除该项对应的待还原备份记录与临时备份目录，不再留下「可还原」幽灵条目；多选项调优连续修改为不同非原值（如 `A → B → C`）时自动合并为一条记录并保留最早原始基线（`A → C`）。
+- **5 移除进程管理与电源计划的撤销改动按钮和功能 + `dist\` 仅保留最新 ZIP（`pages/processes.rs` + `pages/power.rs` + `pages/detail.rs` + `pages/settings.rs` + `main.rs` + `AGENTS.md`）**：
+  - 移除进程管理工具栏「撤销」按钮、撤销历史弹窗及状态栏/设置页的进程回滚计数；移除电源计划页「撤销上次应用」按钮及快捷搜索对应文案（系统调优与清理备份的「备份与还原」功能完整保留）；
+  - 将「每次打包新 ZIP 必须先清理 `dist\*.zip` 旧版本」写入 `AGENTS.md` 第 4 节永久规范。
+
+---
+
+## 0.0 历史进展：v71-rc 系统管理全 8 页操作保滚动 + 规则中心自由选核心/回显/移除 + 浏览器默认不勾选 + 垃圾清理 ACL 预检去 31 项 rescache 假阳性 + 卸载向导高级扫描（2026-12-29 00:08）
+
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,897,088 字节**，SHA-256 `76E8F0E653CB6D8174DCEF871AE564C3159DCA7A350000826FB05D7702EC6EE2`（`EXE_MATCH=True`）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v71-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **192/192 全通过（0 失败，1 ignored，含 `arch_guard` 5/5）**、`cargo build --release --offline --bin winatelier` PASS。
+- **1 系统管理全 8 页启停/删除操作保持原滚动位置不回顶（`m2/mod.rs` + `m2/managers.rs`）**：
+  - **根因**：此前 `m2_load_sys_view` 后台刷新期间 `if self.m2.sys_loading` 会把整个列表替换为单行「正在读取系统数据…」，导致容器高度瞬间塌缩并将滚动位置归零，且列表未挂载持久化 `ScrollHandle`；
+  - **修复**：新增 `M2State::sys_scroll: ScrollHandle` 并配合常显可拖拽 `Scrollbar::vertical(&self.m2.sys_scroll)`；仅在页签首次未加载时显示加载提示，后续刷新保持原列表与滚动位置不动（仅切换页签时重置到顶部），全 8 页通用生效。
+- **2 规则中心支持逐核自由勾选 CPU 亲和性（`pages/rules.rs` + `pages/rules_actions.rs` + `main.rs`）**：
+  - 将 `proc_rule_aff_idx` 升级为 `proc_rule_aff_mask: Option<u64>`；在 6 档预设栏（`不修改 / 全部核心 / 仅大核心 / 仅小核心 / 关超线程 / 自定义核心`）下方新增与进程详情页一致的交互式核心网格（显示 `物理 / 超线程` 或 `大·物 / 大·超 / 小核` 标签与实时掩码徽章），点击任意核心即可自由增减；拆出 `pages/rules_actions.rs` 保持 `rules.rs` 低于 2500 行架构红线。
+- **3 规则中心已保存进程自动回显配置并支持一键移除（`pages/rules.rs` + `pages/rules_actions.rs`）**：
+  - 点击左侧「已配置规则的进程」自动回填其已保存的优先级、精确亲和性掩码、I/O、内存、GPU、能效模式与线程提升；
+  - 当所选进程已有规则时，右上角主按钮自动切换为「更新进程规则」并在旁展示红色「移除规则」按钮（同时在左侧已配置进程每行右侧增加快捷 `×` 删除按钮），可一键移除该进程全部默认与高级规则。
+- **4 浏览器清理默认全部不勾选（`wa-feature-uninstall/src/cleaners.rs`）**：
+  - `JunkCategory::default_checked` 调整为默认仅勾选安全 Windows 垃圾项，全部 15 项浏览器缓存与 IE / 旧版 Edge 默认取消勾选（且浏览器清理目录本身仅包含 `Cache / GPUCache / Code Cache` 等纯缓存，绝不触碰 `Cookies / Login Data / History`）。
+- **5 垃圾清理「跳过/失败 31 项」根治 + 卸载向导高级扫描选项（`wa-win/src/fs.rs` + `wa-feature-uninstall/src/cleaners.rs` + `m2/programs.rs`）**：
+  - 实机核查 `Report_20261228_235824.txt` 确认 31 项失败 100% 均为 `TrustedInstaller` 锁定的 `C:\Windows\rescache\_merged\*\*.pri`（错误码 5 `ERROR_ACCESS_DENIED`）；
+  - 在 `wa-win/src/fs.rs` 新增非破坏性 `is_file_acl_locked`（仅过滤 `ERROR_ACCESS_DENIED (5)` 硬锁文件，保留 `ERROR_SHARING_VIOLATION (32)` 可重启删除文件），并在 `SystemCache` 中移除 `rescache`、`scan_junk` 扫描阶段过滤硬锁文件，彻底消除必败假阳性；
+  - 卸载向导确认页新增默认勾选的「卸载后执行高级深度残留扫描」选项（继续保持先运行软件自带卸载程序、完成后再执行残留扫描并展示供用户核对清理的两阶段流程）。
+
+---
+
+## 0.0 历史进展：v70-rc 电源计划选择器防换行与共享导入导出重构 + 去句号 + 托盘改名「清理内存」+ 系统调优全异步防阻塞 + 首个 GitHub Preview 预览包（2026-12-27 11:35）
 
 - **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **23,845,888 字节**，SHA-256 `2DD9A697B67DC47C46FC5E156502971EDCD1CEDEAA55E2D20C714B965EB4EC28`（`EXE_MATCH=True`）；`RTSSHooksCompatibility=True`、`requireAdministrator=True`、`CommonControlsV6=True`、`SegmentHeap=True`、静态 CRT；`APP_VERSION = "v70-rc"`。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **192/192 全通过（0 失败，1 ignored，含 `arch_guard` 5/5 与新增电源去句号/重名去重单测）**、`cargo build --release --offline --bin winatelier` PASS。
 - **1 电源计划选择器防换行重构（`pages/power.rs`）**：

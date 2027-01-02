@@ -15,7 +15,7 @@ use wa_app::{
 
 use crate::i18n::tr;
 use crate::icons::{Glyph, meter, sliding_segmented_toned, switch_toggle};
-use crate::theme::{pal, with_alpha};
+use crate::theme::{pal, switch_track_off, with_alpha};
 use crate::widgets::{action_button, card, divider, help_badge, inset_card, pill};
 use crate::{GAP, WinAtelierApp};
 
@@ -297,7 +297,7 @@ impl WinAtelierApp {
                         .truncate()
                         .child(main_val),
                 )
-                .child(meter(id, ratio, 6.0, p.surface_2, tone))
+                .child(meter(id, ratio, 5.0, p.surface_3, tone))
                 .child(
                     div()
                         .text_size(px(11.5))
@@ -431,7 +431,7 @@ impl WinAtelierApp {
                             )),
                     )
                     .child(div().text_size(px(12.)).text_color(p.muted).child(tr(
-                        "托盘右键「整理内存」与自动清理均同步使用此处策略",
+                        "托盘右键「清理内存」与自动清理均同步使用此处策略",
                         "Tray right-click & auto-clean both use this strategy",
                     ))),
             )
@@ -509,7 +509,7 @@ impl WinAtelierApp {
                         } else {
                             p.accent
                         },
-                        p.surface_2,
+                        switch_track_off(p),
                         Some(move |_w: &mut Window, cx: &mut App| {
                             e.update(cx, |this, cx| {
                                 let cur = this.ctx.settings().mem_clean_mask;
@@ -638,7 +638,7 @@ impl WinAtelierApp {
                                 "mem-auto-th-sw",
                                 thresh_on,
                                 p.accent,
-                                p.surface_2,
+                                switch_track_off(p),
                                 Some(move |_w: &mut Window, cx: &mut App| {
                                     e_th.update(cx, |this, cx| {
                                         let cur = this.ctx.settings().mem_auto_threshold_enabled;
@@ -708,7 +708,7 @@ impl WinAtelierApp {
                                 "mem-auto-iv-sw",
                                 interval_on,
                                 p.accent,
-                                p.surface_2,
+                                switch_track_off(p),
                                 Some(move |_w: &mut Window, cx: &mut App| {
                                     e_iv.update(cx, |this, cx| {
                                         let cur = this.ctx.settings().mem_auto_interval_enabled;
@@ -885,6 +885,7 @@ impl WinAtelierApp {
             .min_h_0()
             .min_w_0()
             .w_full()
+            .overflow_hidden()
             .flex()
             .flex_col()
             .gap(px(GAP))
@@ -897,8 +898,7 @@ impl WinAtelierApp {
                     .min_w_0()
                     .w_full()
                     .overflow_y_scrollbar()
-                    .pr(px(14.))
-                    .child(body),
+                    .child(body.pr(px(16.))),
             )
             .into_any_element()
     }

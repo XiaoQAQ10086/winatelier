@@ -1172,10 +1172,13 @@ impl WinAtelierApp {
             .child(uninstall_card);
 
         div()
-            .size_full()
+            .flex_1()
+            .min_h_0()
+            .min_w_0()
+            .w_full()
+            .overflow_hidden()
             .overflow_y_scrollbar()
-            .pr(px(16.))
-            .child(content)
+            .child(content.pr(px(16.)))
             .into_any_element()
     }
 }

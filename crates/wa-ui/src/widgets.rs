@@ -9,7 +9,10 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::icons::{Glyph, icon, meter, switch_toggle};
-use crate::theme::{floating_surface, hairline_border, hex, mix, pal, with_alpha};
+use crate::theme::{
+    card_shadows, floating_surface, hairline_border, hex, mix, pal, popover_shadows,
+    switch_track_off, with_alpha,
+};
 
 pub const CTRL_H: f32 = 36.0;
 
@@ -20,7 +23,7 @@ pub fn card() -> Div {
         .border_1()
         .border_color(hairline_border(p))
         .rounded(px(14.))
-        .shadow_xs()
+        .shadow(card_shadows(p))
 }
 
 pub fn inset_card() -> Div {
@@ -29,10 +32,14 @@ pub fn inset_card() -> Div {
         .bg(if p.dark {
             p.surface_2
         } else {
-            with_alpha(p.fg, 0.035)
+            with_alpha(p.fg, 0.028)
         })
         .border_1()
-        .border_color(hairline_border(p))
+        .border_color(if p.dark {
+            hairline_border(p)
+        } else {
+            with_alpha(p.fg, 0.065)
+        })
         .rounded(px(10.))
 }
 
@@ -96,8 +103,17 @@ pub fn action_button(
         )
     };
 
+    let hover_border = if primary {
+        p.accent_hover
+    } else if p.dark {
+        with_alpha(hex(0xffffff), 0.16)
+    } else {
+        with_alpha(hex(0x000000), 0.15)
+    };
+
     let mut btn = div()
         .id(id)
+        .relative()
         .h(px(32.))
         .px(px(14.))
         .rounded(px(9.))
@@ -113,8 +129,8 @@ pub fn action_button(
         .when(enabled, |el| {
             el.shadow_xs()
                 .cursor_pointer()
-                .hover(move |s| s.bg(hover_bg))
-                .active(move |s| s.bg(active_bg).opacity(0.92))
+                .hover(move |s| s.bg(hover_bg).border_color(hover_border))
+                .active(move |s| s.bg(active_bg).shadow(Vec::new()).top(px(1.)))
         })
         .when(!enabled, |el| el.opacity(0.62));
 
@@ -161,6 +177,7 @@ pub fn danger_button(
     };
     let mut btn = div()
         .id(id)
+        .relative()
         .h(px(32.))
         .px(px(14.))
         .rounded(px(9.))
@@ -176,8 +193,8 @@ pub fn danger_button(
         .when(enabled, |el| {
             el.shadow_xs()
                 .cursor_pointer()
-                .hover(move |s| s.bg(hover_bg))
-                .active(move |s| s.bg(active_bg).opacity(0.92))
+                .hover(move |s| s.bg(hover_bg).border_color(hover_bg))
+                .active(move |s| s.bg(active_bg).shadow(Vec::new()).top(px(1.)))
         })
         .when(!enabled, |el| el.opacity(0.62));
     if let Some(g) = glyph {
@@ -216,8 +233,15 @@ pub fn small_button(
     let active_bg = if p.dark { p.surface_2 } else { hex(0xe8e8ef) };
     let fg = if enabled { p.fg } else { p.muted };
 
+    let hover_border = if p.dark {
+        with_alpha(hex(0xffffff), 0.16)
+    } else {
+        with_alpha(hex(0x000000), 0.15)
+    };
+
     let mut btn = div()
         .id(id)
+        .relative()
         .w(px(width))
         .h(px(32.))
         .rounded(px(9.))
@@ -234,8 +258,8 @@ pub fn small_button(
         .when(enabled, |el| {
             el.shadow_xs()
                 .cursor_pointer()
-                .hover(move |s| s.bg(hover_bg))
-                .active(move |s| s.bg(active_bg).opacity(0.92))
+                .hover(move |s| s.bg(hover_bg).border_color(hover_border))
+                .active(move |s| s.bg(active_bg).shadow(Vec::new()).top(px(1.)))
         })
         .when(!enabled, |el| el.opacity(0.62))
         .child(label.into());
@@ -270,8 +294,10 @@ pub fn trash_icon_button(
     let active_bg = with_alpha(p.danger, if p.dark { 0.34 } else { 0.22 });
     let fg = if enabled { p.danger } else { p.muted };
 
+    let hover_border = with_alpha(p.danger, if p.dark { 0.58 } else { 0.44 });
     let mut btn = div()
         .id(id)
+        .relative()
         .w(px(32.))
         .h(px(32.))
         .rounded(px(9.))
@@ -284,8 +310,8 @@ pub fn trash_icon_button(
         .flex_shrink_0()
         .when(enabled, |el| {
             el.cursor_pointer()
-                .hover(move |s| s.bg(hover_bg))
-                .active(move |s| s.bg(active_bg).opacity(0.92))
+                .hover(move |s| s.bg(hover_bg).border_color(hover_border))
+                .active(move |s| s.bg(active_bg).border_color(p.danger).top(px(1.)))
         })
         .when(!enabled, |el| el.opacity(0.48))
         .tooltip(move |_w, cx| {
@@ -337,8 +363,10 @@ pub fn trash_label_button(
     let active_bg = with_alpha(p.danger, if p.dark { 0.34 } else { 0.22 });
     let fg = if enabled { p.danger } else { p.muted };
 
+    let hover_border = with_alpha(p.danger, if p.dark { 0.58 } else { 0.44 });
     let mut btn = div()
         .id(id)
+        .relative()
         .w(px(width))
         .h(px(32.))
         .rounded(px(9.))
@@ -353,8 +381,8 @@ pub fn trash_label_button(
         .flex_shrink_0()
         .when(enabled, |el| {
             el.cursor_pointer()
-                .hover(move |s| s.bg(hover_bg))
-                .active(move |s| s.bg(active_bg).opacity(0.92))
+                .hover(move |s| s.bg(hover_bg).border_color(hover_border))
+                .active(move |s| s.bg(active_bg).border_color(p.danger).top(px(1.)))
         })
         .when(!enabled, |el| el.opacity(0.48))
         .tooltip(move |_w, cx| {
@@ -433,8 +461,15 @@ pub fn toolbar_button(
     let active_bg = if p.dark { p.surface_2 } else { hex(0xe8e8ef) };
     let fg = if enabled { p.fg } else { p.muted };
 
+    let hover_border = if p.dark {
+        with_alpha(hex(0xffffff), 0.16)
+    } else {
+        with_alpha(hex(0x000000), 0.15)
+    };
+
     let mut btn = div()
         .id(id)
+        .relative()
         .w(px(width))
         .h(px(CTRL_H))
         .rounded(px(9.))
@@ -450,8 +485,8 @@ pub fn toolbar_button(
         .when(enabled, |el| {
             el.shadow_xs()
                 .cursor_pointer()
-                .hover(move |s| s.bg(hover_bg))
-                .active(move |s| s.bg(active_bg).opacity(0.92))
+                .hover(move |s| s.bg(hover_bg).border_color(hover_border))
+                .active(move |s| s.bg(active_bg).shadow(Vec::new()).top(px(1.)))
         })
         .when(!enabled, |el| el.opacity(0.62))
         .child(icon(glyph, 14.5, fg))
@@ -483,7 +518,7 @@ pub fn switch_control_with_state(
     } else {
         (p.muted, p.surface_2)
     };
-    let track_off = if p.dark { p.surface_3 } else { hex(0xd1d1d6) };
+    let track_off = switch_track_off(p);
 
     div()
         .flex()
@@ -521,11 +556,19 @@ pub fn stat_card(
                 .child(label),
         );
     if let Some(sub_text) = sub {
-        top = top.child(div().text_size(px(12.)).text_color(p.muted).child(sub_text));
+        top = top.child(
+            div()
+                .min_w_0()
+                .truncate()
+                .text_size(px(12.))
+                .text_color(p.muted)
+                .child(sub_text),
+        );
     }
 
     let mut body = card()
         .flex_1()
+        .min_w_0()
         .h(px(88.))
         .px(px(16.))
         .pt(px(11.))
@@ -634,6 +677,7 @@ pub fn help_badge(id: impl Into<ElementId>, title: &'static str, body: &'static 
     let p = pal();
     div()
         .id(id)
+        .relative()
         .w(px(18.))
         .h(px(18.))
         .rounded_full()
@@ -648,6 +692,11 @@ pub fn help_badge(id: impl Into<ElementId>, title: &'static str, body: &'static 
         .font_semibold()
         .text_color(p.muted)
         .hover(move |s| s.bg(p.accent_tint).text_color(p.accent))
+        .active(move |s| {
+            s.bg(with_alpha(p.accent, 0.22))
+                .text_color(p.accent)
+                .top(px(0.5))
+        })
         .tooltip(move |_window, cx| tooltip_view(title, body, cx))
         .child("?")
         .into_any_element()
@@ -668,7 +717,7 @@ impl Render for HelpTooltipView {
             .bg(floating_surface(p))
             .border_1()
             .border_color(hairline_border(p))
-            .shadow_lg()
+            .shadow(popover_shadows(p))
             .overflow_hidden()
             .flex()
             .flex_col()

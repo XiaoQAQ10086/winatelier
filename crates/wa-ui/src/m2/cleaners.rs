@@ -20,7 +20,7 @@ use crate::WinAtelierApp;
 use crate::i18n::{self, tr};
 use crate::icons::{Glyph, icon, scan_radar, sliding_tabs};
 use crate::m2::{CleanerKind, cached_browser_icon, format_bytes};
-use crate::theme::{pal, with_alpha};
+use crate::theme::{pal, row_hover_bg, row_press_bg, subtle_hover_bg, with_alpha};
 use crate::widgets::{action_button, card, divider, inset_card, pill, uniform_list_with_scrollbar};
 
 impl WinAtelierApp {
@@ -401,7 +401,8 @@ impl WinAtelierApp {
                 count,
                 cx.processor(move |_this, range: std::ops::Range<usize>, _window, cx| {
                     let p = pal();
-                    let hover_bg = with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 });
+                    let hover_bg = row_hover_bg(p);
+                    let press_bg = row_press_bg(p);
                     let mut out = Vec::with_capacity(range.len());
                     for i in range {
                         let it = &items_arc[i];
@@ -421,6 +422,7 @@ impl WinAtelierApp {
                                 .border_color(p.separator)
                                 .cursor_pointer()
                                 .hover(move |s| s.bg(hover_bg))
+                                .active(move |s| s.bg(press_bg))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     if let Some(entry) = this.m2.cleaner_items.get_mut(i) {
                                         entry.checked = !entry.checked;
@@ -535,9 +537,16 @@ impl WinAtelierApp {
                             } else {
                                 None
                             };
+                            let tile_hover = if sel {
+                                with_alpha(p.accent, if p.dark { 0.24 } else { 0.16 })
+                            } else {
+                                subtle_hover_bg(p)
+                            };
+                            let tile_press = row_press_bg(p);
                             r = r.child(
                                 div()
                                     .id(ElementId::Name(format!("jcat-{cat:?}").into()))
+                                    .relative()
                                     .flex_1()
                                     .min_w_0()
                                     .min_h(px(40.))
@@ -548,6 +557,8 @@ impl WinAtelierApp {
                                     .border_1()
                                     .border_color(if sel { p.accent } else { p.border })
                                     .cursor_pointer()
+                                    .hover(move |s| s.bg(tile_hover))
+                                    .active(move |s| s.bg(tile_press).top(px(1.)))
                                     .flex()
                                     .flex_row()
                                     .items_center()
@@ -666,9 +677,16 @@ impl WinAtelierApp {
                         } else {
                             cat.label_zh()
                         };
+                        let tile_hover = if sel {
+                            with_alpha(p.accent, if p.dark { 0.24 } else { 0.16 })
+                        } else {
+                            subtle_hover_bg(p)
+                        };
+                        let tile_press = row_press_bg(p);
                         r = r.child(
                             div()
                                 .id(ElementId::Name(format!("rcat-{cat:?}").into()))
+                                .relative()
                                 .flex_1()
                                 .min_w_0()
                                 .min_h(px(40.))
@@ -679,6 +697,8 @@ impl WinAtelierApp {
                                 .border_1()
                                 .border_color(if sel { p.accent } else { p.border })
                                 .cursor_pointer()
+                                .hover(move |s| s.bg(tile_hover))
+                                .active(move |s| s.bg(tile_press).top(px(1.)))
                                 .flex()
                                 .items_center()
                                 .on_click(cx.listener(move |this, _, _, cx| {
@@ -779,7 +799,7 @@ impl WinAtelierApp {
                 .min_w_0()
                 .w_full()
                 .overflow_y_scrollbar()
-                .child(body_col)
+                .child(body_col.pr(px(16.)))
                 .into_any_element()
         };
 

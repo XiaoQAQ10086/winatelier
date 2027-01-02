@@ -21,8 +21,10 @@ use std::fmt::Write as _;
 use std::fs::OpenOptions;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
+pub use wa_compat::{CompatOutcome, OsRequirement};
 use wa_win::reg::{RegData, RegKey, RegRoot, RegView};
 
 pub use catalog::{
@@ -32,6 +34,47 @@ pub use catalog::{
 const VIEW: RegView = RegView::View64;
 const JOURNAL_FILE: &str = "tweak-rollback.json";
 const BACKUPS_DIR: &str = "tweak-backups";
+
+/// Cached Windows build number (e.g. `19045` = Win10 22H2, `22631` = Win11 23H2,
+/// `26100` = Win11 24H2, `26300` = Win11 26H2). Returns `0` if unreadable.
+pub fn current_os_build() -> u32 {
+    static BUILD: OnceLock<u32> = OnceLock::new();
+    *BUILD.get_or_init(|| {
+        wa_win::reg::read_string(
+            RegRoot::LocalMachine,
+            r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+            "CurrentBuildNumber",
+            VIEW,
+        )
+        .and_then(|s| s.trim().parse::<u32>().ok())
+        .unwrap_or(0)
+    })
+}
+
+/// Concise human-readable summary of the host OS build (e.g. `Windows 11 26H2 · Build 26300`).
+pub fn current_os_summary() -> String {
+    static SUMMARY: OnceLock<String> = OnceLock::new();
+    SUMMARY
+        .get_or_init(|| {
+            let build = current_os_build();
+            let family = wa_compat::os_family_label(build);
+            let disp = wa_win::reg::read_string(
+                RegRoot::LocalMachine,
+                r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+                "DisplayVersion",
+                VIEW,
+            )
+            .unwrap_or_default();
+            if build == 0 {
+                "Windows".to_string()
+            } else if disp.trim().is_empty() {
+                format!("{family} · Build {build}")
+            } else {
+                format!("{family} {} · Build {build}", disp.trim())
+            }
+        })
+        .clone()
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SavedRegData {
@@ -109,6 +152,8 @@ pub struct RollbackRecord {
     pub title: String,
     #[serde(default)]
     pub requested_choice: TweakChoice,
+    #[serde(default)]
+    pub previous_choice: Option<TweakChoice>,
     pub timestamp: String,
     pub snapshots: Vec<RegSnapshot>,
     /// Existing keys exported before the write, relative to the data folder.
@@ -137,9 +182,11 @@ impl Default for RollbackJournal {
 #[derive(Clone, Debug)]
 pub struct TweakStatus {
     pub meta: TweakMeta,
-    /// Live choice/third-state. `None` only when the read itself failed.
+    /// Live choice/third-state. `None` when the read failed or the tweak does not
+    /// apply to the host OS build (`!compat.supported`).
     pub reading: Option<TweakReading>,
     pub error: Option<String>,
+    pub compat: CompatOutcome,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -238,20 +285,32 @@ impl TweakService {
 
     /// Read live state for every catalog entry. Strictly read-only.
     pub fn list_status(&self) -> Vec<TweakStatus> {
+        let build = current_os_build();
         TweakId::ALL
             .iter()
             .map(|&id| {
                 let meta = id.meta();
+                let compat = wa_compat::check_requirement(id.os_requirement(), build);
+                if !compat.supported {
+                    return TweakStatus {
+                        meta,
+                        reading: None,
+                        error: None,
+                        compat,
+                    };
+                }
                 match id.read_state() {
                     Ok(reading) => TweakStatus {
                         meta,
                         reading: Some(reading),
                         error: None,
+                        compat,
                     },
                     Err(error) => TweakStatus {
                         meta,
                         reading: None,
                         error: Some(error),
+                        compat,
                     },
                 }
             })
@@ -269,6 +328,14 @@ impl TweakService {
 
     /// Snapshot and apply one catalogue entry.
     pub fn apply(&self, id: TweakId, choice: TweakChoice) -> Result<TweakOutcome, String> {
+        let compat = wa_compat::check_requirement(id.os_requirement(), current_os_build());
+        if !compat.supported {
+            return Err(format!(
+                "当前系统不适用「{}」：{}",
+                id.meta().title_zh,
+                compat.reason_zh.as_deref().unwrap_or("版本不兼容")
+            ));
+        }
         let meta = id.meta();
         let ops = id.actions(choice)?;
         self.apply_plan(id, meta.title_zh, choice, &ops)
@@ -286,6 +353,7 @@ impl TweakService {
         }
         validate_plan(ops)?;
         let mut journal = self.read_journal()?;
+        let previous_choice = id.read_state().ok().and_then(|r| r.choice);
         let seq = journal.records.iter().map(|r| r.seq).max().unwrap_or(0) + 1;
         let backup_rel = format!("{BACKUPS_DIR}/record-{seq:06}");
         let backup_dir = self
@@ -338,6 +406,7 @@ impl TweakService {
             tweak_id: id,
             title: title.to_string(),
             requested_choice: choice,
+            previous_choice,
             timestamp: wa_win::local_time_string(),
             snapshots: snapshots.clone(),
             reg_files,
@@ -416,6 +485,93 @@ impl TweakService {
 
         let meta = id.meta();
         let option = meta.option_zh[choice.index()];
+
+        // Reconcile against any earlier pending record for this same tweak:
+        // - If user manually reverted back to the original pre-WinAtelier state,
+        //   remove all pending records for `id` so Backup & Restore stays clean.
+        // - If user changed a multi-choice tweak to another non-original value,
+        //   collapse into the earliest pending record preserving original snapshots.
+        if let Some(orig_pos) = journal
+            .records
+            .iter()
+            .position(|r| r.tweak_id == id && !r.restored && r.seq != seq)
+        {
+            let orig = journal.records[orig_pos].clone();
+            let snapshots_back_to_orig = !orig.snapshots.is_empty()
+                && orig.snapshots.iter().all(|s| {
+                    RegRoot::parse(&s.root)
+                        .and_then(|root| capture_snapshot(root, &s.subkey, &s.name).ok())
+                        .is_some_and(|cur| cur == *s)
+                });
+            let reverted = orig.previous_choice == Some(choice) || snapshots_back_to_orig;
+
+            if reverted {
+                let removed_seqs: Vec<u64> = journal
+                    .records
+                    .iter()
+                    .filter(|r| r.tweak_id == id && !r.restored)
+                    .map(|r| r.seq)
+                    .collect();
+                journal
+                    .records
+                    .retain(|r| !(r.tweak_id == id && !r.restored));
+                self.save_journal(&journal)?;
+                for rseq in removed_seqs {
+                    let dir = self
+                        .data_dir
+                        .join(BACKUPS_DIR)
+                        .join(format!("record-{rseq:06}"));
+                    let _ = std::fs::remove_dir_all(dir);
+                }
+                let msg = format!(
+                    "「{}」已恢复为修改前状态「{}」，已自动移除对应备份记录",
+                    title, option
+                );
+                self.audit(&msg);
+                return Ok(TweakOutcome {
+                    seq: orig.seq,
+                    changed: ops.len(),
+                    backup_dir: String::new(),
+                    message: msg,
+                });
+            }
+
+            // Still modified -> preserve earliest baseline snapshots & remove redundant records.
+            let keep_seq = orig.seq;
+            let dropped_seqs: Vec<u64> = journal
+                .records
+                .iter()
+                .filter(|r| r.tweak_id == id && !r.restored && r.seq != keep_seq)
+                .map(|r| r.seq)
+                .collect();
+            journal.records[orig_pos].requested_choice = choice;
+            journal.records[orig_pos].timestamp = wa_win::local_time_string();
+            journal
+                .records
+                .retain(|r| !(r.tweak_id == id && !r.restored && r.seq != keep_seq));
+            self.save_journal(&journal)?;
+            for dseq in dropped_seqs {
+                let dir = self
+                    .data_dir
+                    .join(BACKUPS_DIR)
+                    .join(format!("record-{dseq:06}"));
+                let _ = std::fs::remove_dir_all(dir);
+            }
+            let msg = format!(
+                "「{}」已更新为「{}」：写入并回读校验 {} 个值（沿用原始备份 #{keep_seq}）",
+                title,
+                option,
+                ops.len()
+            );
+            self.audit(&msg);
+            return Ok(TweakOutcome {
+                seq: keep_seq,
+                changed: ops.len(),
+                backup_dir: format!("{BACKUPS_DIR}/record-{keep_seq:06}"),
+                message: msg,
+            });
+        }
+
         let msg = format!(
             "「{}」已设为「{}」：写入并回读校验 {} 个值，原值已保存为记录 #{seq}",
             title,
@@ -897,6 +1053,42 @@ mod tests {
     }
 
     #[test]
+    fn manual_revert_to_original_value_removes_core_backup_record() {
+        let f = Fixture::new("manual-revert");
+        let key = RegKey::create(RegRoot::CurrentUser, &f.key, VIEW).unwrap();
+        key.set_u32("flag", 1).unwrap();
+        let sub: &'static str = Box::leak(f.key.clone().into_boxed_str());
+        let svc = TweakService::new(&f.data);
+
+        let change_ops = vec![RegOp {
+            root: RegRoot::CurrentUser,
+            subkey: sub,
+            name: "flag",
+            desired: Some(RegData::Dword(0)),
+        }];
+        svc.apply_plan(
+            TweakId::Widgets,
+            "fixture",
+            TweakChoice::Second,
+            &change_ops,
+        )
+        .unwrap();
+        assert_eq!(svc.pending_count().unwrap(), 1);
+
+        // User manually changes it right back to original DWORD(1) -> backup record auto-removed.
+        let revert_ops = vec![RegOp {
+            root: RegRoot::CurrentUser,
+            subkey: sub,
+            name: "flag",
+            desired: Some(RegData::Dword(1)),
+        }];
+        svc.apply_plan(TweakId::Widgets, "fixture", TweakChoice::First, &revert_ops)
+            .unwrap();
+        assert_eq!(svc.pending_count().unwrap(), 0);
+        assert!(svc.list_records().is_empty());
+    }
+
+    #[test]
     fn corrupt_journal_blocks_changes_and_duplicate_plan_is_rejected() {
         let f = Fixture::new("corrupt");
         std::fs::create_dir_all(&f.data).unwrap();
@@ -929,5 +1121,48 @@ mod tests {
             "read-only status must not create a data directory"
         );
         assert_eq!(svc.pending_count().unwrap(), 0);
+    }
+
+    #[test]
+    fn live_host_readback_and_os_compat_gating_sanity() {
+        let build = current_os_build();
+        assert!(build >= 10240, "expected valid Windows build, got {build}");
+        let dir = std::env::temp_dir().join(format!("wa-tweak-live-ro-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let svc = TweakService::new(&dir);
+        let core = svc.list_status();
+        let errors: Vec<_> = core
+            .iter()
+            .filter_map(|st| st.error.as_ref().map(|e| format!("{:?}: {e}", st.meta.id)))
+            .collect();
+        assert!(
+            errors.is_empty(),
+            "unexpected host readback errors: {errors:?}"
+        );
+        // On Win11 (build >= 22000), Win10-only extended rules must be gated off.
+        let ext = ext_rules::read_extended_statuses();
+        if build >= wa_compat::WIN11_MIN_BUILD {
+            let small_tb = ext
+                .iter()
+                .find(|s| s.rule.id == "dism_008_small_taskbar_icons")
+                .expect("small taskbar rule");
+            assert!(
+                !small_tb.compat.supported && small_tb.active_option.is_none(),
+                "Win10-only rule must be marked unsupported on Win11 (build {build})"
+            );
+            let center_tb = core
+                .iter()
+                .find(|s| s.meta.id == TweakId::CenterTaskbarIcons)
+                .expect("center taskbar tweak");
+            assert!(center_tb.compat.supported);
+        }
+        // On Win11 23H2+, removed Chat button (TaskbarMn) must be gated off.
+        if build >= wa_compat::WIN11_23H2_BUILD {
+            let chat = core
+                .iter()
+                .find(|s| s.meta.id == TweakId::ShowChatButton)
+                .expect("chat button tweak");
+            assert!(!chat.compat.supported && chat.reading.is_none());
+        }
     }
 }

@@ -1,96 +1,154 @@
+<div align="center">
+
 # WinAtelier · Windows 工坊
 
-> 开源、原生、绿色便携的一体化 Windows 系统调优与硬件管理工具箱（Rust + GPUI）
+**专为 Windows 性能优化与系统管理打造的一站式开源绿色工具箱**
+
+<p>
+  <b>简体中文</b> · <a href="./README_EN.md">English</a>
+</p>
+
+<p>
+  <a href="https://github.com/XiaoQAQ10086/winatelier/releases"><img src="https://img.shields.io/badge/Version-V%200.2.0-007AFF?style=flat-square" alt="Version V 0.2.0"></a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D6?style=flat-square&logo=windows" alt="Windows 10/11 x64">
+  <img src="https://img.shields.io/badge/Portable-单文件绿色便携-16A34A?style=flat-square" alt="Portable">
+  <img src="https://img.shields.io/badge/Zero%20Telemetry-无遥测%20%2F%20不写注册表-475569?style=flat-square" alt="No Telemetry">
+  <a href="#开源协议"><img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-6366F1?style=flat-square" alt="License"></a>
+</p>
+
+<p>
+  <a href="https://github.com/XiaoQAQ10086/winatelier/releases"><img src="https://img.shields.io/badge/GitHub%20Releases-下载最新版-181717?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
+  &nbsp;
+  <a href="https://pan.quark.cn/s/b8e174b5bed7"><img src="https://img.shields.io/badge/夸克网盘-高速下载-0066FF?style=for-the-badge" alt="夸克网盘下载"></a>
+  &nbsp;
+  <a href="https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234"><img src="https://img.shields.io/badge/百度网盘-提取码%201234-2932E1?style=for-the-badge" alt="百度网盘下载"></a>
+</p>
+
+</div>
 
 > [!NOTE]
-> **🚧 开发状态说明**：本项目目前仍在**持续完善与积极开发中**（当前内部迭代版本 `v68-rc`），界面细节、功能模块与兼容性仍在不断打磨。本仓库当前仅同步源代码，暂不发布预编译 Release 资产包。
+> **开发状态说明**：本项目目前处于持续迭代与积极完善阶段（当前版本 **`V 0.2.0`**）。部分功能在不同 Windows 版本下仍在持续验证与打磨，欢迎通过 [Issues](https://github.com/XiaoQAQ10086/winatelier/issues) 附带导出日志反馈问题或建议
 
 ---
 
-## 核心特性
+## 🎬 功能演示视频
 
-WinAtelier 致力于用 **单一原生 Rust 绿色便携可执行文件** 整合常用的 Windows 系统管理、性能调度与硬件诊断工具，采用 **Apple macOS 视觉与流畅动效语言**（GPUI + Windows DirectWrite + D3D11，静态链接 MSVC CRT，无需安装 .NET / VC++ / WebView2 / Python）。
+<div align="center">
 
-### 1. 性能调度
-- **进程管理**：虚拟化高帧率进程列表（带常显可拖拽滚动条、同名进程分组与扁平视图、真实程序图标、实时 CPU / 内存 / 磁盘吞吐指标，DWM 隐身窗口过滤避免 UWP 壳宿主误归类），支持实时调整 CPU 优先级、CPU 亲和性（含大小核与超线程区分）、I/O 优先级、内存优先级、GPU 优先级、Win11 效能模式（EcoQoS）、内存工作集整理及同名进程组批量右键操作；采样在后台线程执行，最小化/托盘或被全屏应用完全遮挡时自动休眠降占用
-- **内存整理**：基于原生 Windows NT 内存管理接口实现全部 8 项清理区域（进程工作集、系统文件缓存、低优先级备用列表、备用列表 Standby List、物理内存页合并、注册表缓存、已修改页面列表、已修改文件缓存刷盘），提供「游戏防卡顿 / 日常均衡 / 深度释放 / 自定义」四档预设及阈值/定时自动清理，并与托盘右键「整理内存」实时联动
-- **规则中心**：按进程配置常驻自动化规则（优先级、亲和性、效能模式、CPU 限流、实例数限制、防睡眠、电源计划联动、看门狗重启等），存在生效规则时后台自动监听并应用
+<!--
+  【上传视频到 GitHub README 的 2 步方法】
+  1. 在 GitHub 网页端打开本 README.md（或任意 Issue 输入框），直接拖入本地文件：
+     promo-video/out/WinAtelier-Promo-GitHub.mp4（4.96 MB，1080p，低于 GitHub 10 MB 限额）
+  2. 将 GitHub 自动生成的 https://github.com/user-attachments/assets/xxxxxxxx 链接替换下方占位行即可直接内嵌高清播放器！
+-->
 
-### 2. 清理与管理
-- **卸载与清理**：
-  - 深度程序卸载器（卸载后自动扫描残留文件与注册表项，支持打开安装目录、注册表与官网）
-  - 系统与浏览器垃圾清理（覆盖 Windows 临时文件与 17 类浏览器缓存）+ 16 类注册表失效项扫描（扫描阶段内置 ACL 权限预检跳过 `TrustedInstaller` 锁定键，扫描结果默认全选），清理前可选自动备份并统一归口至「备份与还原」
-  - 内置文件多算法哈希/数字签名校验与多轮安全粉碎工具
-- **系统管理**（独立侧边栏一级页面，统一真实软件图标、胶囊开关、固定列宽操作栏与全行右键菜单）：
-  - **启动项管理**（覆盖注册表 Run/Policies、`StartupApproved` 启停状态、启动文件夹、UWP `StartupTask` 与第三方登录计划任务）
-  - **商店应用管理**（四步深度零残留卸载：结束占用进程 → 移除 Appx 与系统预装包 → 清理用户/系统 Packages 目录与 AppModel 注册表残留）
-  - **系统服务**（支持 `全部 / 系统服务 / 驱动程序` 三段分离管理，区分 Win32 服务与内核/文件系统驱动）
-  - **计划程序任务管理**（展示程序说明与触发条件，支持一键隐藏 Microsoft 官方条目）
-  - 以及 **程序组件**、**右键菜单**、**系统更新（KB）**、**浏览器扩展** 管理
-- **WebView2 在线下载与精简**：
-  - 直连微软官方源下载原版安装包并强制校验 Microsoft Authenticode 数字签名；若本机已安装则在下载验签后彻底卸载旧版再精简部署并写入标准注册表登记
-  - 实时探测本机 EdgeUpdate 状态，提供即时生效的 EdgeCore 清理、阻止系统更新回装 Edge、崩溃报告残留清理、遥测关闭与 WidevineCdm 管理，并内置彻底卸载 WebView2 与 Microsoft Edge 流程
+<!-- 请将下一行替换为拖入 WinAtelier-Promo-GitHub.mp4 后 GitHub 生成的视频附件链接 -->
+> 🎥 **宣传演示视频（60s · 1080p）**：上传 `promo-video/out/WinAtelier-Promo-GitHub.mp4` 至 GitHub 后将自动在此内嵌播放。
 
-### 3. 系统调优与安全回滚
-- **系统调优**：覆盖界面体验、资源管理器、任务栏、网络性能、隐私安全与系统服务的数十项可逆注册表调优与 14 项系统服务/内核开关（VBS、TCP BBR2、DEP、内存压缩、休眠、保留存储等）、Edge 自启与后台服务管理、Windows 快捷管理工具入口及 Windows Defender 实时状态与彻底卸载（不可逆，不提供还原）
-- **电源计划**：按子组折叠展示全部 Windows 电源设置（含隐藏项，双击直达注册表），默认同时展示 AC（接通电源）与 DC（使用电池）列，支持新建/删除自定义电源计划、锁定当前电源计划防篡改、自动备份撤销，以及**跨设备便携导入/导出电源配置文件（JSON / XML）**
-- **备份与还原**：统一按时间倒序管理「系统调优」历史快照（核心调优 / 高级调优 / 系统开关，含 CLSID 键树与 `.reg` 真实回滚校验）以及「系统清理 / 卸载残留」备份包，支持按类别筛选、查看原值详情与单条精准恢复
-
-### 4. 硬件概览与全局体验
-- **硬件与系统概览**：单框全览整机真实配置并支持一键复制配置单，同时提供 **处理器 / 主板 / 显卡 / 显示器 / 内存 / 硬盘 / 网卡 / 声卡** 8 个独立专业详情页，采用纯用户态底层接口（零内核驱动、零反作弊冲突）：
-  - 原生 x86_64 `CPUID`（Family/Model/Stepping、完整指令集徽章、L1/L2/L3 缓存与路数）+ 逻辑核心实时频率刷新
-  - 通用 `CfgMgr32` PCIe 总线接口（如 `PCIe 4.0 x16 @ 4.0 x16`）+ 动态 `NVML` 实时核心/显存频率、温度、风扇、功耗、负载、显存占用与 VBIOS/CUDA 信息
-  - 原生 `GetSystemFirmwareTable('RSMB')` SMBIOS 固件解析与 `DeviceIoControl` NVMe SMART/Health（实时温度、磨损与剩余寿命、备用块、累计读写 TB、通电小时与异常断电）
-- **全局快捷搜索（`Ctrl+K`）**：窗口居中毛玻璃液态玻璃搜索面板，支持关键词直达全站所有页面、调优选项、系统开关、内存清理区域、硬件详页、已装程序与运行进程
-- **完整诊断日志与系统托盘**：记录本次与上次会话操作及环境摘要、支持一键导出；最小化/托盘或被其他窗口完全遮挡时自动暂停轮询并压缩工作集内存；内置 `RTSSHooksCompatibility` 导出符号避免微星小飞机（RTSS）OSD 遮挡
+</div>
 
 ---
 
-## 技术架构
+## 📥 下载与使用
 
-采用严格分层的多 Crate Workspace 架构，内置自动化架构守卫测试（`crates/wa-ui/tests/arch_guard.rs`）：
+| 下载渠道 | 地址 | 说明 |
+| :--- | :--- | :--- |
+| **GitHub Releases** | [前往发布页](https://github.com/XiaoQAQ10086/winatelier/releases) | 官方源码同步发布，含完整更新日志与 SHA-256 校验值 |
+| **夸克网盘** | [点击直达夸克网盘](https://pan.quark.cn/s/b8e174b5bed7) | 国内高速直连镜像 |
+| **百度网盘** | [点击直达百度网盘](https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234) | 提取码：**`1234`** |
+
+**绿色便携设计：**
+- **零运行库依赖**：单文件原生编译，静态链接 MSVC CRT，无需安装 .NET / VC++ / WebView2 / Python
+- **数据严格隔离**：所有配置、规则、备份与会话日志默认且仅存放在程序所在目录的 `data\` 文件夹内，绝不写入 C 盘 `AppData` 用户目录或注册表；整个文件夹拷贝即迁移
+- **彻底卸载无残留**：内置一键卸载入口，自动清理开机自启、快捷方式、自启注册表项及全部程序与数据目录
+- **极低后台占用**：最小化到系统托盘或窗口被全屏游戏/应用遮挡时自动休眠暂停界面轮询并压缩工作集内存，常驻 CPU 占用趋近 `0%`
+
+---
+
+## ✨ 核心功能一览
+
+| 领域 | 模块 | 核心能力 |
+| :--- | :--- | :--- |
+| **性能调度** | **进程管理** | 实时 CPU / 内存 / 磁盘吞吐监测，进程分组与扁平视图，实时调整 CPU 优先级、亲和性（区分大小核与超线程）、I/O / 内存 / GPU 优先级、Win11 效能模式（EcoQoS）与工作集整理 |
+| **性能调度** | **规则中心** | 按进程配置常驻自动化规则（优先级、亲和性、效能模式、CPU 限流、实例数限制、防睡眠、电源计划联动、看门狗重启），存在启用规则时后台自动监听并生效 |
+| **性能调度** | **内存整理** | 原生 NT 内存管理接口覆盖全部 8 项内核清理区域，提供「游戏防卡顿 / 日常均衡 / 深度释放 / 自定义」预设及阈值/定时自动清理，并与托盘右键联动 |
+| **清理与管理** | **卸载与清理** | 深度程序卸载 + 卸载后残留扫描；Windows 与 17 类浏览器垃圾清理 + 16 类注册表失效项清理（内置 ACL 权限预检跳过锁定键）；内置多算法哈希/签名校验与文件粉碎 |
+| **清理与管理** | **系统管理** | 8 大统一管理器：启动项管理、商店应用深度卸载、系统服务与驱动程序分离管理、计划程序任务管理、程序组件、右键菜单、系统更新（KB）、浏览器扩展 |
+| **清理与管理** | **WebView2 精简** | 直连微软官方源下载并强制验签，支持先彻底卸载旧版再精简部署、EdgeUpdate 策略控制、崩溃报告/遥测清理及彻底卸载 Edge / WebView2 |
+| **调优与电源** | **系统调优** | 按分类管理核心/扩展注册表调优、14 项系统服务与内核开关（VBS、BBR2、DEP、内存压缩、休眠、保留存储等）、Edge 自启服务与 Defender 彻底卸载；自动识别 Win10/Win11 版本并实读真机状态 |
+| **调优与电源** | **电源计划** | 折叠展示全部 Windows 电源设置（含隐藏项，双击直达注册表）及电源模式覆盖，支持 AC/DC 同屏编辑、计划锁定防篡改与跨设备配置文件导入/导出 |
+| **调优与电源** | **备份与还原** | 按时间倒序集中管理全部系统调优快照（支持精确单条回滚，手动改回原值自动清理记录）与清理/卸载备份 |
+| **硬件与体验** | **硬件概览 & 全局工具** | 纯用户态零驱动读取整机配置与 8 大硬件详页（CPUID 指令集、PDH 实时核心频率、CfgMgr32 PCIe 通道、NVML 显卡传感器、SMBIOS 固件、NVMe SMART 健康度）；`Ctrl+K` 全局快捷搜索、完整诊断日志导出、无 API 限流自动检查更新 |
+
+<details>
+<summary><b>展开查看全部模块详细说明</b></summary>
+
+### 1. 性能调度与内存管理
+- **进程管理**：虚拟化进程表格配备常显可拖拽滚动条、真实程序图标与 DWM 隐身窗口过滤（避免 UWP 壳宿主误归类），支持同名进程组批量右键操作与实时指标排序
+- **内存整理**：覆盖进程工作集、系统文件缓存、低优先级备用列表、备用列表（Standby List）、物理内存页合并、注册表缓存、已修改页面列表与已修改文件缓存刷盘 8 项内核区域
+- **规则中心**：灵活按进程配置启动即生效的常驻规则，最小化常驻托盘即可自动守护游戏与生产力应用
+
+### 2. 深度清理与系统管理
+- **卸载与清理**：先调用程序自带卸载程序，随后自动深度扫描残留文件与注册表项；清理结果默认全选，清理前可选自动备份并统一归口至「备份与还原」
+- **系统管理**：每行统一软件图标、胶囊开关、固定列宽操作栏（打开文件位置 / 打开注册表条目 / 卸载）与全行右键菜单；支持一键隐藏 Microsoft 官方条目
+
+### 3. 系统调优、电源计划与安全回滚
+- **真机状态如实回读与跨版本门控**：每一项系统调优均直接读取本机注册表与系统命令真实状态，绝不猜测；基于 Windows Build 号自动识别 Win10 与 Win11 专属项，对当前系统不适用的选项自动置灰标注，避免跨版本误写
+- **完整可回滚保障**：每次调优写入前自动备份原始注册表值与 UTF-16 `.reg` 快照并在写入后回读校验；若用户手动改回原始值，对应备份记录会自动清理保持列表整洁
+- **电源计划**：完整展示所有隐藏电源参数，导入第三方配置时自动新建独立电源计划，不破坏系统默认「平衡 / 高性能 / 节能」方案
+
+### 4. 纯用户态硬件探测与诊断支持
+- 全程零内核驱动、零反作弊冲突，不触发游戏保护系统拦截；内置 `RTSSHooksCompatibility` 导出符号防止微星小飞机（RTSS）OSD 遮挡软件界面
+- 日志页面完整记录上次与本次会话、Windows Build / EditionID、硬件摘要、全量系统调优操作及异常堆栈，支持一键导出 UTF-8 日志用于快速定位问题
+
+</details>
+
+---
+
+## 🏗️ 技术架构
+
+采用严格分层的多 Crate Workspace 架构，并通过自动化架构门禁测试（`crates/wa-ui/tests/arch_guard.rs`）持续约束边界：
 
 | Crate | 职责 |
 | :--- | :--- |
-| `wa-core` | 纯领域模型、规则数据结构与策略逻辑（零 Win32 依赖） |
-| `wa-win` | **唯一允许包含 `unsafe` Win32 API 调用的底层封装层**（进程、注册表、服务、计划任务、内存清理、原生硬件探测、加密签名、电源、托盘等） |
-| `wa-engine` | 规则引擎与事件审计日志 |
-| `wa-feature-process` | 进程监控、调优与规则自动化执行 |
+| `wa-compat` | Windows Build 版本检测与跨版本兼容能力规则（纯 Rust，零 Win32 依赖） |
+| `wa-core` | 领域模型、规则数据结构与策略逻辑（零 Win32 依赖） |
+| `wa-win` | 唯一允许包含 `unsafe` Win32 API 的底层封装层（进程、注册表、服务、任务计划、内存、硬件、电源、WinHTTP 等） |
+| `wa-engine` | 后台规则引擎与会话审计日志 |
+| `wa-feature-process` | 进程监控、调优控制与规则自动化执行 |
 | `wa-feature-uninstall` | 卸载器、残留扫描、垃圾/注册表清理、8 大系统管理器与文件工具 |
-| `wa-feature-tweak` | 系统调优、高级规则、WebView2 精简、硬件直采与统一备份还原引擎 |
-| `wa-feature-defender` | Windows Defender 独立只读探针与彻底卸载模块 |
-| `wa-feature-powersettings` | 电源计划全量读写、锁定、回滚与跨设备配置导入导出 |
-| `wa-app` | 应用组合根（配置、会话日志、单实例唤醒与统一 Facade） |
-| `wa-ui` | GPUI 原生界面层（严禁直连 `wa-win`，全部经 `wa-app` 调度） |
+| `wa-feature-tweak` | 系统调优、扩展规则、WebView2 精简、硬件探测与统一备份还原引擎 |
+| `wa-feature-defender` | Windows Defender 只读状态探测与彻底移除模块 |
+| `wa-feature-powersettings` | 电源计划全量读写、覆盖层管理、计划锁定与配置导入导出 |
+| `wa-app` | 应用组合根、配置管理、无频控 Atom 更新检查与统一门面 |
+| `wa-ui` | 原生 GPU 渲染界面层（严禁直连 `wa-win`，所有系统能力经 `wa-app` 调度） |
 
 ---
 
-## 构建与运行
+## 🛠️ 本地构建
 
 ### 环境要求
 - **操作系统**：Windows 10 22H2 x64 或 Windows 11 x64
 - **工具链**：Rust（Edition 2024，`x86_64-pc-windows-msvc`）与 Windows 10/11 SDK（用于 `mt.exe` 合并清单）
 
-### 本地编译
+### 编译与验证
 
 ```powershell
-# 格式化、静态检查与全部单元测试
+# 1. 代码格式化、静态检查与全量测试（含架构守卫）
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 
-# 编译 Release 可执行文件
+# 2. 编译 Release 单文件可执行程序
 cargo build --release --bin winatelier
 
-# 合并应用清单（requireAdministrator / Common-Controls v6 / SegmentHeap）
+# 3. 合并应用清单（requireAdministrator / Common-Controls v6 / SegmentHeap）
 $mt = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\mt.exe' | Sort-Object FullName -Descending | Select-Object -First 1
 & $mt.FullName -nologo -manifest .\crates\wa-ui\assets\winatelier.manifest "-outputresource:.\target\release\winatelier.exe;#1"
 ```
 
-运行后所有配置、备份与会话日志均保存在程序同级 `data\` 目录下，绿色便携不污染系统。
-
 ---
 
-## 开源协议
+## 📄 开源协议
 
-本项目采用 **MIT OR Apache-2.0** 双许可协议。
+本项目基于 **MIT OR Apache-2.0** 双许可协议开源

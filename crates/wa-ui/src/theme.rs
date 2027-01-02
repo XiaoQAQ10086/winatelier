@@ -5,7 +5,7 @@
 //! scrollbars, focus rings, and DirectWrite `Microsoft YaHei UI` match seamlessly.
 
 use gpui_kit::component::{Theme, ThemeMode as GpuiThemeMode};
-use gpui_kit::{App, Hsla, Rgba, Window, rgb};
+use gpui_kit::{App, BoxShadow, Hsla, Rgba, Window, point, px, rgb};
 
 pub const UI_FONT_FAMILY: &str = "Microsoft YaHei UI";
 
@@ -103,6 +103,128 @@ pub fn floating_surface(p: Palette) -> Hsla {
     } else {
         with_alpha(hex(0xffffff), 0.96)
     }
+}
+
+/// Structural navigation chrome material subtly deeper than primary cards so
+/// content surfaces visually elevate forward above the sidebar.
+#[inline]
+pub fn sidebar_surface(p: Palette) -> Hsla {
+    if p.dark { hex(0x18181c) } else { hex(0xf6f6fa) }
+}
+
+/// Soft 2-layer Apple elevation shadow for Tier 1 workspace cards.
+pub fn card_shadows(p: Palette) -> Vec<BoxShadow> {
+    if p.dark {
+        vec![BoxShadow {
+            color: with_alpha(hex(0x000000), 0.28),
+            offset: point(px(0.), px(2.)),
+            blur_radius: px(8.),
+            spread_radius: px(-1.),
+            inset: false,
+        }]
+    } else {
+        vec![
+            BoxShadow {
+                color: with_alpha(hex(0x000000), 0.045),
+                offset: point(px(0.), px(1.)),
+                blur_radius: px(2.),
+                spread_radius: px(0.),
+                inset: false,
+            },
+            BoxShadow {
+                color: with_alpha(hex(0x000000), 0.05),
+                offset: point(px(0.), px(4.)),
+                blur_radius: px(14.),
+                spread_radius: px(-2.),
+                inset: false,
+            },
+        ]
+    }
+}
+
+/// Crisp floating elevation shadow for dropdowns, context menus, and tooltips.
+pub fn popover_shadows(p: Palette) -> Vec<BoxShadow> {
+    vec![
+        BoxShadow {
+            color: with_alpha(hex(0x000000), if p.dark { 0.44 } else { 0.16 }),
+            offset: point(px(0.), px(12.)),
+            blur_radius: px(32.),
+            spread_radius: px(-4.),
+            inset: false,
+        },
+        BoxShadow {
+            color: with_alpha(hex(0x000000), if p.dark { 0.28 } else { 0.08 }),
+            offset: point(px(0.), px(2.)),
+            blur_radius: px(8.),
+            spread_radius: px(0.),
+            inset: false,
+        },
+    ]
+}
+
+/// Authoritative layered elevation shadow for centered modal sheets & dialogs.
+pub fn modal_shadows(p: Palette) -> Vec<BoxShadow> {
+    vec![
+        BoxShadow {
+            color: with_alpha(hex(0x000000), if p.dark { 0.52 } else { 0.20 }),
+            offset: point(px(0.), px(22.)),
+            blur_radius: px(56.),
+            spread_radius: px(-6.),
+            inset: false,
+        },
+        BoxShadow {
+            color: with_alpha(hex(0x000000), if p.dark { 0.32 } else { 0.10 }),
+            offset: point(px(0.), px(6.)),
+            blur_radius: px(18.),
+            spread_radius: px(0.),
+            inset: false,
+        },
+    ]
+}
+
+/// Unified high-contrast OFF track color for capsule switches (visibly distinct
+/// even when nested inside `inset_card()` in Dark Theme).
+#[inline]
+pub fn switch_track_off(p: Palette) -> Hsla {
+    if p.dark { hex(0x3a3a44) } else { hex(0xd1d1d6) }
+}
+
+/// Unified accent-tinted row hover highlight across all lists & tables.
+#[inline]
+pub fn row_hover_bg(p: Palette) -> Hsla {
+    with_alpha(p.accent, if p.dark { 0.14 } else { 0.08 })
+}
+
+/// Immediate pointer-down press tint for list rows & selectable tiles.
+#[inline]
+pub fn row_press_bg(p: Palette) -> Hsla {
+    with_alpha(p.accent, if p.dark { 0.22 } else { 0.14 })
+}
+
+/// Subtle neutral hover surface for icon buttons, nav items, and group headers.
+#[inline]
+pub fn subtle_hover_bg(p: Palette) -> Hsla {
+    if p.dark {
+        with_alpha(hex(0xffffff), 0.07)
+    } else {
+        with_alpha(hex(0x000000), 0.048)
+    }
+}
+
+/// Immediate neutral press surface for icon buttons, nav items, and group headers.
+#[inline]
+pub fn subtle_press_bg(p: Palette) -> Hsla {
+    if p.dark {
+        with_alpha(hex(0xffffff), 0.12)
+    } else {
+        with_alpha(hex(0x000000), 0.09)
+    }
+}
+
+/// Consistent dimming scrim behind centered modal dialogs.
+#[inline]
+pub fn modal_scrim(p: Palette) -> Hsla {
+    with_alpha(hex(0x000000), if p.dark { 0.52 } else { 0.28 })
 }
 
 thread_local! {

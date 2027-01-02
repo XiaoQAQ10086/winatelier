@@ -29,8 +29,8 @@ use gpui_kit::*;
 
 use wa_app::{AppCtx, LanguageMode, ThemeMode};
 use wa_core::{
-    ChangeRecord, DefaultRule, GpuPriority, IoPriority, Matcher, MemoryPriority, PriorityClass,
-    ProcessKey, ProcessRow, RuleValue,
+    DefaultRule, GpuPriority, IoPriority, Matcher, MemoryPriority, PriorityClass, ProcessKey,
+    ProcessRow, RuleValue,
 };
 
 use crate::i18n::tr;
@@ -42,10 +42,14 @@ use crate::pages::memory::MemoryCleanerUiState;
 use crate::pages::power::PowerUiState;
 use crate::pages::rules::AdvRuleCat;
 use crate::pages::tweaks::TweakUiState;
+use crate::pages::update_modal::UpdateUiState;
 use crate::pages::webview2::WebView2UiState;
 use crate::process_model::SortCol;
-use crate::theme::{apply_theme, hex, pal, with_alpha};
-use crate::widgets::{card, divider, inset_card, pill, small_button};
+use crate::theme::{
+    apply_theme, card_shadows, hairline_border, hex, pal, popover_shadows, row_press_bg,
+    sidebar_surface, with_alpha,
+};
+use crate::widgets::{divider, pill};
 
 pub const GAP: f32 = 12.0;
 pub const SIDEBAR_W: f32 = 236.0;
@@ -90,6 +94,23 @@ impl Page {
             Page::Hardware => tr("硬件概览", "Hardware"),
             Page::Logs => tr("日志", "Logs"),
             Page::Settings => tr("设置", "Settings"),
+        }
+    }
+
+    pub fn order_index(self) -> usize {
+        match self {
+            Page::Processes => 0,
+            Page::Memory => 1,
+            Page::Rules => 2,
+            Page::Uninstaller => 3,
+            Page::SysManager => 4,
+            Page::WebView2 => 5,
+            Page::Tweaks => 6,
+            Page::Power => 7,
+            Page::BackupRestore => 8,
+            Page::Hardware => 9,
+            Page::Logs => 10,
+            Page::Settings => 11,
         }
     }
 }
@@ -144,6 +165,7 @@ pub struct WinAtelierApp {
     pub ctx: AppCtx,
     pub page: Page,
     pub page_transition_gen: u64,
+    pub page_transition_dir: f32,
     pub nav_collapsed: [bool; 4],
     pub dark: bool,
     pub theme_mode: ThemeMode,
@@ -180,9 +202,9 @@ pub struct WinAtelierApp {
     pub proc_scroll: UniformListScrollHandle,
 
     // Overlays & modals
-    pub undo_modal_open: bool,
     pub palette_open: bool,
     pub palette_opening: bool,
+    pub update: UpdateUiState,
     pub palette_gen: u64,
     pub palette_blur_bg: Option<Arc<RenderImage>>,
     pub palette_input: Entity<InputState>,
@@ -207,7 +229,7 @@ pub struct WinAtelierApp {
     pub proc_rule_pat_input: Entity<InputState>,
     pub proc_rule_pattern: String,
     pub proc_rule_priority: Option<PriorityClass>,
-    pub proc_rule_aff_idx: usize,
+    pub proc_rule_aff_mask: Option<u64>,
     pub proc_rule_io: Option<IoPriority>,
     pub proc_rule_mem: Option<MemoryPriority>,
     pub proc_rule_gpu: Option<GpuPriority>,
@@ -746,10 +768,19 @@ impl WinAtelierApp {
         let focus_handle = cx.focus_handle();
         window.focus(&focus_handle, cx);
 
+        // Automatic silent upstream GitHub update check once on startup (background thread)
+        cx.spawn(async move |this, cx| {
+            let _ = this.update(cx, |app, cx| {
+                app.check_updates_async(false, cx);
+            });
+        })
+        .detach();
+
         Self {
             ctx,
             page: Page::Processes,
             page_transition_gen: 0,
+            page_transition_dir: 1.0,
             nav_collapsed: [false; 4],
             dark,
             theme_mode: settings.theme,
@@ -782,9 +813,9 @@ impl WinAtelierApp {
             multi_mode: false,
             multi_selected: HashSet::new(),
             proc_scroll: UniformListScrollHandle::new(),
-            undo_modal_open: false,
             palette_open: false,
             palette_opening: false,
+            update: UpdateUiState::new(),
             palette_gen: 0,
             palette_blur_bg: None,
             palette_input,
@@ -803,7 +834,7 @@ impl WinAtelierApp {
             proc_rule_pat_input,
             proc_rule_pattern: String::new(),
             proc_rule_priority: None,
-            proc_rule_aff_idx: 0,
+            proc_rule_aff_mask: None,
             proc_rule_io: None,
             proc_rule_mem: None,
             proc_rule_gpu: None,
@@ -866,6 +897,11 @@ impl WinAtelierApp {
     pub fn set_page(&mut self, page: Page, cx: &mut Context<Self>) {
         if self.page != page {
             let from = self.page.title();
+            self.page_transition_dir = if page.order_index() >= self.page.order_index() {
+                1.0
+            } else {
+                -1.0
+            };
             self.page = page;
             self.page_transition_gen = self.page_transition_gen.wrapping_add(1);
             self.context_menu = None;
@@ -1672,6 +1708,38 @@ impl WinAtelierApp {
                     app.trigger_memory_clean(None, "快捷搜索", cx);
                 }),
             },
+            CommandItem {
+                category: "动作",
+                title: tr("检查软件更新", "Check for Updates").into(),
+                subtitle: "查询上游公开订阅源并查看更新日志（无 API 限流）".into(),
+                run: Rc::new(|app, _, cx| {
+                    app.check_updates_async(true, cx);
+                }),
+            },
+            CommandItem {
+                category: "下载",
+                title: tr("夸克网盘下载", "Download via Quark Drive").into(),
+                subtitle: "在浏览器打开 WinAtelier 夸克网盘官方下载链接".into(),
+                run: Rc::new(|app, _, _| {
+                    if let Err(err) = wa_app::open_url(wa_app::QUARK_PAN_URL) {
+                        app.set_notice(false, err);
+                    }
+                }),
+            },
+            CommandItem {
+                category: "下载",
+                title: tr(
+                    "百度网盘下载（提取码 1234）",
+                    "Download via Baidu Drive (pwd: 1234)",
+                )
+                .into(),
+                subtitle: "在浏览器打开 WinAtelier 百度网盘官方下载链接（提取码 1234）".into(),
+                run: Rc::new(|app, _, _| {
+                    if let Err(err) = wa_app::open_url(wa_app::BAIDU_PAN_URL) {
+                        app.set_notice(false, err);
+                    }
+                }),
+            },
         ];
         // Index all 8 Mem Reduct kernel memory regions for Spotlight search
         for region in wa_app::MemoryRegion::ALL {
@@ -1863,8 +1931,8 @@ impl WinAtelierApp {
                 ),
                 (
                     "电源",
-                    "取消隐藏全部电源设置 / 撤销上次电源更改",
-                    "在电源计划页一键展开全部隐藏项或回滚最近一次电源修改",
+                    "取消隐藏全部电源设置",
+                    "在电源计划页一键展开 Windows 隐藏的高级电源参数",
                     Page::Power,
                 ),
                 (
@@ -2119,6 +2187,7 @@ impl WinAtelierApp {
             let close_press = crate::theme::mix(p.danger, hex(0x000000), 0.16);
             div()
                 .id(id)
+                .relative()
                 .w(px(36.))
                 .h(px(28.))
                 .rounded(px(8.))
@@ -2136,9 +2205,9 @@ impl WinAtelierApp {
                 })
                 .active(move |s| {
                     if close {
-                        s.bg(close_press).text_color(p.on_danger)
+                        s.bg(close_press).text_color(p.on_danger).top(px(0.5))
                     } else {
-                        s.bg(press_bg).text_color(p.fg)
+                        s.bg(press_bg).text_color(p.fg).top(px(0.5))
                     }
                 })
                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -2190,7 +2259,8 @@ impl WinAtelierApp {
                     .child(
                         div()
                             .text_size(px(13.))
-                            .text_color(p.muted)
+                            .font_medium()
+                            .text_color(p.body)
                             .child(self.page.title()),
                     ),
             )
@@ -2249,6 +2319,7 @@ impl WinAtelierApp {
 
         let cmd_btn = div()
             .id("side-quick-jump")
+            .relative()
             .w_full()
             .h(px(30.))
             .px(px(9.))
@@ -2259,7 +2330,7 @@ impl WinAtelierApp {
                 with_alpha(p.fg, 0.055)
             })
             .border_1()
-            .border_color(crate::theme::hairline_border(p))
+            .border_color(hairline_border(p))
             .flex()
             .flex_row()
             .items_center()
@@ -2272,7 +2343,7 @@ impl WinAtelierApp {
                     with_alpha(p.fg, 0.09)
                 })
             })
-            .active(move |s| s.bg(press_bg))
+            .active(move |s| s.bg(press_bg).top(px(0.5)))
             .on_click(cx.listener(|this, _, window, cx| {
                 this.open_palette(window, cx);
                 cx.notify();
@@ -2313,6 +2384,7 @@ impl WinAtelierApp {
                 .gap(px(5.))
                 .cursor_pointer()
                 .hover(move |s| s.bg(hover_bg))
+                .active(move |s| s.bg(press_bg))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.nav_collapsed[idx] = !this.nav_collapsed[idx];
                     cx.notify();
@@ -2336,14 +2408,23 @@ impl WinAtelierApp {
             } else {
                 with_alpha(p.surface, 0.0)
             };
+            let active_bd = with_alpha(p.accent, if p.dark { 0.24 } else { 0.16 });
+            let active_press = row_press_bg(p);
             div()
                 .id(id)
+                .relative()
                 .w_full()
                 .h(px(36.))
                 .pl(px(11.))
                 .pr(px(12.))
                 .rounded(px(9.))
                 .bg(bg)
+                .border_1()
+                .border_color(if active {
+                    active_bd
+                } else {
+                    with_alpha(p.surface, 0.0)
+                })
                 .flex()
                 .flex_row()
                 .items_center()
@@ -2351,7 +2432,10 @@ impl WinAtelierApp {
                 .cursor_pointer()
                 .when(!active, |el| {
                     el.hover(move |s| s.bg(hover_bg))
-                        .active(move |s| s.bg(press_bg))
+                        .active(move |s| s.bg(press_bg).top(px(0.5)))
+                })
+                .when(active, |el| {
+                    el.active(move |s| s.bg(active_press).top(px(0.5)))
                 })
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.set_page(target, cx);
@@ -2485,15 +2569,21 @@ impl WinAtelierApp {
                 ));
         }
 
-        card()
+        div()
             .w(px(SIDEBAR_W))
             .h_full()
             .p(px(10.))
+            .rounded(px(14.))
+            .bg(sidebar_surface(p))
+            .border_1()
+            .border_color(hairline_border(p))
+            .shadow(card_shadows(p))
             .flex_shrink_0()
             .child(
                 div()
                     .relative()
                     .size_full()
+                    .min_w_0()
                     .overflow_y_scrollbar()
                     .child(items)
                     .child(nav_rail(self.nav_indicator_y(), p.accent)),
@@ -2541,33 +2631,32 @@ impl WinAtelierApp {
                             .justify_center()
                             .cursor_pointer()
                             .hover(move |s| s.bg(with_alpha(tone, 0.16)))
+                            .active(move |s| s.bg(with_alpha(tone, 0.26)))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.notice = None;
                                 cx.notify();
                             }))
                             .child(icon(Glyph::Close, 9.5, tone)),
                     )
-                    .with_animation(
+                    .relative()
+                    .with_spring(
                         ElementId::Name(format!("notice-enter-{ngen}").into()),
-                        Animation::new(Duration::from_millis(160)),
-                        |el, u| {
-                            let e = icons::apple_ease_out(u);
-                            el.opacity(0.3 + 0.7 * e).mt(px((1.0 - e) * 3.0))
+                        SpringAnimation::new(icons::spring_popover())
+                            .to(1.0_f32)
+                            .from(0.0_f32)
+                            .with_epsilon(0.002),
+                        |el, v| {
+                            el.opacity((0.2 + 0.8 * v).clamp(0.0, 1.0))
+                                .top(px((1.0 - v) * 5.0))
                         },
                     ),
             );
         }
 
         let line = if i18n::is_english() {
-            format!(
-                "Ready · Changes record original values and verify read-back · Rollback: {} undoable",
-                self.ctx.processes().active_undo_count()
-            )
+            format!("Ready · {}", wa_app::APP_VERSION)
         } else {
-            format!(
-                "就绪 · 所有改动先记原值再改并读回确认 · 回滚日志：{} 条可撤销",
-                self.ctx.processes().active_undo_count()
-            )
+            format!("就绪 · {}", wa_app::APP_VERSION)
         };
         div()
             .w_full()
@@ -2586,361 +2675,6 @@ impl WinAtelierApp {
                     .truncate()
                     .child(line),
             )
-    }
-
-    fn format_undo_core_mask(&self, field: wa_core::ChangeField, mask: u64) -> String {
-        if mask == 0 {
-            return if field == wa_core::ChangeField::CpuSets {
-                tr("系统默认（不限制核心）", "System default (unrestricted)").to_string()
-            } else {
-                tr("无核心", "None").to_string()
-            };
-        }
-        let cpu_count = (self.ctx.processes().cpu_count() as usize).min(64);
-        let full = if cpu_count == 0 || cpu_count >= 64 {
-            u64::MAX
-        } else {
-            (1u64 << cpu_count) - 1
-        };
-        let (p_mask, e_mask, is_hybrid) = self.hybrid_cpu;
-        let has_smt = self.smt_mask != 0 && (self.smt_mask & full) != full;
-        let cnt = mask.count_ones();
-
-        if mask == full {
-            return if i18n::is_english() {
-                format!("All cores ({cnt})")
-            } else {
-                format!("全部核心（共 {cnt} 核）")
-            };
-        }
-        if has_smt && mask == self.smt_mask {
-            return if i18n::is_english() {
-                format!("Physical cores only / No HT ({cnt})")
-            } else {
-                format!("仅物理核心 / 已关超线程（{cnt} 核）")
-            };
-        }
-        if is_hybrid && p_mask != 0 && mask == p_mask {
-            return if i18n::is_english() {
-                format!("P-Cores only ({cnt})")
-            } else {
-                format!("仅大核心（{cnt} 核）")
-            };
-        }
-        if is_hybrid && e_mask != 0 && mask == e_mask {
-            return if i18n::is_english() {
-                format!("E-Cores only ({cnt})")
-            } else {
-                format!("仅小核心（{cnt} 核）")
-            };
-        }
-
-        // Format compact core ranges (e.g. "0-3, 8, 10")
-        let mut ranges = Vec::new();
-        let mut i = 0usize;
-        while i < cpu_count {
-            if (mask & (1u64 << i)) != 0 {
-                let start = i;
-                while i + 1 < cpu_count && (mask & (1u64 << (i + 1))) != 0 {
-                    i += 1;
-                }
-                if i == start {
-                    ranges.push(format!("{start}"));
-                } else {
-                    ranges.push(format!("{start}-{i}"));
-                }
-            }
-            i += 1;
-        }
-        let list_str = ranges.join(", ");
-        if i18n::is_english() {
-            format!("Custom {cnt} cores ({list_str})")
-        } else {
-            format!("指定 {cnt} 核（核心 {list_str}）")
-        }
-    }
-
-    fn describe_undo_value(&self, field: wa_core::ChangeField, value: u64) -> String {
-        match field {
-            wa_core::ChangeField::AffinityMask | wa_core::ChangeField::CpuSets => {
-                self.format_undo_core_mask(field, value)
-            }
-            wa_core::ChangeField::EfficiencyMode => {
-                if value != 0 {
-                    tr("开启（省电效能模式）", "On (Efficiency Mode)").into()
-                } else {
-                    tr("关闭（正常模式）", "Off (Normal Mode)").into()
-                }
-            }
-            wa_core::ChangeField::ThreadBoost => {
-                if value != 0 {
-                    tr("禁用临时加速", "Boost Disabled").into()
-                } else {
-                    tr("允许临时加速（默认）", "Boost Allowed (Default)").into()
-                }
-            }
-            _ => ChangeRecord::describe_value(field, value),
-        }
-    }
-
-    fn undo_step_action_label(field: wa_core::ChangeField) -> &'static str {
-        match field {
-            wa_core::ChangeField::PriorityClass => tr("修改了 CPU 优先级", "Changed CPU Priority"),
-            wa_core::ChangeField::AffinityMask => {
-                tr("修改了 CPU 可用核心", "Changed CPU Core Affinity")
-            }
-            wa_core::ChangeField::IoPriority => {
-                tr("修改了磁盘读写（I/O）优先级", "Changed Disk I/O Priority")
-            }
-            wa_core::ChangeField::MemoryPriority => {
-                tr("修改了内存保留优先级", "Changed Memory Priority")
-            }
-            wa_core::ChangeField::GpuPriority => {
-                tr("修改了显卡（GPU）优先级", "Changed GPU Priority")
-            }
-            wa_core::ChangeField::EfficiencyMode => tr("切换了效能模式", "Toggled Efficiency Mode"),
-            wa_core::ChangeField::ThreadBoost => tr("切换了线程临时加速", "Toggled Thread Boost"),
-            wa_core::ChangeField::CpuSets => {
-                tr("同步了软核心分配（CPU 核心集）", "Synced Soft CPU Sets")
-            }
-        }
-    }
-
-    fn render_undo_modal(&self, cx: &mut Context<Self>) -> AnyElement {
-        let p = pal();
-        let records = self.ctx.processes().undo_records();
-        let active_count = records.iter().filter(|r| !r.undone).count();
-        let undone_count = records.len().saturating_sub(active_count);
-
-        let clear_btn = small_button(
-            "undo-clear",
-            tr("清理已撤销", "Clear Undone"),
-            96.0,
-            (undone_count > 0).then(|| {
-                let entity = cx.entity();
-                move |_w: &mut Window, cx: &mut App| {
-                    entity.update(cx, |this, cx| {
-                        match this.ctx.processes_mut().clear_undone_records() {
-                            Ok(m) => this.set_notice(true, m),
-                            Err(e) => this.set_notice(false, e),
-                        }
-                        cx.notify();
-                    });
-                }
-            }),
-        );
-        let close_btn = small_button(
-            "undo-close",
-            tr("关闭", "Close"),
-            68.0,
-            Some({
-                let entity = cx.entity();
-                move |_w: &mut Window, cx: &mut App| {
-                    entity.update(cx, |this, cx| {
-                        this.undo_modal_open = false;
-                        cx.notify();
-                    });
-                }
-            }),
-        );
-
-        let body: AnyElement = if records.is_empty() {
-            div()
-                .w_full()
-                .h(px(180.))
-                .flex()
-                .flex_col()
-                .items_center()
-                .justify_center()
-                .gap(px(8.))
-                .child(icon(Glyph::Undo, 24.0, p.muted))
-                .child(
-                    div()
-                        .text_size(px(13.))
-                        .text_color(p.muted)
-                        .child(tr("暂无改动记录", "No change history yet")),
-                )
-                .into_any_element()
-        } else {
-            let mut list = div().w_full().flex().flex_col().gap(px(6.));
-            for rec in records {
-                let old_s = self.describe_undo_value(rec.field, rec.old_value);
-                let new_s = self.describe_undo_value(rec.field, rec.new_value);
-                let action_lbl = Self::undo_step_action_label(rec.field);
-                let rid = rec.id;
-                let step_badge = if i18n::is_english() {
-                    format!("Step {rid}")
-                } else {
-                    format!("第 {rid} 步")
-                };
-                let summary_line = if i18n::is_english() {
-                    format!("From \"{old_s}\"  →  \"{new_s}\"")
-                } else {
-                    format!("由「{old_s}」改为「{new_s}」")
-                };
-                let right: AnyElement = if rec.undone {
-                    pill(tr("已撤销", "Undone"), p.muted, p.surface_2).into_any_element()
-                } else {
-                    small_button(
-                        ElementId::Name(format!("undo-rec-{rid}").into()),
-                        tr("撤销", "Undo"),
-                        68.0,
-                        Some({
-                            let entity = cx.entity();
-                            move |_w: &mut Window, cx: &mut App| {
-                                entity.update(cx, |this, cx| {
-                                    match this.ctx.processes_mut().undo_record(rid) {
-                                        Ok(m) => this.set_notice(true, m),
-                                        Err(e) => this.set_notice(false, e),
-                                    }
-                                    this.ctx.processes_mut().refresh();
-                                    cx.notify();
-                                });
-                            }
-                        }),
-                    )
-                };
-                list = list.child(
-                    inset_card()
-                        .w_full()
-                        .px(px(12.))
-                        .py(px(10.))
-                        .flex()
-                        .flex_row()
-                        .items_center()
-                        .justify_between()
-                        .gap(px(12.))
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w_0()
-                                .flex()
-                                .flex_col()
-                                .gap(px(5.))
-                                .child(
-                                    div()
-                                        .w_full()
-                                        .flex()
-                                        .flex_row()
-                                        .flex_wrap()
-                                        .items_center()
-                                        .gap(px(6.))
-                                        .child(pill(
-                                            step_badge,
-                                            if rec.undone { p.muted } else { p.accent },
-                                            if rec.undone {
-                                                p.surface_2
-                                            } else {
-                                                p.accent_tint
-                                            },
-                                        ))
-                                        .child(
-                                            div()
-                                                .text_size(px(13.))
-                                                .font_semibold()
-                                                .text_color(if rec.undone { p.muted } else { p.fg })
-                                                .child(action_lbl),
-                                        )
-                                        .child(div().text_size(px(12.)).text_color(p.muted).child(
-                                            format!("· {} (PID {})", rec.name, rec.key.pid),
-                                        )),
-                                )
-                                .child(
-                                    div()
-                                        .w_full()
-                                        .whitespace_normal()
-                                        .text_size(px(12.5))
-                                        .text_color(if rec.undone { p.muted } else { p.body })
-                                        .child(summary_line),
-                                ),
-                        )
-                        .child(right),
-                );
-            }
-            div()
-                .w_full()
-                .h(px(340.))
-                .overflow_y_scrollbar()
-                .pr(px(6.))
-                .child(list)
-                .into_any_element()
-        };
-
-        let dialog = div()
-            .id("undo-modal-dialog")
-            .w(px(680.))
-            .max_h(px(520.))
-            .p(px(20.))
-            .rounded(px(16.))
-            .bg(crate::theme::floating_surface(p))
-            .border_1()
-            .border_color(crate::theme::hairline_border(p))
-            .shadow_lg()
-            .flex()
-            .flex_col()
-            .gap(px(12.))
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(
-                div()
-                    .w_full()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .gap(px(8.))
-                    .child(icon(Glyph::Undo, 16.0, p.accent))
-                    .child(
-                        div()
-                            .text_size(px(16.))
-                            .font_semibold()
-                            .text_color(p.fg)
-                            .child(tr("撤销历史", "Undo History")),
-                    )
-                    .child(pill(
-                        if i18n::is_english() {
-                            format!("{active_count} active")
-                        } else {
-                            format!("{active_count} 条可撤销")
-                        },
-                        p.accent,
-                        p.accent_tint,
-                    ))
-                    .child(div().flex_1())
-                    .child(clear_btn)
-                    .child(close_btn),
-            )
-            .child(div().text_size(px(12.5)).text_color(p.muted).child(tr(
-                "记录了每次改动的前后值，点击对应记录右侧的「撤销」即可单独恢复该步改动",
-                "Shows every recorded change. Click Undo on any entry to revert that step alone",
-            )))
-            .child(body)
-            .with_animation(
-                "undo-sheet-enter",
-                Animation::new(Duration::from_millis(180)),
-                |el, u| {
-                    let e = icons::apple_ease_out(u);
-                    el.opacity(0.2 + 0.8 * e).mt(px((1.0 - e) * 10.0))
-                },
-            );
-
-        div()
-            .id("undo-backdrop")
-            .absolute()
-            .inset_0()
-            .occlude()
-            .on_scroll(|_, _, cx| cx.stop_propagation())
-            .bg(with_alpha(hex(0x000000), if p.dark { 0.48 } else { 0.26 }))
-            .flex()
-            .items_center()
-            .justify_center()
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|this, _, _, cx| {
-                    this.undo_modal_open = false;
-                    cx.notify();
-                }),
-            )
-            .child(dialog)
-            .into_any_element()
     }
 
     pub fn open_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -3008,6 +2742,7 @@ impl WinAtelierApp {
                 let is_first = idx == 0;
                 let run = item.run.clone();
                 let hover_bg = if p.dark { p.surface_2 } else { hex(0xf4f4f8) };
+                let press_bg = row_press_bg(p);
                 let title_log = item.title.clone();
                 list = list.child(
                     div()
@@ -3022,6 +2757,7 @@ impl WinAtelierApp {
                             with_alpha(p.surface, 0.0)
                         })
                         .hover(move |s| s.bg(hover_bg))
+                        .active(move |s| s.bg(press_bg))
                         .cursor_pointer()
                         .flex()
                         .flex_row()
@@ -3143,17 +2879,16 @@ impl WinAtelierApp {
                     .max_h(px(430.))
                     .p(px(10.))
                     .overflow_y_scrollbar()
-                    .pr(px(14.))
-                    .child(list),
+                    .child(list.pr(px(14.))),
             )
-            .with_animation(
+            .relative()
+            .with_spring(
                 ElementId::Name(format!("palette-dlg-{pgen}").into()),
-                Animation::new(Duration::from_millis(200)),
-                |el, u| {
-                    let e = icons::apple_ease_out(u);
-                    el.opacity(0.05 + 0.95 * e)
-                        .mt(px(((1.0 - e) * 16.0).round()))
-                },
+                SpringAnimation::new(icons::spring_spotlight())
+                    .to(1.0_f32)
+                    .from(0.0_f32)
+                    .with_epsilon(0.002),
+                |el, v| el.opacity(v.clamp(0.0, 1.0)).top(px((1.0 - v) * 10.0)),
             );
 
         let frosted_veil = if self.palette_blur_bg.is_some() {
@@ -3196,20 +2931,28 @@ impl WinAtelierApp {
                             .size_full()
                             .object_fit(ObjectFit::Fill),
                     )
-                    .with_animation(
+                    .with_spring(
                         ElementId::Name(format!("palette-blur-{pgen}").into()),
-                        Animation::new(Duration::from_millis(180)),
-                        |el, u| el.opacity(icons::apple_ease_out(u)),
+                        SpringAnimation::new(icons::spring_spotlight())
+                            .to(1.0_f32)
+                            .from(0.0_f32)
+                            .with_epsilon(0.005),
+                        |el, v| el.opacity(v.clamp(0.0, 1.0)),
                     ),
             );
         }
 
         backdrop
-            .child(div().absolute().inset_0().bg(frosted_veil).with_animation(
-                ElementId::Name(format!("palette-veil-{pgen}").into()),
-                Animation::new(Duration::from_millis(180)),
-                |el, u| el.opacity(icons::apple_ease_out(u)),
-            ))
+            .child(
+                div().absolute().inset_0().bg(frosted_veil).with_spring(
+                    ElementId::Name(format!("palette-veil-{pgen}").into()),
+                    SpringAnimation::new(icons::spring_spotlight())
+                        .to(1.0_f32)
+                        .from(0.0_f32)
+                        .with_epsilon(0.005),
+                    |el, v| el.opacity(v.clamp(0.0, 1.0)),
+                ),
+            )
             .child(dialog)
             .into_any_element()
     }
@@ -3298,16 +3041,19 @@ impl WinAtelierApp {
             .rounded(px(11.))
             .bg(crate::theme::floating_surface(p))
             .border_1()
-            .border_color(crate::theme::hairline_border(p))
-            .shadow_lg()
+            .border_color(hairline_border(p))
+            .shadow(popover_shadows(p))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(col)
-            .with_animation(
+            .with_spring(
                 ElementId::Name(format!("ctx-enter-{mgen}").into()),
-                Animation::new(Duration::from_millis(130)),
-                move |el, u| {
-                    let e = icons::apple_ease_out(u);
-                    el.top(px(top - (1.0 - e) * 4.0)).opacity(0.25 + 0.75 * e)
+                SpringAnimation::new(icons::spring_popover())
+                    .to(1.0_f32)
+                    .from(0.0_f32)
+                    .with_epsilon(0.002),
+                move |el, v| {
+                    el.top(px(top - (1.0 - v) * 6.0))
+                        .opacity((0.2 + 0.8 * v).clamp(0.0, 1.0))
                 },
             );
 
@@ -3399,10 +3145,11 @@ impl Render for WinAtelierApp {
             Page::Settings => self.render_settings_page(cx).into_any_element(),
         };
 
-        // Calm Apple fluid page settle: 180ms quartic ease-out fade + 6px vertical glide.
-        // Wrap `with_animation(...)` inside a non-animated `min_w_0().overflow_hidden()` shell
-        // so `AnimationElement` can never defeat Taffy flexbox width constraints on any page.
+        // Directional critically-damped spring page settle using `.relative().top(...)`
+        // (zero per-frame Taffy height reflow on virtual lists) wrapped inside a
+        // non-animated `min_w_0().overflow_hidden()` shell so width constraints hold.
         let tgen = self.page_transition_gen;
+        let tdir = self.page_transition_dir;
         let anim_content = div()
             .relative()
             .flex_1()
@@ -3423,6 +3170,7 @@ impl Render for WinAtelierApp {
                     .flex_col()
                     .child(
                         div()
+                            .relative()
                             .flex_1()
                             .min_h_0()
                             .min_w_0()
@@ -3431,13 +3179,15 @@ impl Render for WinAtelierApp {
                             .flex()
                             .flex_col()
                             .child(page_content)
-                            .with_animation(
+                            .with_spring(
                                 ElementId::Name(format!("page-slide-{tgen}").into()),
-                                Animation::new(Duration::from_millis(180)),
-                                |el, u| {
-                                    let e = icons::apple_ease_out(u);
-                                    el.opacity(0.35 + 0.65 * e)
-                                        .pt(px(((1.0 - e) * 6.0).round()))
+                                SpringAnimation::new(icons::spring_sheet())
+                                    .to(1.0_f32)
+                                    .from(0.0_f32)
+                                    .with_epsilon(0.002),
+                                move |el, v| {
+                                    let c = v.clamp(0.0, 1.0);
+                                    el.opacity(0.28 + 0.72 * c).top(px((1.0 - v) * 8.0 * tdir))
                                 },
                             ),
                     ),
@@ -3458,7 +3208,7 @@ impl Render for WinAtelierApp {
             }))
             .on_action(cx.listener(|this, _: &DismissOverlays, _, cx| {
                 this.close_palette();
-                this.undo_modal_open = false;
+                this.update.modal_open = false;
                 this.context_menu = None;
                 this.power.open_picker = None;
                 this.power.show_export_modal = false;
@@ -3490,14 +3240,17 @@ impl Render for WinAtelierApp {
                     .child(anim_content),
             );
 
+        if self.power.open_picker.is_some() {
+            root = root.child(self.render_power_dropdown_overlay(cx));
+        }
         if self.power.show_export_modal {
             root = root.child(self.render_power_export_modal(cx));
         }
         if self.power.pending_import.is_some() {
             root = root.child(self.render_power_import_modal(cx));
         }
-        if self.undo_modal_open {
-            root = root.child(self.render_undo_modal(cx));
+        if self.update.modal_open {
+            root = root.child(self.render_update_modal(cx));
         }
         if self.palette_open {
             root = root.child(self.render_command_palette(cx));

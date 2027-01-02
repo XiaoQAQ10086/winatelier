@@ -7125,7 +7125,7 @@ dependencies = [
 
 [[package]]
 name = "wa-app"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -7142,11 +7142,11 @@ dependencies = [
 
 [[package]]
 name = "wa-compat"
-version = "0.0.1"
+version = "0.2.0"
 
 [[package]]
 name = "wa-core"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -7154,7 +7154,7 @@ dependencies = [
 
 [[package]]
 name = "wa-engine"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -7163,14 +7163,14 @@ dependencies = [
 
 [[package]]
 name = "wa-feature-api"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "wa-core",
 ]
 
 [[package]]
 name = "wa-feature-defender"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -7179,7 +7179,7 @@ dependencies = [
 
 [[package]]
 name = "wa-feature-powersettings"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "roxmltree",
  "serde",
@@ -7189,7 +7189,7 @@ dependencies = [
 
 [[package]]
 name = "wa-feature-process"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "wa-core",
  "wa-engine",
@@ -7199,16 +7199,17 @@ dependencies = [
 
 [[package]]
 name = "wa-feature-tweak"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
+ "wa-compat",
  "wa-win",
 ]
 
 [[package]]
 name = "wa-feature-uninstall"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "crc32fast",
  "serde",
@@ -7219,7 +7220,7 @@ dependencies = [
 
 [[package]]
 name = "wa-ui"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "embed-resource",
  "gpui-kit",
@@ -7231,7 +7232,7 @@ dependencies = [
 
 [[package]]
 name = "wa-win"
-version = "0.0.1"
+version = "0.2.0"
 dependencies = [
  "wa-core",
  "windows 0.61.3",

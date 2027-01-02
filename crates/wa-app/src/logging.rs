@@ -17,7 +17,7 @@ use std::sync::OnceLock;
 
 use wa_engine::ActionLog;
 
-pub const APP_VERSION: &str = "v70-rc";
+pub const APP_VERSION: &str = "V 0.2.0";
 
 pub fn logs_root(data_dir: &Path) -> PathBuf {
     data_dir.join("logs")
@@ -229,6 +229,32 @@ pub fn export_logs(data_dir: &Path, destination: &Path) -> Result<String, String
         if !text.ends_with("\r\n") {
             text.push_str("\r\n");
         }
+    }
+    let audit_sections = [
+        ("tweak-audit.log", "核心调优审计 / CORE TWEAK AUDIT"),
+        ("tweak-actions.log", "扩展调优审计 / EXTENDED TWEAK AUDIT"),
+    ];
+    let mut audit_out = String::new();
+    for (fname, label) in audit_sections {
+        let path = logs_root(data_dir).join(fname);
+        if let Ok(raw) = std::fs::read_to_string(&path) {
+            let lines: Vec<&str> = raw.lines().filter(|l| !l.trim().is_empty()).collect();
+            if !lines.is_empty() {
+                let start = lines.len().saturating_sub(200);
+                audit_out.push_str(&format!(
+                    "--- {label} (last {} lines) ---\r\n",
+                    lines.len() - start
+                ));
+                for line in &lines[start..] {
+                    audit_out.push_str(line);
+                    audit_out.push_str("\r\n");
+                }
+            }
+        }
+    }
+    if !audit_out.is_empty() {
+        text.push_str("\r\n================ 系统调优审计日志 / TWEAK AUDIT ================\r\n");
+        text.push_str(&audit_out);
     }
     let normalized = text.replace("\r\n", "\n").replace('\n', "\r\n");
     if let Some(parent) = destination.parent()

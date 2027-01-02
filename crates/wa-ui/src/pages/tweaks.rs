@@ -68,7 +68,6 @@ pub struct TweakUiState {
     pub ext_statuses: Vec<ExtRuleStatus>,
     pub sys_snap: Option<SysActionsSnapshot>,
     pub hw_info: Option<HardwareOverview>,
-    pub pending_rollback: usize,
     pub busy: bool,
     pub hw_loading: bool,
     pub prefetch_text: String,
@@ -88,7 +87,6 @@ impl TweakUiState {
             ext_statuses: Vec::new(),
             sys_snap: None,
             hw_info: None,
-            pending_rollback: 0,
             busy: false,
             hw_loading: false,
             prefetch_text: "512".into(),
@@ -320,34 +318,37 @@ fn seg_choice_width(labels: &[&str]) -> f32 {
 fn tweak_row_card(
     title: impl Into<SharedString>,
     risk: RiskLevel,
+    status_badge: Option<(String, Hsla, Hsla)>,
     desc: impl Into<SharedString>,
     control: AnyElement,
     stack_vertical: bool,
 ) -> Div {
     let p = pal();
+    let mut title_row = div()
+        .w_full()
+        .flex()
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap(px(8.))
+        .child(
+            div()
+                .text_size(px(13.5))
+                .font_semibold()
+                .text_color(p.fg)
+                .child(title.into()),
+        )
+        .child(risk_pill(risk));
+    if let Some((b_txt, b_fg, b_bg)) = status_badge {
+        title_row = title_row.child(pill(b_txt, b_fg, b_bg));
+    }
     let header_block = div()
         .flex_1()
         .min_w_0()
         .flex()
         .flex_col()
         .gap(px(3.))
-        .child(
-            div()
-                .w_full()
-                .flex()
-                .flex_row()
-                .flex_wrap()
-                .items_center()
-                .gap(px(8.))
-                .child(
-                    div()
-                        .text_size(px(13.5))
-                        .font_semibold()
-                        .text_color(p.fg)
-                        .child(title.into()),
-                )
-                .child(risk_pill(risk)),
-        )
+        .child(title_row)
         .child(
             div()
                 .w_full()
@@ -391,10 +392,23 @@ impl WinAtelierApp {
         let svc = TweakService::new(&dir);
         self.tweaks.core_statuses = svc.list_status();
         self.tweaks.ext_statuses = read_extended_statuses();
-        self.tweaks.pending_rollback = wa_app::tweak::backup::list_all_tweak_backups(&dir)
+        let read_errs: Vec<String> = self
+            .tweaks
+            .core_statuses
             .iter()
-            .filter(|e| !e.restored)
-            .count();
+            .filter_map(|st| st.error.as_ref().map(|e| format!("{:?}: {e}", st.meta.id)))
+            .collect();
+        if !read_errs.is_empty() {
+            self.ctx.log_event(
+                "系统调优",
+                &format!(
+                    "回读状态发现 {} 项读取错误（{}）：{}",
+                    read_errs.len(),
+                    wa_app::tweak::current_os_summary(),
+                    read_errs.join(" | ")
+                ),
+            );
+        }
     }
 
     /// Background parallel subprocess probe for command-backed switches (MMAgent / BCD / BBR2).
@@ -460,8 +474,20 @@ impl WinAtelierApp {
             let _ = this.update(cx, |app, cx| {
                 app.tweaks.busy = false;
                 match res {
-                    Ok(out) => app.set_notice(true, out.message),
-                    Err(e) => app.set_notice(false, e),
+                    Ok(out) => {
+                        app.ctx.log_event(
+                            "系统调优",
+                            &format!("核心调优 {id:?}({choice:?}) 成功：{}", out.message),
+                        );
+                        app.set_notice(true, out.message);
+                    }
+                    Err(e) => {
+                        app.ctx.log_event(
+                            "系统调优",
+                            &format!("核心调优 {id:?}({choice:?}) 失败：{e}"),
+                        );
+                        app.set_notice(false, e);
+                    }
                 }
                 app.reload_fast_tweaks();
                 app.load_backup_entries(cx);
@@ -487,8 +513,20 @@ impl WinAtelierApp {
             let _ = this.update(cx, |app, cx| {
                 app.tweaks.busy = false;
                 match res {
-                    Ok(m) => app.set_notice(true, m),
-                    Err(e) => app.set_notice(false, e),
+                    Ok(m) => {
+                        app.ctx.log_event(
+                            "系统调优",
+                            &format!("扩展调优 {rule_id}[{opt_idx}] 成功：{m}"),
+                        );
+                        app.set_notice(true, m);
+                    }
+                    Err(e) => {
+                        app.ctx.log_event(
+                            "系统调优",
+                            &format!("扩展调优 {rule_id}[{opt_idx}] 失败：{e}"),
+                        );
+                        app.set_notice(false, e);
+                    }
                 }
                 app.reload_fast_tweaks();
                 app.load_backup_entries(cx);
@@ -533,8 +571,20 @@ impl WinAtelierApp {
             let _ = this.update(cx, |app, cx| {
                 app.tweaks.busy = false;
                 match res {
-                    Ok(m) => app.set_notice(true, m),
-                    Err(e) => app.set_notice(false, e),
+                    Ok(m) => {
+                        app.ctx.log_event(
+                            "系统调优",
+                            &format!("系统开关 {id:?}(first={choose_first}) 成功：{m}"),
+                        );
+                        app.set_notice(true, m);
+                    }
+                    Err(e) => {
+                        app.ctx.log_event(
+                            "系统调优",
+                            &format!("系统开关 {id:?}(first={choose_first}) 失败：{e}"),
+                        );
+                        app.set_notice(false, e);
+                    }
                 }
                 app.reload_tweaks(cx);
                 app.load_backup_entries(cx);
@@ -558,8 +608,16 @@ impl WinAtelierApp {
             let _ = this.update(cx, |app, cx| {
                 app.tweaks.busy = false;
                 match res {
-                    Ok(m) => app.set_notice(true, m),
-                    Err(e) => app.set_notice(false, e),
+                    Ok(m) => {
+                        app.ctx
+                            .log_event("系统调优", &format!("维护操作 {act:?} 成功：{m}"));
+                        app.set_notice(true, m);
+                    }
+                    Err(e) => {
+                        app.ctx
+                            .log_event("系统调优", &format!("维护操作 {act:?} 失败：{e}"));
+                        app.set_notice(false, e);
+                    }
                 }
                 cx.notify();
             });
@@ -581,8 +639,16 @@ impl WinAtelierApp {
             let _ = this.update(cx, |app, cx| {
                 app.tweaks.busy = false;
                 match res {
-                    Ok(m) => app.set_notice(true, m),
-                    Err(e) => app.set_notice(false, e),
+                    Ok(m) => {
+                        app.ctx
+                            .log_event("系统调优", &format!("Edge 操作 {act:?} 成功：{m}"));
+                        app.set_notice(true, m);
+                    }
+                    Err(e) => {
+                        app.ctx
+                            .log_event("系统调优", &format!("Edge 操作 {act:?} 失败：{e}"));
+                        app.set_notice(false, e);
+                    }
                 }
                 app.reload_tweaks(cx);
                 cx.notify();
@@ -621,37 +687,6 @@ impl WinAtelierApp {
             }),
         );
 
-        let undo_btn = action_button(
-            "tw-undo",
-            format!("{} ({})", tr("一键还原", "Rollback"), tw.pending_rollback),
-            Some(Glyph::Undo),
-            true,
-            (tw.pending_rollback > 0 && !tw.busy).then(|| {
-                let entity = cx.entity();
-                move |_w: &mut Window, cx: &mut App| {
-                    entity.update(cx, |this, cx| {
-                        let dir = this.ctx.data_dir().to_path_buf();
-                        let latest = wa_app::tweak::backup::list_all_tweak_backups(&dir)
-                            .into_iter()
-                            .find(|e| !e.restored);
-                        let res = match latest {
-                            Some(entry) => {
-                                wa_app::tweak::backup::restore_tweak_backup(&dir, entry.target)
-                            }
-                            None => Err("没有可还原的调优记录".to_string()),
-                        };
-                        match res {
-                            Ok(m) => this.set_notice(true, m),
-                            Err(e) => this.set_notice(false, e),
-                        }
-                        this.reload_tweaks(cx);
-                        this.load_backup_entries(cx);
-                        cx.notify();
-                    });
-                }
-            }),
-        );
-
         let header = div()
             .w_full()
             .flex()
@@ -661,23 +696,38 @@ impl WinAtelierApp {
             .gap(px(12.))
             .child(
                 div()
+                    .flex_1()
+                    .min_w_0()
                     .flex()
                     .flex_col()
                     .gap(px(2.))
                     .child(
                         div()
-                            .text_size(px(20.))
-                            .font_semibold()
-                            .text_color(p.fg)
-                            .child(tr("系统调优", "System Tuning")),
+                            .flex()
+                            .flex_row()
+                            .flex_wrap()
+                            .items_center()
+                            .gap(px(8.))
+                            .child(
+                                div()
+                                    .text_size(px(20.))
+                                    .font_semibold()
+                                    .text_color(p.fg)
+                                    .child(tr("系统调优", "System Tuning")),
+                            )
+                            .child(pill(
+                                wa_app::tweak::current_os_summary(),
+                                p.accent,
+                                p.accent_tint,
+                            )),
                     )
                     .child(
                         div()
                             .text_size(px(12.5))
                             .text_color(p.muted)
                             .child(tr(
-                                "按分类管理 Windows 系统调优项，修改前自动保存原值并支持还原",
-                                "Manage Windows tuning options by category with automatic pre-change backup",
+                                "按分类管理 Windows 系统调优项，实时读取真机状态并自动识别系统版本；修改前自动保存原值，可在「备份与还原」页恢复",
+                                "Manage Windows tweaks with live host readback & OS-build checks; pre-change snapshots live in Backup & Restore",
                             )),
                     ),
             )
@@ -687,8 +737,8 @@ impl WinAtelierApp {
                     .flex_row()
                     .items_center()
                     .gap(px(8.))
-                    .child(refresh_btn)
-                    .child(undo_btn),
+                    .flex_shrink_0()
+                    .child(refresh_btn),
             );
 
         let tabs = sliding_tabs(
@@ -798,65 +848,120 @@ impl WinAtelierApp {
                 } else {
                     m.option_zh[1]
                 };
-                let (right_ctl, stack_vert): (AnyElement, bool) = if core_is_choice(tid) {
-                    let act = match cur {
-                        Some(TweakChoice::First) => Some(0),
-                        Some(TweakChoice::Second) => Some(1),
-                        None => None,
-                    };
-                    let needed_w = seg_choice_width(&[opt0, opt1]);
-                    let stack = needed_w > 340.0;
-                    let seg = sliding_segmented_toned(
-                        ElementId::Name(format!("seg-core-{tid:?}").into()),
-                        vec![(opt0.to_string(), !tw.busy), (opt1.to_string(), !tw.busy)],
-                        act,
-                        danger_on.then_some(1),
-                        28.0,
-                        cx.listener(move |this, idx: &usize, _, cx| {
-                            let ch = if *idx == 0 {
-                                TweakChoice::First
-                            } else {
-                                TweakChoice::Second
-                            };
-                            this.apply_core_tweak(tid, ch, cx);
-                            cx.notify();
-                        }),
-                    );
-                    let wrapped = if stack {
-                        div()
-                            .w_full()
-                            .max_w(px(needed_w.min(640.0)))
-                            .child(seg)
-                            .into_any_element()
+                let (status_badge, right_ctl, stack_vert): (
+                    Option<(String, Hsla, Hsla)>,
+                    AnyElement,
+                    bool,
+                ) = if !st.compat.supported {
+                    let reason = if i18n::is_english() {
+                        st.compat
+                            .reason_en
+                            .clone()
+                            .unwrap_or_else(|| "Not applicable on this OS".to_string())
                     } else {
-                        div()
-                            .w(px(needed_w.max(220.0)))
-                            .flex_shrink_0()
-                            .child(seg)
-                            .into_any_element()
+                        st.compat
+                            .reason_zh
+                            .clone()
+                            .unwrap_or_else(|| "当前系统版本不适用".to_string())
                     };
-                    (wrapped, stack)
-                } else {
                     (
-                        switch_control_with_state(
-                            ElementId::Name(format!("sw-core-{tid:?}").into()),
-                            is_on,
-                            state_text,
-                            danger_on,
-                            (!tw.busy).then(|| {
-                                let entity = cx.entity();
-                                move |_w: &mut Window, cx: &mut App| {
-                                    entity.update(cx, |this, cx| {
-                                        this.apply_core_tweak(tid, next, cx);
-                                        cx.notify();
-                                    });
-                                }
-                            }),
-                        ),
+                        Some((reason, p.muted, p.surface_2)),
+                        div()
+                            .flex_shrink_0()
+                            .child(pill(
+                                tr("当前系统不适用", "Not Applicable"),
+                                p.muted,
+                                p.surface_2,
+                            ))
+                            .into_any_element(),
                         false,
                     )
+                } else {
+                    let badge = if let Some(ref err) = st.error {
+                        Some((format!("读取失败：{err}"), p.warn, with_alpha(p.warn, 0.14)))
+                    } else if cur.is_none() {
+                        st.reading
+                            .as_ref()
+                            .map(|r| {
+                                if i18n::is_english() {
+                                    r.detail_en.as_str()
+                                } else {
+                                    r.detail_zh.as_str()
+                                }
+                            })
+                            .filter(|d| !d.trim().is_empty())
+                            .map(|d| (format!("真机状态：{d}"), p.accent, p.accent_tint))
+                    } else {
+                        None
+                    };
+                    let (ctl, stack) = if core_is_choice(tid) {
+                        let act = match cur {
+                            Some(TweakChoice::First) => Some(0),
+                            Some(TweakChoice::Second) => Some(1),
+                            None => None,
+                        };
+                        let needed_w = seg_choice_width(&[opt0, opt1]);
+                        let stack = needed_w > 340.0;
+                        let seg = sliding_segmented_toned(
+                            ElementId::Name(format!("seg-core-{tid:?}").into()),
+                            vec![(opt0.to_string(), !tw.busy), (opt1.to_string(), !tw.busy)],
+                            act,
+                            danger_on.then_some(1),
+                            28.0,
+                            cx.listener(move |this, idx: &usize, _, cx| {
+                                let ch = if *idx == 0 {
+                                    TweakChoice::First
+                                } else {
+                                    TweakChoice::Second
+                                };
+                                this.apply_core_tweak(tid, ch, cx);
+                                cx.notify();
+                            }),
+                        );
+                        let wrapped = if stack {
+                            div()
+                                .w_full()
+                                .max_w(px(needed_w.min(640.0)))
+                                .child(seg)
+                                .into_any_element()
+                        } else {
+                            div()
+                                .w(px(needed_w.max(220.0)))
+                                .flex_shrink_0()
+                                .child(seg)
+                                .into_any_element()
+                        };
+                        (wrapped, stack)
+                    } else {
+                        (
+                            switch_control_with_state(
+                                ElementId::Name(format!("sw-core-{tid:?}").into()),
+                                is_on,
+                                state_text,
+                                danger_on,
+                                (!tw.busy).then(|| {
+                                    let entity = cx.entity();
+                                    move |_w: &mut Window, cx: &mut App| {
+                                        entity.update(cx, |this, cx| {
+                                            this.apply_core_tweak(tid, next, cx);
+                                            cx.notify();
+                                        });
+                                    }
+                                }),
+                            ),
+                            false,
+                        )
+                    };
+                    (badge, ctl, stack)
                 };
-                list = list.child(tweak_row_card(title, m.risk, desc, right_ctl, stack_vert));
+                list = list.child(tweak_row_card(
+                    title,
+                    m.risk,
+                    status_badge,
+                    desc,
+                    right_ctl,
+                    stack_vert,
+                ));
             }
 
             // Extended registry rules: 2-option => capsule switch, 3..4 => segmented
@@ -873,8 +978,41 @@ impl WinAtelierApp {
                     continue;
                 }
                 let rid = r.id;
-                let (right, stack_vert): (AnyElement, bool) =
-                    if r.options.len() == 2 && !ext_is_choice(rid) {
+                let (ext_badge, right, stack_vert): (
+                    Option<(String, Hsla, Hsla)>,
+                    AnyElement,
+                    bool,
+                ) = if !s.compat.supported {
+                    let reason = if i18n::is_english() {
+                        s.detail_en.clone()
+                    } else {
+                        s.detail_zh.clone()
+                    };
+                    (
+                        Some((reason, p.muted, p.surface_2)),
+                        div()
+                            .flex_shrink_0()
+                            .child(pill(
+                                tr("当前系统不适用", "Not Applicable"),
+                                p.muted,
+                                p.surface_2,
+                            ))
+                            .into_any_element(),
+                        false,
+                    )
+                } else {
+                    let badge = s.active_option.is_none().then(|| {
+                        (
+                            if i18n::is_english() {
+                                s.detail_en.clone()
+                            } else {
+                                s.detail_zh.clone()
+                            },
+                            p.warn,
+                            with_alpha(p.warn, 0.14),
+                        )
+                    });
+                    let (ctl, stack) = if r.options.len() == 2 && !ext_is_choice(rid) {
                         let first_on = ext_first_is_on(rid);
                         let on_idx = if first_on { 0 } else { 1 };
                         let off_idx = 1 - on_idx;
@@ -884,7 +1022,7 @@ impl WinAtelierApp {
                             .active_option
                             .and_then(|i| r.options.get(i))
                             .map(|o| o.label_zh)
-                            .unwrap_or_else(|| tr("默认/自定义", "Default/Custom"));
+                            .unwrap_or_else(|| tr("自定义状态", "Custom"));
                         (
                             switch_control_with_state(
                                 ElementId::Name(format!("sw-ext-{rid}").into()),
@@ -947,10 +1085,13 @@ impl WinAtelierApp {
                         };
                         (wrapped, stack)
                     };
+                    (badge, ctl, stack)
+                };
 
                 list = list.child(tweak_row_card(
                     r.title_zh,
                     r.risk,
+                    ext_badge,
                     r.summary_zh,
                     right,
                     stack_vert,
@@ -982,7 +1123,10 @@ impl WinAtelierApp {
                             | SysSwitchId::AppPreLaunch
                             | SysSwitchId::PageCombining
                     );
-                    let disabled = tw.busy || (is_mm && !snap.sysmain_running);
+                    let disabled = tw.busy
+                        || !sw.compat.supported
+                        || sw.is_first.is_none()
+                        || (is_mm && !snap.sysmain_running);
                     let second_is_on = matches!(id, SysSwitchId::BlockSearchFirewall);
                     let is_on = if second_is_on {
                         sw.is_first == Some(false)
@@ -992,10 +1136,40 @@ impl WinAtelierApp {
                     let state_lbl = match sw.is_first {
                         Some(true) => sw.meta.first_zh,
                         Some(false) => sw.meta.second_zh,
-                        None => tr("未知/不可用", "Unknown"),
+                        None => tr("不支持/未安装", "Unavailable"),
                     };
                     let next_first = if second_is_on { is_on } else { !is_on };
-                    let (right_sys, stack_vert): (AnyElement, bool) = if sys_is_choice(id) {
+                    let (sys_badge, right_sys, stack_vert): (
+                        Option<(String, Hsla, Hsla)>,
+                        AnyElement,
+                        bool,
+                    ) = if !sw.compat.supported {
+                        (
+                            Some((sw.detail_zh.clone(), p.muted, p.surface_2)),
+                            div()
+                                .flex_shrink_0()
+                                .child(pill(
+                                    tr("当前系统不适用", "Not Applicable"),
+                                    p.muted,
+                                    p.surface_2,
+                                ))
+                                .into_any_element(),
+                            false,
+                        )
+                    } else if sw.is_first.is_none() {
+                        (
+                            Some((sw.detail_zh.clone(), p.muted, p.surface_2)),
+                            div()
+                                .flex_shrink_0()
+                                .child(pill(
+                                    tr("未检测到组件", "Unavailable"),
+                                    p.muted,
+                                    p.surface_2,
+                                ))
+                                .into_any_element(),
+                            false,
+                        )
+                    } else if sys_is_choice(id) {
                         let act = match sw.is_first {
                             Some(true) => Some(0),
                             Some(false) => Some(1),
@@ -1030,9 +1204,10 @@ impl WinAtelierApp {
                                 .child(seg)
                                 .into_any_element()
                         };
-                        (wrapped, stack)
+                        (None, wrapped, stack)
                     } else {
                         (
+                            None,
                             switch_control_with_state(
                                 ElementId::Name(format!("sw-sys-{id:?}").into()),
                                 is_on,
@@ -1054,6 +1229,7 @@ impl WinAtelierApp {
                     list = list.child(tweak_row_card(
                         sw.meta.title_zh,
                         sw.meta.risk,
+                        sys_badge,
                         sw.meta.summary_zh,
                         right_sys,
                         stack_vert,
@@ -1136,21 +1312,33 @@ impl WinAtelierApp {
                                                             this.tweaks.busy = true;
                                                             this.set_notice(true, "正在应用预取上限…");
                                                             cx.spawn(async move |this, cx| {
-                                                                let res = cx
-                                                                    .background_executor()
-                                                                    .spawn(async move {
-                                                                        set_max_prefetch_files(v)
-                                                                    })
-                                                                    .await;
-                                                                let _ = this.update(cx, |app, cx| {
-                                                                    app.tweaks.busy = false;
-                                                                    match res {
-                                                                        Ok(m) => app.set_notice(true, m),
-                                                                        Err(e) => app.set_notice(false, e),
-                                                                    }
-                                                                    app.reload_sys_actions_async(cx);
-                                                                    cx.notify();
-                                                                });
+                                                                    let res = cx
+                                                                        .background_executor()
+                                                                        .spawn(async move {
+                                                                            set_max_prefetch_files(v)
+                                                                        })
+                                                                        .await;
+                                                                    let _ = this.update(cx, |app, cx| {
+                                                                        app.tweaks.busy = false;
+                                                                        match res {
+                                                                            Ok(m) => {
+                                                                                app.ctx.log_event(
+                                                                                    "系统调优",
+                                                                                    &format!("预取上限={v} 成功：{m}"),
+                                                                                );
+                                                                                app.set_notice(true, m);
+                                                                            }
+                                                                            Err(e) => {
+                                                                                app.ctx.log_event(
+                                                                                    "系统调优",
+                                                                                    &format!("预取上限={v} 失败：{e}"),
+                                                                                );
+                                                                                app.set_notice(false, e);
+                                                                            }
+                                                                        }
+                                                                        app.reload_sys_actions_async(cx);
+                                                                        cx.notify();
+                                                                    });
                                                             })
                                                             .detach();
                                                         }
@@ -1218,8 +1406,20 @@ impl WinAtelierApp {
                                                                 let _ = this.update(cx, |app, cx| {
                                                                     app.tweaks.busy = false;
                                                                     match res {
-                                                                        Ok(m) => app.set_notice(true, m),
-                                                                        Err(e) => app.set_notice(false, e),
+                                                                        Ok(m) => {
+                                                                            app.ctx.log_event(
+                                                                                "系统调优",
+                                                                                &format!("RDP 端口={port}(fw={sync_fw}) 成功：{m}"),
+                                                                            );
+                                                                            app.set_notice(true, m);
+                                                                        }
+                                                                        Err(e) => {
+                                                                            app.ctx.log_event(
+                                                                                "系统调优",
+                                                                                &format!("RDP 端口={port}(fw={sync_fw}) 失败：{e}"),
+                                                                            );
+                                                                            app.set_notice(false, e);
+                                                                        }
                                                                     }
                                                                     app.reload_sys_actions_async(cx);
                                                                     cx.notify();
@@ -1655,8 +1855,20 @@ impl WinAtelierApp {
                         move |_w: &mut Window, cx: &mut App| {
                             e.update(cx, |this, cx| {
                                 match launch_quick_tool(tid) {
-                                    Ok(m) => this.set_notice(true, m),
-                                    Err(err) => this.set_notice(false, err),
+                                    Ok(m) => {
+                                        this.ctx.log_event(
+                                            "系统调优",
+                                            &format!("快捷工具 {tid} 成功：{m}"),
+                                        );
+                                        this.set_notice(true, m);
+                                    }
+                                    Err(err) => {
+                                        this.ctx.log_event(
+                                            "系统调优",
+                                            &format!("快捷工具 {tid} 失败：{err}"),
+                                        );
+                                        this.set_notice(false, err);
+                                    }
                                 }
                                 cx.notify();
                             });
