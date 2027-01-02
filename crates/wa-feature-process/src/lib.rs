@@ -796,18 +796,31 @@ mod tests {
             PriorityClass::BelowNormal.win32_value()
         );
 
-        // 2) Affinity -> 0x3, read back.
-        service.apply_affinity(&key, 0x3).unwrap();
-        assert_eq!(wa_win::get_process_affinity(pid).unwrap(), 0x3);
-
-        assert_eq!(service.active_undo_count(), 2);
-
-        // 3) Undo last (affinity) then undo again (priority).
-        service.undo_last().unwrap();
-        assert_eq!(
-            wa_win::get_process_affinity(pid).unwrap(),
+        // 2) Affinity -> pick a single-core mask distinct from original_affinity
+        //    (e.g. 0x1 works on 2-vCPU CI runners where original_affinity is 0x3).
+        let target_affinity = if original_affinity != 0x1 {
+            0x1
+        } else {
             original_affinity
-        );
+        };
+        let expected_undos = if target_affinity != original_affinity {
+            service.apply_affinity(&key, target_affinity).unwrap();
+            assert_eq!(wa_win::get_process_affinity(pid).unwrap(), target_affinity);
+            2
+        } else {
+            1
+        };
+
+        assert_eq!(service.active_undo_count(), expected_undos);
+
+        // 3) Undo affinity (if changed) then undo priority.
+        if expected_undos == 2 {
+            service.undo_last().unwrap();
+            assert_eq!(
+                wa_win::get_process_affinity(pid).unwrap(),
+                original_affinity
+            );
+        }
         service.undo_last().unwrap();
         assert_eq!(wa_win::get_priority_class(pid).unwrap(), original_priority);
         assert_eq!(service.active_undo_count(), 0);
@@ -831,29 +844,44 @@ mod tests {
         let mut service = ProcessService::new(dir.join("rollback.json"));
         let key = wait_for_row(&mut service, pid);
         std::thread::sleep(Duration::from_millis(150));
-        // Sandboxes may launch children at IDLE priority; normalise so the
-        // efficiency-mode "before" state is deterministic.
+        // Sandboxes / CI runners may launch children at IDLE or Low I/O priority;
+        // normalise and record the baseline so roundtrip + undo is deterministic.
         wa_win::set_priority_class(pid, PriorityClass::Normal).unwrap();
+        let _ = wa_win::set_io_priority(pid, IoPriority::Normal);
 
-        let has_gpu = wa_win::query_detail(pid)
-            .and_then(|d| d.gpu_priority)
-            .is_some();
-        service.apply_io_priority(&key, IoPriority::Low).unwrap();
-        service
-            .apply_memory_priority(&key, MemoryPriority::BelowNormal)
-            .unwrap();
+        let before = wa_win::query_detail(pid).unwrap();
+        let orig_io = before.io_priority.unwrap_or(IoPriority::Normal);
+        let target_io = if orig_io == IoPriority::Low {
+            IoPriority::VeryLow
+        } else {
+            IoPriority::Low
+        };
+        let orig_mem = before.memory_priority.unwrap_or(MemoryPriority::Normal);
+        let target_mem = if orig_mem == MemoryPriority::BelowNormal {
+            MemoryPriority::Low
+        } else {
+            MemoryPriority::BelowNormal
+        };
+        let orig_gpu = before.gpu_priority;
+        let has_gpu = orig_gpu.is_some();
+        let target_gpu = if orig_gpu == Some(GpuPriority::BelowNormal) {
+            GpuPriority::Normal
+        } else {
+            GpuPriority::BelowNormal
+        };
+
+        service.apply_io_priority(&key, target_io).unwrap();
+        service.apply_memory_priority(&key, target_mem).unwrap();
         if has_gpu {
-            service
-                .apply_gpu_priority(&key, GpuPriority::BelowNormal)
-                .unwrap();
+            service.apply_gpu_priority(&key, target_gpu).unwrap();
         }
         service.apply_efficiency_mode(&key, true).unwrap();
         service.apply_thread_boost_disabled(&key, true).unwrap();
         let after = wa_win::query_detail(pid).unwrap();
-        assert_eq!(after.io_priority, Some(IoPriority::Low));
-        assert_eq!(after.memory_priority, Some(MemoryPriority::BelowNormal));
+        assert_eq!(after.io_priority, Some(target_io));
+        assert_eq!(after.memory_priority, Some(target_mem));
         if has_gpu {
-            assert_eq!(after.gpu_priority, Some(GpuPriority::BelowNormal));
+            assert_eq!(after.gpu_priority, Some(target_gpu));
         }
         assert_eq!(after.efficiency_mode, Some(true));
         assert_eq!(after.thread_boost_disabled, Some(true));
@@ -864,10 +892,10 @@ mod tests {
             service.undo_last().unwrap();
         }
         let restored = wa_win::query_detail(pid).unwrap();
-        assert_eq!(restored.io_priority, Some(IoPriority::Normal));
-        assert_eq!(restored.memory_priority, Some(MemoryPriority::Normal));
+        assert_eq!(restored.io_priority, Some(orig_io));
+        assert_eq!(restored.memory_priority, Some(orig_mem));
         if has_gpu {
-            assert_eq!(restored.gpu_priority, Some(GpuPriority::Normal));
+            assert_eq!(restored.gpu_priority, orig_gpu);
         }
         assert_eq!(restored.efficiency_mode, Some(false));
         assert_eq!(restored.thread_boost_disabled, Some(false));
