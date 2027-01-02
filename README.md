@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./crates/wa-ui/assets/winatelier-256.png" width="112" height="112" alt="WinAtelier Logo">
+
 # WinAtelier · Windows 工坊
 
 **专为 Windows 性能优化与系统管理打造的一站式开源绿色工具箱**

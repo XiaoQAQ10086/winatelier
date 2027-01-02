@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./crates/wa-ui/assets/winatelier-256.png" width="112" height="112" alt="WinAtelier Logo">
+
 # WinAtelier
 
 **All-in-One Open-Source Portable Performance & System Optimization Suite for Windows**
