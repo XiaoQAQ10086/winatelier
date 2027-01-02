@@ -33,19 +33,7 @@
 
 ## 🎬 Showcase Video
 
-<div align="center">
-
-<!--
-  [How to embed the promo video on GitHub in 2 steps]
-  1. Open README_EN.md (or any GitHub Issue editor) on github.com and drag-and-drop:
-     promo-video/out/WinAtelier-Promo-GitHub.mp4 (4.96 MB, 1080p — well under GitHub's 10 MB limit)
-  2. Replace the line below with the generated https://github.com/user-attachments/assets/... URL to render the native HD video player.
--->
-
-<!-- Replace this line with the GitHub user-attachments URL after dragging promo-video/out/WinAtelier-Promo-GitHub.mp4 -->
-> 🎥 **60s 1080p Product Showcase**: Upload `promo-video/out/WinAtelier-Promo-GitHub.mp4` via GitHub's editor to embed the native player right here.
-
-</div>
+https://github.com/user-attachments/assets/a2fb0f01-115f-469d-8722-a118ef3dd749
 
 ---
 

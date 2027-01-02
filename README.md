@@ -33,19 +33,7 @@
 
 ## 🎬 功能演示视频
 
-<div align="center">
-
-<!--
-  【上传视频到 GitHub README 的 2 步方法】
-  1. 在 GitHub 网页端打开本 README.md（或任意 Issue 输入框），直接拖入本地文件：
-     promo-video/out/WinAtelier-Promo-GitHub.mp4（4.96 MB，1080p，低于 GitHub 10 MB 限额）
-  2. 将 GitHub 自动生成的 https://github.com/user-attachments/assets/xxxxxxxx 链接替换下方占位行即可直接内嵌高清播放器！
--->
-
-<!-- 请将下一行替换为拖入 WinAtelier-Promo-GitHub.mp4 后 GitHub 生成的视频附件链接 -->
-> 🎥 **宣传演示视频（60s · 1080p）**：上传 `promo-video/out/WinAtelier-Promo-GitHub.mp4` 至 GitHub 后将自动在此内嵌播放。
-
-</div>
+https://github.com/user-attachments/assets/a2fb0f01-115f-469d-8722-a118ef3dd749
 
 ---
 
