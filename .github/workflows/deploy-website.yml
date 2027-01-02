@@ -1,0 +1,70 @@
+name: Sync & Deploy Website
+
+on:
+  release:
+    types: [published, edited, released]
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "tools/website/**"
+      - ".github/workflows/deploy-website.yml"
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: "Force deploy to Cloudflare Pages immediately"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winatelier-website-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install blake3
+        run: python -m pip install --quiet blake3
+
+      - name: Sync latest GitHub Release version (zero API rate limit)
+        id: sync
+        run: >
+          python tools/website/sync_version.py
+          --site-dir website
+          --check-live-url https://winatelier.pages.dev/data/version.json
+
+      - name: Deploy to Cloudflare Pages (winatelier.pages.dev)
+        if: >
+          (github.event_name == 'release') ||
+          (github.event_name == 'push') ||
+          (github.event_name == 'workflow_dispatch' && inputs.force_deploy == true) ||
+          (github.event_name == 'schedule' && steps.sync.outputs.changed == 'true')
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: python tools/website/deploy_pages.py --site website --project winatelier
+
+      - name: Verify live site & version.json
+        if: >
+          (github.event_name == 'release') ||
+          (github.event_name == 'push') ||
+          (github.event_name == 'workflow_dispatch' && inputs.force_deploy == true) ||
+          (github.event_name == 'schedule' && steps.sync.outputs.changed == 'true')
+        run: |
+          curl -fsSI https://winatelier.pages.dev/ | head -n 5
+          curl -fsS https://winatelier.pages.dev/data/version.json

@@ -1,0 +1,12 @@
+{
+  "tag": "v0.2.0-preview",
+  "versionShort": "V 0.2.0",
+  "versionFull": "V 0.2.0 Preview",
+  "versionZh": "V 0.2.0 预览版",
+  "prerelease": true,
+  "publishedAt": "2027-01-02",
+  "fileName": "WinAtelier-V0.2.0-x64.zip",
+  "sizeMB": "9.43",
+  "sha256": "82EB4EF74A5FE728F3F66885305634986489895FED422634036DE4CE5B43EC6F",
+  "releaseUrl": "https://github.com/XiaoQAQ10086/winatelier/releases/tag/v0.2.0-preview"
+}

@@ -2,11 +2,12 @@
 
 > **接力第一句话**：动手前请通读仓库根目录 [AGENTS.md](../AGENTS.md)、本文、[UI-规范与设计检查清单.md](UI-规范与设计检查清单.md)、[ROADMAP-v2.0.md](ROADMAP-v2.0.md)，以及历史附录 [v46-rc 工作台去 M 标识/卸载详情/系统清理重排](v46-rc-交接附录-工作台改名与卸载详情及系统清理重排.md)、[v45-rc 规则中心高级规则分组/说明/预览](v45-rc-交接附录-高级规则分组帮助说明与预览.md)、[v44-rc 回退 v43 分组恢复 v42 排版](v44-rc-交接附录-回退v43分组恢复v42排版.md)、[v42-rc 高级调优分段标签修复](v42-rc-交接附录-高级调优分段标签截断修复.md)、[v41-rc 右侧详情溢出与文案精简](v41-rc-交接附录-右侧详情溢出与文案精简.md)、[v40-rc 能效模式探测修正](v40-rc-交接附录-能效模式探测修正.md)、[v39-rc 能效模式与后台进程修复](v39-rc-交接附录-能效模式与后台进程修复.md)、[v35-rc 修复清单与验收](v35-rc-交接附录-修复清单与验收.md) 与 [M3-系统调优-实现与验收.md](M3-系统调优-实现与验收.md)。
 
-- **文档更新时间**：2027-01-02 22:33（Asia/Shanghai）
+- **文档更新时间**：2027-01-02 22:58（Asia/Shanghai）
 - **项目根目录**：`D:\AI Work\WinAtelier`
 - **仓库级永久规范**：`D:\AI Work\WinAtelier\AGENTS.md`（已建立，供后续所有 Agent/模型自动加载遵守）
 - **镜像交接文档**：`D:\AI Work\ProcessLasso\WinAtelier-交接文档.md`（与本文件逐字节同步）
 - **GitHub 仓库**：<https://github.com/XiaoQAQ10086/winatelier>
+- **官方网站（免费 Cloudflare Pages + 自动追新版本号）**：<https://winatelier.pages.dev>（源码 `website/`，自动同步脚本 `tools/website/sync_version.py` + `tools/website/deploy_pages.py`，工作流 `.github/workflows/deploy-website.yml`；下载渠道仅保留夸克网盘与百度网盘 + GitHub 开源地址，发版即触发 + 每 30 分钟巡检 `releases.atom` 自动更新版本号/包大小/SHA-256 并免人工重新部署，零 `api.github.com` 限流）
 - **当前版本与状态**：
   - **`V 0.2.0`（无频控 Atom 更新检查 + 夸克/百度网盘按钮 + 彻底零残留卸载 + 严格便携目录 + Win10/11 跨版本调优门控与真机回读修复 + 中英双语 README + 开机自启 `.lnk` 带软件图标）已构建、验证、部署至 `dist\WinAtelier-Portable\winatelier.exe`，并已打包本地唯一 `dist\WinAtelier-V0.2.0-x64.zip`**（`24,102,400` 字节、SHA-256 `00EE435A8D79F5C1406CEE736C6900F528D3E3F889565DC7B8DE54B41B754312`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，PE 导入表 `VCRUNTIME140=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
   - **工具链**：Rustup `1.29.4`、Rust Nightly **`rustc 1.103.0-nightly (6f5af70d5 2026-12-25)`** / `cargo 1.103.0-nightly (09f5d233d 2026-12-22)` / `clippy 0.1.103` / `rustfmt 1.13.0-nightly`。

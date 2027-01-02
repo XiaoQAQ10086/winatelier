@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0d12" />
+  <title>WinAtelier · Windows 工坊 — 专为 Windows 性能优化打造的一站式开源工具箱</title>
+  <meta name="description" content="WinAtelier（Windows 工坊）是一款开源、原生、单文件绿色便携的 Windows 性能优化与系统管理工具箱，集成进程调度、内核内存整理、深度卸载、系统管理、跨版本调优、电源计划与纯用户态硬件监测。" />
+  <link rel="icon" href="./assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="./assets/winatelier-256.png" />
+  <link rel="stylesheet" href="./styles.css?v=init" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="WinAtelier Home">
+        <img class="brand-icon" src="./assets/winatelier-256.png" width="32" height="32" alt="WinAtelier" />
+        <span class="brand-name">WinAtelier</span>
+        <span class="brand-ver" data-wa-ver-short>V 0.2.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#demo" data-i18n="nav.demo">功能演示</a>
+        <a href="#features" data-i18n="nav.features">核心模块</a>
+        <a href="#principles" data-i18n="nav.principles">安全与便携</a>
+        <a href="#download" data-i18n="nav.download">下载</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="lang-toggle" aria-label="Switch Language" title="中 / EN">
+          <span id="lang-label">EN</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle Theme" title="切换深浅色">
+          <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a class="gh-nav-btn" href="https://github.com/XiaoQAQ10086/winatelier" target="_blank" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <div class="dl-menu-wrap">
+          <button type="button" class="btn btn-primary btn-sm" id="nav-dl-trigger" aria-expanded="false" aria-controls="nav-dl-popover">
+            <span data-i18n="nav.get">立即下载</span>
+            <svg class="ico ico-chev" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+
+          <div class="dl-popover" id="nav-dl-popover" role="menu" aria-hidden="true">
+            <div class="dl-pop-title" id="dl-pop-title" data-i18n="dl.choose">选择网盘下载（V 0.2.0 预览版）</div>
+            <a class="dl-pop-item" role="menuitem" href="https://pan.quark.cn/s/b8e174b5bed7" target="_blank" rel="noopener noreferrer">
+              <span class="pan-badge pan-quark">夸</span>
+              <span class="dl-pop-meta">
+                <strong data-i18n="dl.quark">夸克网盘下载</strong>
+                <small id="dl-quark-sub" data-i18n="dl.quark_sub">国内高速直连 · 9.43 MB</small>
+              </span>
+              <svg class="ico ico-ext" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M11 3a1 1 0 1 0 0 2h2.586l-6.293 6.293a1 1 0 1 0 1.414 1.414L15 6.414V9a1 1 0 1 0 2 0V4a1 1 0 0 0-1-1h-5z"/><path d="M5 5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3a1 1 0 1 0-2 0v3H5V7h3a1 1 0 0 0 0-2H5z"/></svg>
+            </a>
+            <a class="dl-pop-item" role="menuitem" href="https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234" target="_blank" rel="noopener noreferrer">
+              <span class="pan-badge pan-baidu">百</span>
+              <span class="dl-pop-meta">
+                <strong data-i18n="dl.baidu">百度网盘下载</strong>
+                <small data-i18n="dl.baidu_sub">提取码：1234（已自动带入）</small>
+              </span>
+              <svg class="ico ico-ext" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M11 3a1 1 0 1 0 0 2h2.586l-6.293 6.293a1 1 0 1 0 1.414 1.414L15 6.414V9a1 1 0 1 0 2 0V4a1 1 0 0 0-1-1h-5z"/><path d="M5 5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3a1 1 0 1 0-2 0v3H5V7h3a1 1 0 0 0 0-2H5z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-badge-row">
+          <img class="hero-app-icon" src="./assets/winatelier-256.png" width="76" height="76" alt="WinAtelier App Icon" />
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span data-i18n="hero.pill">开源免费 · 绿色单文件 · Windows 10 / 11 x64</span>
+          </div>
+        </div>
+
+        <h1 class="hero-title" data-i18n="hero.title">
+          一站式 Windows 性能优化<br />与系统管理工具箱
+        </h1>
+
+        <p class="hero-sub" data-i18n="hero.sub">
+          将进程精细调度、内核级内存整理、深度卸载与系统管理、跨版本安全调优、电源计划编辑与纯用户态硬件监测融于单一可执行文件。数据严格隔离在程序目录，后台休眠占用趋近 0%。
+        </p>
+
+        <!-- Primary Download CTAs: Quark + Baidu + GitHub Open Source Link -->
+        <div class="hero-cta-group">
+          <a class="btn btn-quark btn-lg" href="https://pan.quark.cn/s/b8e174b5bed7" target="_blank" rel="noopener noreferrer">
+            <span class="pan-dot pan-quark">夸</span>
+            <span data-i18n="dl.quark">夸克网盘下载</span>
+          </a>
+
+          <div class="baidu-combo">
+            <a class="btn btn-baidu btn-lg" href="https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234" target="_blank" rel="noopener noreferrer">
+              <span class="pan-dot pan-baidu">百</span>
+              <span data-i18n="dl.baidu">百度网盘下载</span>
+            </a>
+            <button type="button" class="pwd-copy-chip" data-copy="1234" data-toast-zh="已复制百度网盘提取码：1234" data-toast-en="Copied Baidu code: 1234" title="点击复制提取码">
+              <span data-i18n="dl.pwd_short">提取码 1234</span>
+              <svg class="ico ico-copy" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M8 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2V3zm1 2v8h5V4H9v1zm-3 2v8h6v-1H8a1 1 0 0 1-1-1V7H6z"/>
+              </svg>
+            </button>
+          </div>
+
+          <a class="btn btn-ghost btn-lg" href="https://github.com/XiaoQAQ10086/winatelier" target="_blank" rel="noopener noreferrer">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+            </svg>
+            <span data-i18n="hero.github">GitHub 开源地址</span>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span id="hero-ver-full" data-wa-ver-full>V 0.2.0 Preview</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span id="hero-meta-size" data-i18n="hero.meta_size">9.43 MB 便携包</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span data-i18n="hero.meta_deps">零运行库依赖</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span data-i18n="hero.meta_lic">MIT / Apache-2.0 开源</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Showcase Video Stage -->
+    <section class="section demo-section" id="demo">
+      <div class="container">
+        <div class="video-frame">
+          <div class="video-shell" id="video-shell">
+            <video
+              id="promo-video"
+              class="promo-video"
+              src="./assets/demo.mp4"
+              poster="./assets/demo-poster.jpg"
+              preload="metadata"
+              playsinline
+              controls
+            ></video>
+            <button type="button" class="video-play-overlay" id="video-play-btn" aria-label="Play Showcase Video">
+              <span class="play-circle">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z"/>
+                </svg>
+              </span>
+              <span class="play-caption" data-i18n="demo.play">播放 60 秒全功能实机演示（1080p）</span>
+            </button>
+          </div>
+
+          <div class="video-chapters" role="group" aria-label="Video Chapters">
+            <button type="button" class="chapter-btn is-active" data-seek="6">
+              <span class="ch-time">0:06</span>
+              <span data-i18n="ch.proc">进程精细调度</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="14.3">
+              <span class="ch-time">0:14</span>
+              <span data-i18n="ch.mem">8 项内核内存清理</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="22.6">
+              <span class="ch-time">0:23</span>
+              <span data-i18n="ch.clean">卸载清理与系统管理</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="31.8">
+              <span class="ch-time">0:32</span>
+              <span data-i18n="ch.tweak">系统调优与电源计划</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="40.7">
+              <span class="ch-time">0:41</span>
+              <span data-i18n="ch.hw">硬件直采 &amp; Ctrl+K</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Engineering Pillars -->
+    <section class="section pillars-section">
+      <div class="container">
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-metric">1 EXE</div>
+            <h3 data-i18n="p1.t">单文件零依赖</h3>
+            <p data-i18n="p1.d">静态链接编译，无需安装 .NET、VC++ 运行库、WebView2 或 Python，解压即可直接运行。</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-metric">data\</div>
+            <h3 data-i18n="p2.t">严格本地隔离</h3>
+            <p data-i18n="p2.d">全部配置、规则、备份与日志仅保存在程序目录的 data\ 下，绝不写入 C 盘用户目录或注册表。</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-metric">&lt; 0.1%</div>
+            <h3 data-i18n="p3.t">后台自动休眠</h3>
+            <p data-i18n="p3.d">最小化托盘或被全屏游戏遮挡时自动暂停界面轮询并压缩工作集内存，常驻不拖累帧率。</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-metric" data-i18n="p4.m">0 驱动</div>
+            <h3 data-i18n="p4.t">纯用户态不冲突</h3>
+            <p data-i18n="p4.d">不安装内核驱动、不触发游戏反作弊拦截，并原生规避微星小飞机（RTSS）OSD 遮挡。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Modules Explorer -->
+    <section class="section features-section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="feat.eyebrow">全栈整合</span>
+          <h2 class="section-title" data-i18n="feat.title">一个工具替代 8 款零散系统软件</h2>
+          <p class="section-sub" data-i18n="feat.sub">按使用场景分为四大工作区，所有模块共享统一交互、自动备份与全局 Ctrl+K 快捷检索。</p>
+        </div>
+
+        <!-- Segmented Tab Bar with Sliding Indicator -->
+        <div class="seg-wrap">
+          <div class="seg-bar" role="tablist" aria-label="Feature Categories" id="feature-tabs">
+            <div class="seg-indicator" id="seg-indicator" aria-hidden="true"></div>
+            <button type="button" class="seg-tab is-active" role="tab" aria-selected="true" data-tab="perf" data-i18n="tab.perf">性能调度</button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-tab="clean" data-i18n="tab.clean">清理与管理</button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-tab="tune" data-i18n="tab.tune">调优与电源</button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-tab="hw" data-i18n="tab.hw">硬件与体验</button>
+          </div>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="feature-panels">
+          <div class="feature-panel is-active" data-panel="perf" role="tabpanel">
+            <div class="cards-grid cards-3">
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.proc.tag">实时调度</div>
+                <h3 data-i18n="f.proc.t">进程管理</h3>
+                <p data-i18n="f.proc.d">实时监测 CPU / 内存 / 磁盘吞吐，支持分组与扁平视图及 DWM 隐身窗口过滤。逐进程调整 CPU 优先级、亲和性（识别大小核与超线程）、I/O、内存、GPU 优先级及 Win11 效能模式（EcoQoS）。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.proc.l1">大小核（P/E-Core）与超线程逐核勾选</li>
+                  <li data-i18n="f.proc.l2">同名进程组批量右键控制与工作集整理</li>
+                  <li data-i18n="f.proc.l3">DWM 过滤隐身 UWP 壳宿主，分类清晰准确</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.rules.tag">常驻自动化</div>
+                <h3 data-i18n="f.rules.t">规则中心</h3>
+                <p data-i18n="f.rules.d">按进程自由配置常驻规则：游戏启动自动拉高优先级并绑定大核、切高性能电源计划，或对后台耗电进程限制 CPU 占用与实例数。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.rules.l1">支持逐核亲和性预设与自定义核心掩码</li>
+                  <li data-i18n="f.rules.l2">支持 CPU 限流、防睡眠、电源联动与看门狗重启</li>
+                  <li data-i18n="f.rules.l3">选中已配进程自动回显，支持一键更新与移除</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.mem.tag">内核级释放</div>
+                <h3 data-i18n="f.mem.t">内存整理</h3>
+                <p data-i18n="f.mem.d">直连原生 Windows NT 内存管理接口，完整覆盖 8 项内核内存清理区域，提供游戏防卡顿、日常均衡、深度释放与自定义四档方案。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.mem.l1">支持 Standby List / 优先 0 备用 / 页面合并 / 注册表缓存</li>
+                  <li data-i18n="f.mem.l2">支持内存占用阈值触发与定时自动清理</li>
+                  <li data-i18n="f.mem.l3">系统托盘右键「清理内存」直接按勾选区域执行</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+
+          <div class="feature-panel" data-panel="clean" role="tabpanel" hidden>
+            <div class="cards-grid cards-3">
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.uninst.tag">深度清理</div>
+                <h3 data-i18n="f.uninst.t">卸载与清理</h3>
+                <p data-i18n="f.uninst.d">先运行程序自带卸载程序，再自动执行高级深度残留扫描；内置系统垃圾与 16 类失效注册表清理，自带哈希校验与安全文件粉碎。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.uninst.l1">扫描阶段内置 ACL 权限预检，自动跳过锁定键</li>
+                  <li data-i18n="f.uninst.l2">浏览器缓存默认不勾选，保护已登录 Cookie</li>
+                  <li data-i18n="f.uninst.l3">清理前可选自动备份，统一归口「备份与还原」</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.sysmgr.tag">8 大管理器</div>
+                <h3 data-i18n="f.sysmgr.t">系统管理</h3>
+                <p data-i18n="f.sysmgr.d">集中管理启动项、商店应用（四步零残留卸载）、系统服务与驱动程序、计划程序任务、程序组件、右键菜单、系统更新与浏览器扩展。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.sysmgr.l1">系统服务支持「全部 / 系统服务 / 驱动程序」分离</li>
+                  <li data-i18n="f.sysmgr.l2">一键隐藏 Microsoft 官方条目，快速定位第三方项</li>
+                  <li data-i18n="f.sysmgr.l3">全行右键菜单直达文件位置、注册表与所属程序</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.wv2.tag">官方验签</div>
+                <h3 data-i18n="f.wv2.t">WebView2 在线精简</h3>
+                <p data-i18n="f.wv2.d">直连微软官方源下载并强制校验 Microsoft Authenticode 数字签名，按精简白名单部署轻量运行时，并支持彻底卸载 Edge 与 WebView2。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.wv2.l1">本机已装时先下载验签，再彻底卸旧与精简重装</li>
+                  <li data-i18n="f.wv2.l2">实时探测 EdgeUpdate 状态，按需禁用更新与遥测</li>
+                  <li data-i18n="f.wv2.l3">暂存文件保存在本地 data\cache，不污染系统盘</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+
+          <div class="feature-panel" data-panel="tune" role="tabpanel" hidden>
+            <div class="cards-grid cards-3">
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.tweak.tag">跨版本安全</div>
+                <h3 data-i18n="f.tweak.t">系统调优</h3>
+                <p data-i18n="f.tweak.d">涵盖资源管理器、任务栏、隐私、网络与 14 项系统/内核开关（VBS、BBR2、DEP、内存压缩、休眠、保留存储等）以及 Defender 管理。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.tweak.l1">实时直读真机注册表与系统命令状态，绝不猜测</li>
+                  <li data-i18n="f.tweak.l2">基于 OS Build 自动门控 Win10 / Win11 专属项</li>
+                  <li data-i18n="f.tweak.l3">写入前自动导出 UTF-16 .reg 快照并回读校验</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.power.tag">全量隐藏项</div>
+                <h3 data-i18n="f.power.t">电源计划与覆盖层</h3>
+                <p data-i18n="f.power.d">完整展开 Windows 全部隐藏电源设置与电源模式覆盖，AC / DC 同屏编辑，双击任意项直达对应注册表路径。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.power.l1">支持自定义电源计划与后台锁定防系统篡改</li>
+                  <li data-i18n="f.power.l2">便携导出 JSON / XML 方案分享给他人</li>
+                  <li data-i18n="f.power.l3">导入时自动新建独立计划，不覆盖系统原有方案</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.backup.tag">精准回滚</div>
+                <h3 data-i18n="f.backup.t">备份与还原</h3>
+                <p data-i18n="f.backup.d">按时间倒序集中记录全部系统调优快照与清理备份，支持按分类筛选、展开原值明细并进行单条精准恢复。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.backup.l1">精确还原修改前注册表原始类型与缺失状态</li>
+                  <li data-i18n="f.backup.l2">手动改回原值后自动移除对应备份，列表不杂乱</li>
+                  <li data-i18n="f.backup.l3">全量备份与导出日志均存放在程序 data\ 目录</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+
+          <div class="feature-panel" data-panel="hw" role="tabpanel" hidden>
+            <div class="cards-grid cards-3">
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.hw.tag">纯用户态探测</div>
+                <h3 data-i18n="f.hw.t">硬件与系统概览</h3>
+                <p data-i18n="f.hw.d">单框速览整机配置并支持一键复制配置单，同时提供处理器、主板、显卡、显示器、内存、硬盘、网卡、声卡 8 个专业详情页。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.hw.l1">原生 CPUID 指令集 + PDH 实时核心/峰值频率</li>
+                  <li data-i18n="f.hw.l2">CfgMgr32 PCIe 通道协商 + NVML 显卡实时传感器</li>
+                  <li data-i18n="f.hw.l3">SMBIOS 固件解析 + NVMe SMART 温度与寿命</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.cmd.tag">高频效率</div>
+                <h3 data-i18n="f.cmd.t">Ctrl+K 全局快捷搜索</h3>
+                <p data-i18n="f.cmd.d">随时按下 Ctrl+K 唤出居中搜索面板，输入中文或英文关键词直达全站任意页面、调优项、系统开关、硬件详情、已装程序与进程。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.cmd.l1">全键盘方向键与回车直达，无需层层翻找菜单</li>
+                  <li data-i18n="f.cmd.l2">一键触发内存清理、检查更新与网盘下载页</li>
+                  <li data-i18n="f.cmd.l3">浅色 / 深色主题与中英双语界面即时切换</li>
+                </ul>
+              </article>
+
+              <article class="feat-card">
+                <div class="feat-tag" data-i18n="f.log.tag">透明可追溯</div>
+                <h3 data-i18n="f.log.t">完整日志与无频控更新</h3>
+                <p data-i18n="f.log.d">自动记录本次与上次会话环境、调优操作与异常信息，一键导出完整诊断日志；检查更新改用公开订阅源，彻底告别 API 限流。</p>
+                <ul class="feat-list">
+                  <li data-i18n="f.log.l1">更新弹窗完整渲染 GitHub Markdown 表格与清单</li>
+                  <li data-i18n="f.log.l2">开机自启采用带软件图标的原生 .lnk 快捷方式</li>
+                  <li data-i18n="f.log.l3">内置一键卸载彻底清理启动项、快捷方式与数据目录</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Principles & Open Source -->
+    <section class="section principles-section" id="principles">
+      <div class="container">
+        <div class="principles-box">
+          <div class="principles-left">
+            <span class="eyebrow" data-i18n="os.eyebrow">开源透明 · 工程克制</span>
+            <h2 class="section-title" data-i18n="os.title">不做黑盒，不留垃圾，不打扰你</h2>
+            <p class="section-sub" data-i18n="os.sub">
+              系统工具直接触及进程、内存与注册表，透明和可控比花哨更重要。WinAtelier 全部代码开源在 GitHub，并内置自动化架构守卫严格隔离底层系统调用。
+            </p>
+            <div class="os-actions">
+              <a class="btn btn-outline" href="https://github.com/XiaoQAQ10086/winatelier" target="_blank" rel="noopener noreferrer">
+                <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+                </svg>
+                <span data-i18n="os.repo">浏览 GitHub 源码</span>
+              </a>
+              <a class="btn btn-ghost" href="https://github.com/XiaoQAQ10086/winatelier/issues" target="_blank" rel="noopener noreferrer" data-i18n="os.issues">
+                提交 Issue 反馈
+              </a>
+            </div>
+          </div>
+
+          <div class="principles-right">
+            <div class="check-item">
+              <span class="check-mark" aria-hidden="true">✓</span>
+              <div>
+                <strong data-i18n="c1.t">无广告、无捆绑、无遥测</strong>
+                <p data-i18n="c1.d">除主动检查更新与 WebView2 官方下载外，不主动发送任何后台网络请求。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-mark" aria-hidden="true">✓</span>
+              <div>
+                <strong data-i18n="c2.t">严格分层与安全边界</strong>
+                <p data-i18n="c2.d">全部底层 Win32 API 隔离在单一底层模块，通过自动化架构测试防止越界回归。</p>
+              </div>
+            </div>
+            <div class="check-item">
+              <span class="check-mark" aria-hidden="true">✓</span>
+              <div>
+                <strong data-i18n="c3.t">一键零残留自卸载</strong>
+                <p data-i18n="c3.d">内置卸载自动清除自启快捷方式、StartupApproved 项与程序数据目录，干干净净。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section (Quark + Baidu Only, plus GitHub Open Source Reference) -->
+    <section class="section download-section" id="download">
+      <div class="container">
+        <div class="dl-card">
+          <div class="dl-card-head">
+            <div class="dl-title-row">
+              <img src="./assets/winatelier-256.png" width="44" height="44" alt="WinAtelier" />
+              <div>
+                <h2 data-i18n="dlsec.title">下载 WinAtelier</h2>
+                <p id="dlsec-sub" data-i18n="dlsec.sub">当前版本 V 0.2.0 Preview · 适用 Windows 10 22H2 / Windows 11 (x64) · 9.43 MB 绿色便携包</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="sha-chip"
+              id="sha-copy-btn"
+              data-copy="82EB4EF74A5FE728F3F66885305634986489895FED422634036DE4CE5B43EC6F"
+              data-toast-zh="已复制 ZIP SHA-256 校验值"
+              data-toast-en="Copied ZIP SHA-256 checksum"
+              title="点击复制完整 SHA-256"
+            >
+              <span class="sha-label">ZIP SHA-256</span>
+              <code id="sha-short-code">82EB4EF7…5B43EC6F</code>
+            </button>
+          </div>
+
+          <div class="dl-channels">
+            <a class="channel-card channel-quark" href="https://pan.quark.cn/s/b8e174b5bed7" target="_blank" rel="noopener noreferrer">
+              <div class="channel-top">
+                <span class="pan-badge pan-quark pan-lg">夸</span>
+                <span class="channel-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h3 data-i18n="dl.quark">夸克网盘下载</h3>
+              <p data-i18n="dlsec.quark_desc">官方直连分享链接，解压后双击 winatelier.exe 即可使用，免安装无需配置。</p>
+              <span class="channel-cta" data-i18n="dlsec.go_quark">前往夸克网盘下载</span>
+            </a>
+
+            <div class="channel-card channel-baidu">
+              <div class="channel-top">
+                <span class="pan-badge pan-baidu pan-lg">百</span>
+                <button
+                  type="button"
+                  class="pwd-pill-btn"
+                  data-copy="1234"
+                  data-toast-zh="已复制百度网盘提取码：1234"
+                  data-toast-en="Copied Baidu code: 1234"
+                >
+                  <span data-i18n="dlsec.copy_pwd">提取码 1234 · 复制</span>
+                </button>
+              </div>
+              <h3 data-i18n="dl.baidu">百度网盘下载</h3>
+              <p data-i18n="dlsec.baidu_desc">官方百度网盘镜像，链接已自动附带提取码 1234，国内多地区稳定可达。</p>
+              <a class="channel-cta channel-cta-baidu" href="https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234" target="_blank" rel="noopener noreferrer" data-i18n="dlsec.go_baidu">
+                前往百度网盘下载 ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="dl-opensource-bar">
+            <span data-i18n="dlsec.oss_note">WinAtelier 采用 MIT / Apache-2.0 双许可完全开源，欢迎查看源码或参与贡献：</span>
+            <a class="oss-link" href="https://github.com/XiaoQAQ10086/winatelier" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span>github.com/XiaoQAQ10086/winatelier</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq-section" id="faq">
+      <div class="container faq-wrap">
+        <div class="section-head">
+          <span class="eyebrow">FAQ</span>
+          <h2 class="section-title" data-i18n="faq.title">常见问题</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary data-i18n="faq.q1">需要安装运行库或写入注册表吗？</summary>
+            <p data-i18n="faq.a1">不需要。WinAtelier 为单文件静态编译绿色程序，免装 .NET / VC++ / WebView2；所有配置、规则、备份与日志均存放在程序同级 data\ 目录，不写入 C 盘 AppData 或注册表。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q2">硬件监测和进程调度会与游戏反作弊冲突吗？</summary>
+            <p data-i18n="faq.a2">不会。所有硬件监测与进程/内存管理均采用纯用户态标准接口，不加载任何内核驱动；同时导出 RTSSHooksCompatibility 符号，不会被微星小飞机（RTSS）OSD 帧率叠层遮挡。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q3">Windows 10 和 Windows 11 都能正常使用吗？</summary>
+            <p data-i18n="faq.a3">支持 Windows 10 22H2 (x64) 及 Windows 11 全系列版本。系统调优内置跨版本 Build 门控，自动识别 Win10 与 Win11 专属选项并置灰不适用项，所有修改前都会自动备份原值，可随时在「备份与还原」中精准回滚。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq.q4">如何彻底卸载 WinAtelier？</summary>
+            <p data-i18n="faq.a4">打开「设置 → 数据与关于」，点击「卸载 WinAtelier」二次确认即可自动清理开机自启快捷方式、StartupApproved 项与整个程序和数据目录；若未开启自启，直接删除程序文件夹同样零残留。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/winatelier-256.png" width="24" height="24" alt="WinAtelier" />
+        <span data-i18n="footer.brand">WinAtelier · Windows 工坊</span>
+        <span class="footer-lic">MIT / Apache-2.0</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://pan.quark.cn/s/b8e174b5bed7" target="_blank" rel="noopener noreferrer" data-i18n="dl.quark">夸克网盘下载</a>
+        <a href="https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234" target="_blank" rel="noopener noreferrer" data-i18n="dl.baidu">百度网盘下载</a>
+        <a href="https://github.com/XiaoQAQ10086/winatelier" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/XiaoQAQ10086/winatelier/issues" target="_blank" rel="noopener noreferrer" data-i18n="os.issues">提交 Issue 反馈</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <script src="./app.js?v=init" defer></script>
+</body>
+</html>
