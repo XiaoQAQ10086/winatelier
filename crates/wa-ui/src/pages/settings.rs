@@ -219,8 +219,8 @@ impl WinAtelierApp {
                         .child(settings_row(
                             tr("开机自动启动", "Launch at startup"),
                             tr(
-                                "在当前用户的「启动」文件夹写入 WinAtelier.vbs（不写注册表、不装服务）；登录后以最小化到托盘方式启动。移动 exe 后请重新开关一次",
-                                "Write WinAtelier.vbs in the user Startup folder to start minimized to tray",
+                                "在当前用户的「启动」文件夹创建 WinAtelier.lnk 快捷方式（自带软件图标，不写注册表、不装服务）；登录后以最小化到托盘方式启动。移动 exe 后请重新开关一次",
+                                "Create WinAtelier.lnk in the user Startup folder (with app icon, no registry/service) to start minimized to tray",
                             ),
                             sw_auto,
                         )),

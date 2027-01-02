@@ -2,21 +2,23 @@
 
 > **接力第一句话**：动手前请通读仓库根目录 [AGENTS.md](../AGENTS.md)、本文、[UI-规范与设计检查清单.md](UI-规范与设计检查清单.md)、[ROADMAP-v2.0.md](ROADMAP-v2.0.md)，以及历史附录 [v46-rc 工作台去 M 标识/卸载详情/系统清理重排](v46-rc-交接附录-工作台改名与卸载详情及系统清理重排.md)、[v45-rc 规则中心高级规则分组/说明/预览](v45-rc-交接附录-高级规则分组帮助说明与预览.md)、[v44-rc 回退 v43 分组恢复 v42 排版](v44-rc-交接附录-回退v43分组恢复v42排版.md)、[v42-rc 高级调优分段标签修复](v42-rc-交接附录-高级调优分段标签截断修复.md)、[v41-rc 右侧详情溢出与文案精简](v41-rc-交接附录-右侧详情溢出与文案精简.md)、[v40-rc 能效模式探测修正](v40-rc-交接附录-能效模式探测修正.md)、[v39-rc 能效模式与后台进程修复](v39-rc-交接附录-能效模式与后台进程修复.md)、[v35-rc 修复清单与验收](v35-rc-交接附录-修复清单与验收.md) 与 [M3-系统调优-实现与验收.md](M3-系统调优-实现与验收.md)。
 
-- **文档更新时间**：2027-01-02 19:50（Asia/Shanghai）
+- **文档更新时间**：2027-01-02 22:33（Asia/Shanghai）
 - **项目根目录**：`D:\AI Work\WinAtelier`
 - **仓库级永久规范**：`D:\AI Work\WinAtelier\AGENTS.md`（已建立，供后续所有 Agent/模型自动加载遵守）
 - **镜像交接文档**：`D:\AI Work\ProcessLasso\WinAtelier-交接文档.md`（与本文件逐字节同步）
 - **GitHub 仓库**：<https://github.com/XiaoQAQ10086/winatelier>
 - **当前版本与状态**：
-  - **`V 0.2.0`（无频控 Atom 更新检查 + 夸克/百度网盘按钮 + 彻底零残留卸载 + 严格便携目录 + Win10/11 跨版本调优门控与真机回读修复 + 中英双语 README）已构建、验证、部署至 `dist\WinAtelier-Portable\winatelier.exe`，并已打包本地唯一 `dist\WinAtelier-V0.2.0-x64.zip`（未推包）**（`24,098,304` 字节、SHA-256 `AE4D3A40283651ECD1DD724FAA48794689B5E2986B2698340EE00D46F12AEAB1`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，PE 导入表 `VCRUNTIME140=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
+  - **`V 0.2.0`（无频控 Atom 更新检查 + 夸克/百度网盘按钮 + 彻底零残留卸载 + 严格便携目录 + Win10/11 跨版本调优门控与真机回读修复 + 中英双语 README + 开机自启 `.lnk` 带软件图标）已构建、验证、部署至 `dist\WinAtelier-Portable\winatelier.exe`，并已打包本地唯一 `dist\WinAtelier-V0.2.0-x64.zip`**（`24,102,400` 字节、SHA-256 `00EE435A8D79F5C1406CEE736C6900F528D3E3F889565DC7B8DE54B41B754312`，与 `target\release\winatelier.exe` 逐字节一致，`RTSSHooksCompatibility=True`，`requireAdministrator=True`，`CommonControlsV6=True`，`SegmentHeap=True`，PE 导入表 `VCRUNTIME140=False`，`BUILD-INFO.txt` UTF-8 BOM + CRLF 已更新）。
   - **工具链**：Rustup `1.29.4`、Rust Nightly **`rustc 1.103.0-nightly (6f5af70d5 2026-12-25)`** / `cargo 1.103.0-nightly (09f5d233d 2026-12-22)` / `clippy 0.1.103` / `rustfmt 1.13.0-nightly`。
   - **侧边栏结构**：4 组完美对称 `3 / 3 / 3 / 3`——`性能调度`（进程管理 / 内存整理 / 规则中心）、`清理与管理`（卸载与清理 / 系统管理 / WebView2在线下载与精简）、`系统调优`（系统调优 / 电源计划 / 备份与还原）、`系统与设置`（硬件概览 / 日志 / 设置）。
 
 ---
 
-## 0. 最新进展：V 0.2.0 无频控更新源 + 网盘下载渠道 + 零残留卸载 + 严格便携目录 + Win10/Win11 调优真机回读/兼容门控/日志链路 + 中英双语 README（2027-01-02 19:50）
+## 0. 最新进展：V 0.2.0 开机自启改用 `.lnk` 快捷方式带软件真实图标 + 无频控更新源 + 网盘下载渠道 + 零残留卸载 + Win10/Win11 跨版本调优门控 + 中英双语 README（2027-01-02 22:33）
 
-- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **24,098,304 字节**，SHA-256 `AE4D3A40283651ECD1DD724FAA48794689B5E2986B2698340EE00D46F12AEAB1`（`EXE_MATCH=True`）；`dist\WinAtelier-V0.2.0-x64.zip` = **9,883,792 字节**，SHA-256 `F5D5A4FBE4106FD558B39AD00705DAC9DFEE49F6606B1C8F9D32AE8DDBACDCE5`（`dist\` 唯一 ZIP）；5 项 PE 校验全绿（`HAS_CC6=True`、`HAS_ADMIN=True`、`HAS_SEGHEAP=True`、`HAS_RTSS=True`、PE 导入表 `HAS_VCRUNTIME=False`）。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **202/202 全通过（0 失败，含 `arch_guard` 5/5 与真机只读回读自检）**、`cargo build --release --offline --bin winatelier` PASS。
+- **交付指纹（dist & target）**：`dist\WinAtelier-Portable\winatelier.exe` = **24,102,400 字节**，SHA-256 `00EE435A8D79F5C1406CEE736C6900F528D3E3F889565DC7B8DE54B41B754312`（`EXE_MATCH=True`）；`dist\WinAtelier-V0.2.0-x64.zip` = **9,886,240 字节**，SHA-256 `82EB4EF74A5FE728F3F66885305634986489895FED422634036DE4CE5B43EC6F`（`dist\` 唯一 ZIP）；5 项 PE 校验全绿（`HAS_CC6=True`、`HAS_ADMIN=True`、`HAS_SEGHEAP=True`、`HAS_RTSS=True`、PE 导入表 `HAS_VCRUNTIME=False`）。门禁：`cargo fmt --all -- --check` PASS、`cargo clippy --workspace --all-targets --offline -- -D warnings` 0 警告、`cargo test --workspace --offline` **200/200 全通过（0 失败，含 `arch_guard` 5/5、`.lnk` 自启图标往返单测与真机只读回读自检）**、`cargo build --release --offline --bin winatelier` PASS。
+- **0 开机自启切换为带内嵌图标的 `.lnk` 快捷方式（`wa-app/src/startup.rs` + `pages/settings.rs`）**：
+  - 将开机自启由 `WinAtelier.vbs`（Windows 任务管理器仅显示通用脚本图标）改为调用 `wa_win::shell::create_shortcut` 在 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\WinAtelier.lnk` 创建原生快捷方式（指向 `winatelier.exe --minimized` 并显式绑定 `IconLocation = winatelier.exe,0`），开启时自动清理旧版 `WinAtelier.vbs` 及 `StartupApproved\StartupFolder` 残留，使任务管理器与系统管理均正常显示 WinAtelier 软件图标。
 - **1 彻底移除 GitHub REST API 改用公开 Atom Feed + 新增夸克/百度网盘按钮 + 完整 GFM 更新弹窗（`wa-win/src/http.rs` + `wa-app/src/update.rs` + `pages/settings.rs` + `pages/update_modal.rs` + `main.rs`）**：
   - 将更新源从 `api.github.com` 切换为 `https://github.com/XiaoQAQ10086/winatelier/releases.atom`（走 GitHub Web CDN，**零 60 次/小时 API 限流**，同时覆盖正式版与预览版）；内建零依赖 Atom XML 解析器与 `github_html_to_markdown` 还原器，忠实保留标题、粗/斜体、删除线、行内/围栏代码、引用告警（`[!WARNING]`/`[!NOTE]` 等）、嵌套列表、任务复选框与 GFM 表格；
   - `update_modal.rs` 补齐 GFM 表格、`*斜体*`、`~~删除线~~`、任务复选框渲染，并在弹窗底部与「设置 → 数据与关于」卡片及 `Ctrl+K` 快捷搜索中统一接入**夸克网盘**（`https://pan.quark.cn/s/b8e174b5bed7`）、**百度网盘**（`https://pan.baidu.com/s/1e9lt21o_cMXPqo5LqUy1vg?pwd=1234`，提取码 `1234`）与 GitHub 发布页入口。
